@@ -755,8 +755,8 @@ const placeData = {
         "title": "가정중앙시장역 엘리베이터 4호기",
         "phone": "032-451-4312",
         "image_name": "212.jpg",
-        "x_percent": 14.98,
-        "y_percent": 43.93,
+        "x_percent": 16.76,
+        "y_percent": 45.34,
         "marker_type": "beacon",
         "marker_color": "red"
     },
@@ -765,8 +765,8 @@ const placeData = {
         "title": "가정중앙시장역 엘리베이터 5호기",
         "phone": "032-451-4312",
         "image_name": "212.jpg",
-        "x_percent": 18.78,
-        "y_percent": 44.92,
+        "x_percent": 12.5,
+        "y_percent": 44.46,
         "marker_type": "beacon",
         "marker_color": "red"
     },
