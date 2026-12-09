@@ -587,6 +587,7 @@
                                 <option value="pin">핀 (Pin)</option>
                                 <option value="beacon">비콘 (Beacon)</option>
                                 <option value="dot">원형 점 (Dot)</option>
+                                <option value="star">별 (Star)</option>
                             </select>
                         </div>
 
@@ -599,6 +600,7 @@
                                 <option value="green">Green (초록)</option>
                                 <option value="purple">Purple (보라)</option>
                                 <option value="amber">Amber (주황)</option>
+                                <option value="line7">7호선 (#747F00)</option>
                             </select>
                         </div>
                     </div>
@@ -917,11 +919,13 @@
         };
 
         const MARKER_COLORS = {
-            red: { main: 'text-rose-600', bg: 'bg-rose-400', bg600: 'bg-rose-600' },
-            blue: { main: 'text-sky-600', bg: 'bg-sky-400', bg600: 'bg-sky-600' },
-            green: { main: 'text-emerald-600', bg: 'bg-emerald-400', bg600: 'bg-emerald-600' },
-            amber: { main: 'text-amber-500', bg: 'bg-amber-400', bg600: 'bg-amber-500' },
-            purple: { main: 'text-purple-600', bg: 'bg-purple-400', bg600: 'bg-purple-600' }
+            red: { main: 'text-rose-600', bg: 'bg-rose-400' },
+            blue: { main: 'text-sky-600', bg: 'bg-sky-400' },
+            green: { main: 'text-emerald-600', bg: 'bg-emerald-400' },
+            amber: { main: 'text-amber-500', bg: 'bg-amber-400' },
+            purple: { main: 'text-purple-600', bg: 'bg-purple-400' },
+            // 노선 색상 (dark: 비콘·점의 진한 색)
+            line7: { main: 'text-[#747F00]', bg: 'bg-[#A9B51E]', dark: 'bg-[#747F00]' }
         };
 
         const TOKEN_KEY = 'gh_token_2line';
@@ -2068,32 +2072,39 @@
             marker.classList.remove("hidden");
         }
 
-        function getMarkerIconHtml(type, color) {
-            const colorMap = {
-                red: '#ef4444',
-                blue: '#3b82f6',
-                green: '#10b981',
-                purple: '#8b5cf6',
-                amber: '#f59e0b'
-            };
-            const hex = colorMap[color] || '#ef4444';
+        // 실제 안내 페이지(index.html의 getMarkerTemplate)와 같은 마커를 그림 — 모양을 바꿀 때는 두 곳을 함께 수정
+        function getMarkerIconHtml(type = 'pin', colorName = 'red') {
+            const theme = MARKER_COLORS[colorName] || MARKER_COLORS.red;
 
-            if (type === 'dot') {
-                return `<div class="w-6 h-6 rounded-full border-2 border-white shadow-lg flex items-center justify-center animate-pulse" style="background-color: ${hex};">
-                    <div class="w-2 h-2 bg-white rounded-full"></div>
-                </div>`;
-            } else if (type === 'beacon') {
-                return `<div class="relative w-6 h-6 flex items-center justify-center">
-                    <span class="absolute inline-flex h-full w-full rounded-full opacity-75 animate-ping" style="background-color: ${hex};"></span>
-                    <span class="relative inline-flex rounded-full h-3.5 w-3.5 border-2 border-white shadow" style="background-color: ${hex};"></span>
-                </div>`;
-            } else {
-                return `<div class="flex flex-col items-center drop-shadow-md">
-                    <div class="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-white font-bold text-xs shadow" style="background-color: ${hex};">
-                        <span class="material-symbols-outlined text-[18px]">location_on</span>
+            switch (type) {
+                case 'beacon':
+                    return `
+                    <div class="relative flex items-center justify-center w-6 h-6">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${theme.bg} opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 ${theme.dark || theme.bg.replace('400', '600')} border-2 border-white shadow-md"></span>
                     </div>
-                    <div class="w-1 h-2" style="background-color: ${hex};"></div>
-                </div>`;
+                `;
+                case 'dot':
+                    return `
+                    <div class="relative flex items-center justify-center">
+                        <span class="inline-flex rounded-full h-5 w-5 ${theme.dark || theme.bg.replace('400', '600')} border-2 border-white shadow-lg"></span>
+                    </div>
+                `;
+                case 'star':
+                    return `
+                    <div class="relative flex items-center justify-center">
+                        <span class="animate-ping absolute inline-flex h-8 w-8 rounded-full ${theme.bg} opacity-50"></span>
+                        <span class="material-symbols-outlined ${theme.main} !text-[34px] relative z-10 drop-shadow-md fill-icon" style="font-variation-settings: 'FILL' 1;">star</span>
+                    </div>
+                `;
+                case 'pin':
+                default:
+                    return `
+                    <div class="relative flex flex-col items-center justify-center">
+                        <span class="animate-ping absolute top-1 inline-flex h-6 w-6 rounded-full ${theme.bg} opacity-75"></span>
+                        <span class="material-symbols-outlined ${theme.main} !text-[36px] relative z-10 drop-shadow-md fill-icon" style="font-variation-settings: 'FILL' 1;">location_on</span>
+                    </div>
+                `;
             }
         }
 
