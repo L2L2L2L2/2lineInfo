@@ -1780,7 +1780,9 @@
                     const zone = cols[4].trim();
 
                     if (id) {
-                        let fullTitle = rawTitle.startsWith(station) ? rawTitle : station + " " + rawTitle;
+                        // 위치명에 역명이 이미 들어 있으면(앞이든 중간이든) 그대로 사용, 없을 때만 앞에 역명을 붙임
+                        // 예) '7호선 석남역 상선승강장' → 그대로, '1번 출구' → '석남역 1번 출구'
+                        let fullTitle = rawTitle.includes(station) ? rawTitle : station + " " + rawTitle;
                         freshParsed[id] = {
                             station: station,
                             title: fullTitle,
