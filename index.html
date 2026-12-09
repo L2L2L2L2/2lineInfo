@@ -151,6 +151,54 @@
             touch-action: none;
         }
 
+        /* 가로 화면: 지도 | 제목·버튼 (지도를 화면 높이에 맞춰 최대한 크게) */
+        #map-modal-card.is-landscape {
+            display: grid;
+            grid-template-columns: auto 176px;
+            grid-template-rows: auto 1fr;
+        }
+
+        #map-modal-card.is-landscape #map-viewport {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+            margin: 10px 0 10px 10px;
+        }
+
+        #map-modal-card.is-landscape .map-modal-head {
+            grid-column: 2;
+            grid-row: 1;
+            align-items: flex-start;
+            padding: 14px 12px 8px 16px;
+        }
+
+        #map-modal-card.is-landscape #map-modal-title {
+            white-space: normal;
+            word-break: keep-all;
+        }
+
+        #map-modal-card.is-landscape .map-modal-controls {
+            grid-column: 2;
+            grid-row: 2;
+            flex-wrap: wrap;
+            align-content: flex-end;
+            padding: 8px 12px 14px 16px;
+        }
+
+        #map-modal-card.is-landscape .map-modal-hint {
+            flex-basis: 100%;
+            margin-bottom: 4px;
+        }
+
+        #map-modal-card.is-landscape #btn-map-zoom-out,
+        #map-modal-card.is-landscape #btn-map-zoom-in {
+            flex: 1 1 0;
+        }
+
+        #map-modal-card.is-landscape #btn-map-locate {
+            flex-basis: 100%;
+            justify-content: center;
+        }
+
         /* 키보드 포커스 표시 */
         a:focus-visible,
         button:focus-visible,
@@ -439,8 +487,8 @@
     <div id="map-modal" role="dialog" aria-modal="true" aria-labelledby="map-modal-title"
         class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3.5 bg-slate-900/40 backdrop-blur-md">
         <div id="map-modal-card"
-            class="w-full max-w-[480px] rounded-[30px] bg-white/75 backdrop-blur-2xl border border-white/90 shadow-[0_30px_80px_rgba(15,23,42,0.35)] overflow-hidden flex flex-col">
-            <div class="flex items-center justify-between gap-3 pl-5 pr-3.5 pt-3.5 pb-2.5">
+            class="rounded-[30px] bg-white/75 backdrop-blur-2xl border border-white/90 shadow-[0_30px_80px_rgba(15,23,42,0.35)] overflow-hidden flex flex-col">
+            <div class="map-modal-head flex items-center justify-between gap-3 pl-5 pr-3.5 pt-3.5 pb-2.5">
                 <div class="flex flex-col gap-0.5 min-w-0">
                     <span id="map-modal-station" class="text-xs font-semibold text-slate-500">안내도</span>
                     <span id="map-modal-title" class="text-[17px] font-bold tracking-tight text-slate-900 truncate"></span>
@@ -451,7 +499,7 @@
                 </button>
             </div>
 
-            <div id="map-viewport" class="relative mx-2.5 rounded-[22px] overflow-hidden bg-white select-none cursor-grab aspect-[1.15]">
+            <div id="map-viewport" class="relative mx-auto rounded-[22px] overflow-hidden bg-white select-none cursor-grab">
                 <div id="map-stage" class="absolute inset-0 origin-top-left will-change-transform">
                     <img id="map-modal-img" alt="위치 지도 확대" draggable="false"
                         class="w-full h-full object-contain pointer-events-none">
@@ -459,8 +507,8 @@
                 <div id="map-modal-marker" class="hidden absolute pointer-events-none z-20"></div>
             </div>
 
-            <div class="flex items-center gap-2 px-3.5 pt-3 pb-3.5">
-                <span class="flex-1 text-xs font-semibold text-slate-500 leading-tight">두 손가락으로 확대<br>드래그로 지도 이동</span>
+            <div class="map-modal-controls flex items-center gap-2 px-3.5 pt-3 pb-3.5">
+                <span class="map-modal-hint flex-1 text-xs font-semibold text-slate-500 leading-tight">두 손가락으로 확대<br>드래그로 지도 이동</span>
                 <button id="btn-map-zoom-out" type="button" aria-label="축소"
                     class="w-11 h-11 shrink-0 rounded-2xl bg-white/75 border border-white/90 flex items-center justify-center text-slate-900 active:scale-95 transition disabled:opacity-40">
                     <span class="material-symbols-outlined">remove</span>
@@ -679,6 +727,39 @@
             applyViewer(false);
         }
 
+        // 팝업 크기: 바깥 여백(14px)은 고정, 그 안에서 이미지 비율을 지키며 가능한 가장 크게.
+        // 세로 배치(제목 / 지도 / 버튼)와 가로 배치(지도 | 제목·버튼) 중 지도가 확실히 더 커지는 쪽을 사용
+        const VIEWER_LAYOUT = { outer: 14, inset: 10, side: 176, minCard: 320, maxMap: 1100 };
+
+        function layoutMapViewer() {
+            const img = UI.placeImg;
+            const card = UI.mapModalCard;
+            if (!img || !img.naturalWidth || !card) return;
+
+            const ratio = img.naturalWidth / img.naturalHeight;
+            const { outer, inset, side, minCard, maxMap } = VIEWER_LAYOUT;
+            const availW = window.innerWidth - outer * 2;
+            const availH = window.innerHeight - outer * 2;
+
+            card.classList.remove('is-landscape');
+            const chromeH = card.querySelector('.map-modal-head').offsetHeight
+                + card.querySelector('.map-modal-controls').offsetHeight;
+
+            const stackedW = Math.min(availW - inset * 2, maxMap, (availH - chromeH) * ratio);
+            const sideW = Math.min(availW - inset - side, maxMap, (availH - inset * 2) * ratio);
+            const landscape = sideW > stackedW * 1.15;
+
+            const mapW = Math.floor(Math.max(landscape ? sideW : stackedW, 120));
+            const mapH = Math.floor(mapW / ratio);
+
+            card.classList.toggle('is-landscape', landscape);
+            UI.mapViewport.style.width = `${mapW}px`;
+            UI.mapViewport.style.height = `${mapH}px`;
+            card.style.width = landscape
+                ? `${mapW + inset + side}px`
+                : `${Math.max(mapW + inset * 2, Math.min(minCard, availW))}px`;
+        }
+
         function openMapViewer() {
             if (AppState.imageLoadFailed) {
                 alert('지도 이미지를 불러올 수 없습니다.');
@@ -691,12 +772,8 @@
             }
 
             const place = AppState.currentPlace;
-            const ratio = img.naturalWidth / img.naturalHeight;
 
             UI.mapModalImg.src = img.src;
-            UI.mapViewport.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
-            // 가로 화면에서도 지도가 화면 높이를 넘지 않도록 카드 폭 제한
-            UI.mapModalCard.style.maxWidth = `min(480px, calc((100vh - 190px) * ${ratio}))`;
             DOM.setText(UI.mapModalStation, place.station ? `${place.station} 안내도` : '안내도');
             DOM.setText(UI.mapModalTitle, place.title || '');
 
@@ -713,6 +790,7 @@
             DOM.show(UI.mapModal);
             document.body.style.overflow = 'hidden';
             Viewer.isOpen = true;
+            layoutMapViewer();
             requestAnimationFrame(resetViewer);
             UI.btnMapClose.focus();
         }
@@ -818,8 +896,11 @@
             document.addEventListener('keydown', (e) => {
                 if (Viewer.isOpen && e.key === 'Escape') closeMapViewer();
             });
+            // 화면 회전·창 크기 변경 시 팝업 크기를 다시 맞추고 전체 보기로
             window.addEventListener('resize', () => {
-                if (Viewer.isOpen) resetViewer();
+                if (!Viewer.isOpen) return;
+                layoutMapViewer();
+                resetViewer();
             });
 
             const vp = UI.mapViewport;
