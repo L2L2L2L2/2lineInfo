@@ -1,5 +1,25 @@
-// [장소 데이터] 총 100건
+// [장소 데이터] 총 102건
 const placeData = {
+    "114EXIT001": {
+        "station": "계산역",
+        "title": "계산역 1번 출입구",
+        "phone": "032-546-3151",
+        "image_name": "114.jpg",
+        "x_percent": 78.07,
+        "y_percent": 25.86,
+        "marker_type": "pin",
+        "marker_color": "blue"
+    },
+    "761ES001": {
+        "station": "석남역",
+        "title": "석남역 상선승강장",
+        "phone": "032-451-1402",
+        "image_name": "761.jpg",
+        "x_percent": 65.57,
+        "y_percent": 84.31,
+        "marker_type": "beacon",
+        "marker_color": "green"
+    },
     "211ES001": {
         "station": "가정역",
         "title": "가정역 에스컬레이터 1호기",
