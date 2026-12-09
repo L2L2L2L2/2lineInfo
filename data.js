@@ -12,7 +12,7 @@ const placeData = {
     },
     "761ES001": {
         "station": "석남역",
-        "title": "석남역 7호선 석남역 상선승강장",
+        "title": "석남역(7호선) 상선승강장",
         "phone": "032-451-1402",
         "image_name": "761.jpg",
         "x_percent": 65.57,
