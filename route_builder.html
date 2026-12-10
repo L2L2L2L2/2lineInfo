@@ -304,7 +304,7 @@
                         type: e.type === 'EV' ? 'EL' : (e.type || 'Walk'),
                         step: e.step || '이동하세요',
                         stepRev: e.stepRev || '',
-                        isOneWay: !!e.isOneWay
+                        isOneWay: !!e.isOneWay || e.type === 'ES'   // 에스컬레이터는 항상 단방향
                     });
                 });
             } else {
@@ -1205,15 +1205,17 @@
             if (!fromId || fromId === targetNodeId) return;
 
             const edgeId = 'edge_' + Date.now();
+            // 에스컬레이터 노드에 잇는 선은 처음부터 ES(단방향)로 — 방향은 [연결]을 누른 노드 ➔ 클릭한 노드
+            const isES = [fromId, targetNodeId].some(id => BuilderState.nodes[id]?.type === 'ES');
             BuilderState.edges.push({
                 id: edgeId,
                 from: fromId,
                 to: targetNodeId,
-                dist: 20,
-                type: 'Walk',
-                step: '동선을 따라 이동해 주세요.',
+                dist: isES ? 25 : 20,
+                type: isES ? 'ES' : 'Walk',
+                step: isES ? '에스컬레이터를 타고 이동하세요.' : '동선을 따라 이동해 주세요.',
                 stepRev: '',
-                isOneWay: false
+                isOneWay: isES
             });
 
             BuilderState.connectingFromId = null;
@@ -1342,10 +1344,15 @@
                     <label for="prop-edge-steprev" class="text-[11px] text-slate-400 font-bold">반대 방향 문구 (stepRev, 비우면 step 사용):</label>
                     <textarea id="prop-edge-steprev" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 p-2 rounded-lg h-16 outline-none leading-relaxed"></textarea>
                 </div>
+                ${edge.type === 'ES' ? `
+                <div class="pt-2 border-t border-slate-700 text-[11px] text-sky-300 leading-snug flex gap-1.5">
+                    <span class="material-symbols-outlined !text-16 shrink-0">info</span>
+                    <span>에스컬레이터는 항상 <b>단방향</b>입니다. 위 화살표 방향으로만 이동하며, 상행·하행이 반대면 [방향 뒤집기]를 누르세요.</span>
+                </div>` : `
                 <label class="flex items-center justify-between pt-2 border-t border-slate-700 text-xs text-slate-300 font-bold">
-                    단방향 통행 (상행/하행)
+                    단방향 통행
                     <input id="prop-edge-oneway" type="checkbox" class="w-4 h-4 accent-indigo-500">
-                </label>
+                </label>`}
                 <button id="prop-edge-remove" class="w-full mt-4 py-2 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold rounded-xl border border-rose-500/30 transition-colors">
                     연결선 삭제
                 </button>
@@ -1355,14 +1362,14 @@
             q('#prop-edge-dist').value = edge.dist;
             q('#prop-edge-step').value = edge.step;
             q('#prop-edge-steprev').value = edge.stepRev || '';
-            q('#prop-edge-oneway').checked = !!edge.isOneWay;
+            if (q('#prop-edge-oneway')) q('#prop-edge-oneway').checked = !!edge.isOneWay;
             q('#prop-edge-rev-wrap').classList.toggle('hidden', !!edge.isOneWay);
 
             q('#prop-edge-type').addEventListener('change', e => updateEdgeField(edge.id, 'type', e.target.value));
             q('#prop-edge-dist').addEventListener('change', e => updateEdgeField(edge.id, 'dist', Number(e.target.value) || 15));
             q('#prop-edge-step').addEventListener('change', e => updateEdgeField(edge.id, 'step', e.target.value));
             q('#prop-edge-steprev').addEventListener('change', e => updateEdgeField(edge.id, 'stepRev', e.target.value));
-            q('#prop-edge-oneway').addEventListener('change', e => {
+            q('#prop-edge-oneway')?.addEventListener('change', e => {
                 updateEdgeField(edge.id, 'isOneWay', e.target.checked);
                 q('#prop-edge-rev-wrap').classList.toggle('hidden', e.target.checked);
             });
@@ -1399,8 +1406,13 @@
         function updateEdgeField(edgeId, key, val) {
             const edge = BuilderState.edges.find(e => e.id === edgeId);
             if (edge) {
+                if (key === 'type' && val !== edge.type) {
+                    if (val === 'ES') edge.isOneWay = true;              // 에스컬레이터는 항상 단방향
+                    else if (edge.type === 'ES') edge.isOneWay = false;  // ES에서 바꾸면 양방향으로 돌려놓음
+                }
                 edge[key] = val;
                 renderEdges();
+                if (key === 'type' && BuilderState.selectedEdgeId === edgeId) showEdgeProperties(edgeId);
             }
         }
 
@@ -1452,8 +1464,9 @@
                     type: e.type,
                     step: e.step
                 };
-                if (!e.isOneWay && e.stepRev) item.stepRev = e.stepRev;
-                if (e.isOneWay) item.isOneWay = true;
+                const oneWay = e.isOneWay || e.type === 'ES';
+                if (!oneWay && e.stepRev) item.stepRev = e.stepRev;
+                if (oneWay) item.isOneWay = true;
                 return item;
             });
 
