@@ -582,11 +582,29 @@
                         </h3>
                         <p class="text-xs text-slate-500">목록에서 장소를 골라 정보를 고치고, 도면을 클릭해 마커 위치를 지정합니다. 여러 건을 한꺼번에 넣을 때는 위의 엑셀 붙여넣기를 쓰세요.</p>
                     </div>
-                    <button type="button" id="btn-place-new" onclick="addNewPlace()" disabled
-                        class="min-h-[40px] px-4 py-2 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer">
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_location_alt</span>
-                        새 장소 추가
-                    </button>
+                    <div id="place-new-wrap" class="relative">
+                        <button type="button" id="btn-place-new" onclick="togglePlaceNewMenu()" disabled
+                            aria-haspopup="menu" aria-expanded="false" aria-controls="place-new-menu"
+                            class="min-h-[40px] px-4 py-2 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_location_alt</span>
+                            새 장소 추가
+                            <span class="material-symbols-outlined text-[18px] -mr-1" aria-hidden="true">expand_more</span>
+                        </button>
+                        <!-- 같은 역에 추가(값 미리 채움) / 새 역에 추가(빈칸) -->
+                        <div id="place-new-menu" role="menu" aria-labelledby="btn-place-new"
+                            class="hidden absolute right-0 top-full mt-2 w-72 max-w-[calc(100vw-2rem)] z-30 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 flex flex-col">
+                            <button type="button" role="menuitem" id="place-new-same" onclick="addNewPlace('same')"
+                                class="text-left px-3 py-2.5 rounded-xl hover:bg-emerald-50 focus:bg-emerald-50 disabled:opacity-40 disabled:hover:bg-transparent cursor-pointer">
+                                <span id="place-new-same-label" class="block text-xs font-bold text-slate-900">같은 역에 추가</span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5">역명·전화번호·도면을 미리 채우고 다음 위치 ID를 제안합니다.</span>
+                            </button>
+                            <button type="button" role="menuitem" id="place-new-blank" onclick="addNewPlace('new')"
+                                class="text-left px-3 py-2.5 rounded-xl hover:bg-emerald-50 focus:bg-emerald-50 cursor-pointer">
+                                <span class="block text-xs font-bold text-slate-900">새 역에 추가</span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5">빈칸에서 시작합니다. 이미 있는 역 이름을 쓰면 전화번호·도면은 자동으로 채웁니다.</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-5">
@@ -2411,6 +2429,36 @@
                 const title = oldStation && p.title.startsWith(oldStation) ? value + p.title.slice(oldStation.length) : p.title;
                 p.title = withStationPrefix(title, value);
                 document.getElementById('pf-title').value = p.title;
+
+                // 이미 있는 역이면 비어 있는 전화번호·도면을 그 역 값으로 채움
+                const sibling = Object.entries(AppState.parsedData).find(([otherId, o]) => otherId !== id && o.station === value);
+                const filled = [];
+                if (sibling) {
+                    const [, o] = sibling;
+                    if (!p.phone && o.phone) { p.phone = o.phone; document.getElementById('pf-phone').value = p.phone; markPlaceField(document.getElementById('pf-phone'), true); filled.push('전화번호'); }
+                    if (!p.image_name && o.image_name) {
+                        p.image_name = o.image_name;
+                        document.getElementById('pf-image').value = p.image_name;
+                        markPlaceField(document.getElementById('pf-image'), true);
+                        AppState.manualDataUrl = null;
+                        loadMapImageAuto(p.image_name);
+                        filled.push('도면');
+                    }
+                }
+                if (filled.length) {
+                    markPlaceField(input, true);
+                    setPlaceFormMessage(`${value}의 ${filled.join('·')}을(를) 자동으로 채웠습니다. 위치명을 입력하세요.`, 'warn');
+                    commitPlaceEdit();
+                    // Tab으로 넘어가는 기본 이동이 끝난 뒤 위치명 칸으로
+                    setTimeout(() => document.getElementById('pf-title').focus(), 0);
+                    return;
+                }
+                if (!sibling && (!p.phone || !p.image_name)) {
+                    markPlaceField(input, true);
+                    setPlaceFormMessage(`처음 등록하는 역입니다. 위치명·전화번호·도면 파일을 입력하세요.`, 'warn');
+                    commitPlaceEdit();
+                    return;
+                }
             } else if (field === 'title') {
                 p.title = withStationPrefix(value, p.station);
                 input.value = p.title;
@@ -2428,7 +2476,7 @@
             if (field === 'phone' && value && !/^\d{2,4}-\d{3,4}-\d{4}$/.test(value)) {
                 setPlaceFormMessage('전화번호 형식을 확인해 주세요. (예: 032-451-4311)', 'warn');
             } else if (field !== 'image_name') {
-                setPlaceFormMessage('변경 사항이 아래 코드에 반영되었습니다. GitHub에 푸시해야 저장됩니다.');
+                setPlaceFormMessage("고쳤습니다. 위쪽 [사이트에 반영하기]를 눌러야 실제로 저장됩니다.");
             }
             commitPlaceEdit();
         }
@@ -2494,15 +2542,54 @@
             return candidate;
         }
 
-        function addNewPlace() {
+        // '같은 역에 추가'의 기준 장소: 선택된 장소 → 역 필터의 첫 장소
+        function getNewPlaceReferenceId() {
             const activeId = AppState.converterActiveId;
             const filterStation = document.getElementById('place-station-filter').value;
-            const refId = activeId || Object.keys(AppState.parsedData).find(id => !filterStation || AppState.parsedData[id].station === filterStation) || '';
+            if (activeId && AppState.parsedData[activeId]?.station) return activeId;
+            return Object.keys(AppState.parsedData).find(id => AppState.parsedData[id].station && (!filterStation || AppState.parsedData[id].station === filterStation)) || '';
+        }
+
+        function setPlaceNewMenu(open) {
+            const menu = document.getElementById('place-new-menu');
+            const btn = document.getElementById('btn-place-new');
+            if (open) {
+                const refStation = AppState.parsedData[getNewPlaceReferenceId()]?.station;
+                const sameBtn = document.getElementById('place-new-same');
+                document.getElementById('place-new-same-label').textContent = refStation ? `${refStation}에 추가` : '같은 역에 추가 (선택된 역 없음)';
+                sameBtn.disabled = !refStation;
+            }
+            menu.classList.toggle('hidden', !open);
+            btn.setAttribute('aria-expanded', String(open));
+            if (open) menu.querySelector('button:not(:disabled)')?.focus();
+        }
+
+        function togglePlaceNewMenu() {
+            setPlaceNewMenu(document.getElementById('place-new-menu').classList.contains('hidden'));
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('place-new-wrap');
+            if (wrap && !wrap.contains(e.target)) setPlaceNewMenu(false);
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !document.getElementById('place-new-menu')?.classList.contains('hidden')) {
+                setPlaceNewMenu(false);
+                document.getElementById('btn-place-new').focus();
+            }
+        });
+
+        // mode: 'same' = 기준 장소의 역명·전화번호·도면을 채우고 다음 ID 제안, 'new' = 빈칸에서 시작
+        function addNewPlace(mode = 'same') {
+            setPlaceNewMenu(false);
+            const refId = mode === 'same' ? getNewPlaceReferenceId() : '';
             const base = AppState.parsedData[refId] || {};
 
             let newId = suggestNextPlaceId(refId);
             if (!newId) {
-                newId = prompt('새 장소의 위치 ID를 입력하세요 (예: 211ES019):', '');
+                newId = prompt(mode === 'new'
+                    ? '새 역 장소의 위치 ID를 입력하세요.\n(역 번호 + 종류 + 번호, 예: 213ES001 · 213EL001 · 213EXIT001)'
+                    : '새 장소의 위치 ID를 입력하세요 (예: 211ES019):', '');
                 if (newId === null) return;
                 newId = newId.trim();
             }
@@ -2511,7 +2598,7 @@
                 return;
             }
 
-            const item = { station: base.station || filterStation || '', title: '', phone: base.phone || '', image_name: base.image_name || '' };
+            const item = { station: base.station || '', title: '', phone: base.phone || '', image_name: base.image_name || '' };
 
             // 같은 접두어 묶음의 맨 뒤에 넣어 목록·코드에서 비슷한 장소끼리 모이게
             const prefix = (newId.match(/^(.*?)\d+$/) || [, newId])[1];
@@ -2525,12 +2612,18 @@
             document.getElementById('place-search').value = '';
             document.getElementById('place-unmapped-only').checked = false;
             commitPlaceEdit();
-            if (item.station) document.getElementById('place-station-filter').value = item.station;
+            document.getElementById('place-station-filter').value = item.station || '';
             selectActiveMapperItem(newId);
 
-            setPlaceFormMessage(`새 장소 ${newId}를 만들었습니다. 위치명을 입력하고 도면을 클릭해 위치를 지정하세요.`, 'warn');
-            markPlaceField(document.getElementById('pf-title'), false);
-            document.getElementById('pf-title').focus();
+            if (mode === 'new') {
+                setPlaceFormMessage(`새 장소 ${newId}를 만들었습니다. 역명부터 입력하세요. (이미 있는 역이면 전화번호·도면이 자동으로 채워집니다)`, 'warn');
+                ['pf-station', 'pf-title', 'pf-phone', 'pf-image'].forEach(f => markPlaceField(document.getElementById(f), false));
+                document.getElementById('pf-station').focus();
+            } else {
+                setPlaceFormMessage(`새 장소 ${newId}를 만들었습니다. 위치명을 입력하고 도면을 클릭해 위치를 지정하세요.`, 'warn');
+                markPlaceField(document.getElementById('pf-title'), false);
+                document.getElementById('pf-title').focus();
+            }
         }
 
         function deleteActivePlace() {
