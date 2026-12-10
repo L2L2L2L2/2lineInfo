@@ -222,11 +222,13 @@
                     class="px-3.5 sm:px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 flex items-center gap-1.5 transition cursor-pointer">
                     <span class="material-symbols-outlined text-[17px]">campaign</span>
                     <span>2. 공지사항<span class="hidden sm:inline"> (notices.js)</span> 관리</span>
+                    <span id="tab-dirty-notice" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold leading-none"></span>
                 </button>
                 <button type="button" id="tab-btn-data" tabindex="-1" onclick="switchView('data')"
                     class="px-3.5 sm:px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 flex items-center gap-1.5 transition cursor-pointer">
                     <span class="material-symbols-outlined text-[17px]">database</span>
                     <span>3. 장소 데이터<span class="hidden sm:inline"> (data.js)</span> 관리</span>
+                    <span id="tab-dirty-data" class="hidden ml-0.5 px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold leading-none"></span>
                 </button>
                 <button type="button" id="tab-btn-print" tabindex="-1" onclick="switchView('print')"
                     class="px-3.5 sm:px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 flex items-center gap-1.5 transition cursor-pointer">
@@ -483,15 +485,14 @@
                             <span class="material-symbols-outlined text-emerald-600">table_chart</span>
                             엑셀/TSV 데이터 변환 및 data.js 로드
                         </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">엑셀에서 복사한 5개 열 데이터(역명 | 코드 | 위치명 | 연락처 | 도면파일명)를 변환하거나
-                            GitHub에서 당겨옵니다.</p>
+                        <p class="text-xs text-slate-500 mt-0.5">엑셀에서 복사한 5개 열 데이터(역명 | 코드 | 위치명 | 연락처 | 도면파일명)를 한꺼번에 넣거나, 아래 버튼으로 기존 데이터를 불러옵니다.</p>
                     </div>
 
                     <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
                         <button type="button" onclick="fetchRemoteDataJs()"
                             class="min-h-[36px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
                             <span class="material-symbols-outlined text-[16px]">cloud_download</span>
-                            <span>GitHub에서 불러오기</span>
+                            <span>GitHub 최신본 불러오기</span>
                         </button>
                         <button type="button" onclick="document.getElementById('data-js-file-input').click()"
                             class="min-h-[36px] bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
@@ -501,13 +502,18 @@
                         </button>
                         <button type="button" onclick="loadMemoryDataJs()"
                             class="min-h-[36px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
-                            title="현재 웹페이지에 로드되어 있는 data.js 읽기">
-                            <span class="material-symbols-outlined text-[16px]">memory</span>
-                            <span>현재 메모리 data.js 불러오기</span>
+                            title="지금 실제 사이트에 반영되어 있는 장소 데이터를 불러옵니다">
+                            <span class="material-symbols-outlined text-[16px]">public</span>
+                            <span>사이트 반영본 불러오기</span>
                         </button>
                         <input type="file" id="data-js-file-input" accept=".js,.json" class="hidden" aria-label="data.js 파일 선택"
                             onchange="loadDataJsFromFile(event)">
                     </div>
+                    <p class="w-full text-[11px] text-slate-500 leading-relaxed">
+                        <strong class="text-slate-700">GitHub 최신본</strong>: 가장 최근에 저장된 내용 (다른 사람이 방금 고친 것까지) ·
+                        <strong class="text-slate-700">사이트 반영본</strong>: 지금 실제 안내 페이지에 보이는 내용 (저장 후 1~2분 늦을 수 있음) ·
+                        <strong class="text-slate-700">내 PC 파일</strong>: 백업해 둔 data.js
+                    </p>
                 </div>
 
                 <div class="space-y-2">
@@ -523,7 +529,7 @@
                         <button type="button" onclick="clearDataInput()"
                             class="min-h-[36px] px-1 text-xs text-rose-600 hover:text-rose-800 flex items-center gap-0.5 cursor-pointer">
                             <span class="material-symbols-outlined text-[14px]">delete</span>
-                            초기화
+                            모두 지우기
                         </button>
                         <button type="button" onclick="convertExcelData()"
                             class="min-h-[40px] bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1 cursor-pointer">
@@ -538,27 +544,28 @@
             <div class="lg:col-span-4 self-start bg-slate-900 text-white rounded-2xl shadow-md border border-slate-800 p-5 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                     <h3 class="text-sm font-bold flex items-center gap-2">
-                        <span class="material-symbols-outlined text-emerald-400">cloud_upload</span>
-                        GitHub에 data.js 업로드
+                        <span class="material-symbols-outlined text-emerald-400" aria-hidden="true">cloud_upload</span>
+                        장소 데이터 사이트에 반영
                     </h3>
                     <span
                         class="text-xs bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-mono">data.js</span>
                 </div>
 
                 <div class="space-y-3">
+                    <p id="data-dirty-summary" class="text-xs font-semibold text-slate-300" aria-live="polite">변경 사항 없음</p>
                     <div>
-                        <label for="commit-msg-data" class="block text-xs text-slate-300 mb-1">커밋 메시지 (Commit Message)</label>
+                        <label for="commit-msg-data" class="block text-xs text-slate-300 mb-1">변경 내용 메모 <span class="text-slate-400">(GitHub 기록용)</span></label>
                         <input type="text" id="commit-msg-data" value="Update data.js (장소 데이터 최신화)"
                             class="w-full bg-slate-800 border border-slate-700 text-xs text-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                     </div>
 
                     <button type="button" id="btn-push-data" onclick="pushDataJsToGithub()"
                         class="w-full bg-emerald-700 hover:bg-emerald-600 active:bg-emerald-800 text-white py-3 rounded-xl font-bold text-xs shadow hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-                        <span class="material-symbols-outlined text-[18px]">publish</span>
-                        <span>GitHub에 푸시/커밋하기</span>
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">publish</span>
+                        <span>사이트에 반영하기</span>
                     </button>
 
-                    <div id="data-push-status" role="status" class="text-xs text-slate-300 text-center min-h-[20px]"></div>
+                    <div id="data-push-status" role="status" class="text-xs text-slate-300 text-center min-h-[20px] leading-relaxed"></div>
                 </div>
             </div>
         </div>
@@ -727,18 +734,21 @@
                     </dl>
                 </section>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-700">생성된 JavaScript 코드 미리보기</span>
-                        <button type="button" id="copy-data-btn" onclick="copyDataCode()"
+                <details class="group bg-white rounded-2xl shadow-sm border border-slate-200 p-4 [&[open]]:space-y-3">
+                    <summary class="flex items-center justify-between gap-2 cursor-pointer list-none min-h-[32px]">
+                        <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[18px] text-slate-500 transition-transform group-open:rotate-90" aria-hidden="true">chevron_right</span>
+                            생성된 data.js 코드 보기 <span class="font-normal text-slate-500">(개발자용)</span>
+                        </span>
+                        <button type="button" id="copy-data-btn" onclick="event.preventDefault(); copyDataCode()"
                             class="min-h-[32px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
                             <span class="material-symbols-outlined text-[14px]">content_copy</span>
                             <span>복사</span>
                         </button>
-                    </div>
+                    </summary>
                     <pre id="output-result-data" tabindex="0" aria-label="생성된 data.js 코드"
                         class="w-full max-h-[320px] bg-slate-900 text-emerald-300 p-3 rounded-xl text-xs font-mono overflow-auto scrollbar-custom border border-slate-800">결과 코드가 여기에 표시됩니다.</pre>
-                </div>
+                </details>
             </div>
         </div>
     </main>
@@ -752,14 +762,14 @@
                     <span class="material-symbols-outlined text-sky-700" aria-hidden="true">campaign</span>
                     실시간 공지사항 (notices.js) 에디터
                 </h2>
-                <p class="text-xs text-slate-500 mt-0.5">전체 공지, 역별 공지, 특정 위치 ID별 배너를 실시간으로 작성하고 GitHub에 즉시 배포합니다.</p>
+                <p class="text-xs text-slate-500 mt-0.5">전체 공지, 역별 공지, 특정 위치 공지를 작성해 사이트에 반영합니다. 공지 속 이미지는 안내 페이지에서 지도 아래에 표시됩니다.</p>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="fetchRemoteNoticesJs()"
                     class="min-h-[36px] bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer">
                     <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_download</span>
-                    <span>GitHub에서 불러오기</span>
+                    <span>GitHub 최신본 불러오기</span>
                 </button>
                 <button type="button" onclick="document.getElementById('notice-js-file-input').click()"
                     class="min-h-[36px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer"
@@ -769,9 +779,9 @@
                 </button>
                 <button type="button" onclick="loadLocalNoticesJs()"
                     class="min-h-[36px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer"
-                    title="현재 웹페이지에 로드되어 있는 notices.js 읽기">
-                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">memory</span>
-                    <span>현재 메모리 불러오기</span>
+                    title="지금 실제 사이트에 반영되어 있는 공지를 불러옵니다">
+                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">public</span>
+                    <span>사이트 반영본 불러오기</span>
                 </button>
                 <input type="file" id="notice-js-file-input" accept=".js,.json" class="hidden" aria-label="notices.js 파일 선택"
                     onchange="loadNoticesJsFromFile(event)">
@@ -856,43 +866,72 @@
                 <div class="bg-slate-900 text-white rounded-2xl shadow-md border border-slate-800 p-5 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                         <h3 class="text-sm font-bold flex items-center gap-2">
-                            <span class="material-symbols-outlined text-sky-400">cloud_upload</span>
-                            GitHub에 notices.js 업로드
+                            <span class="material-symbols-outlined text-sky-400" aria-hidden="true">cloud_upload</span>
+                            공지사항 사이트에 반영
                         </h3>
                         <span
                             class="text-xs bg-sky-500/20 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded-full font-mono">notices.js</span>
                     </div>
 
                     <div class="space-y-3">
+                        <p id="notice-dirty-summary" class="text-xs font-semibold text-slate-300" aria-live="polite">변경 사항 없음</p>
                         <div>
-                            <label for="commit-msg-notice" class="block text-xs text-slate-300 mb-1">커밋 메시지 (Commit Message)</label>
+                            <label for="commit-msg-notice" class="block text-xs text-slate-300 mb-1">변경 내용 메모 <span class="text-slate-400">(GitHub 기록용)</span></label>
                             <input type="text" id="commit-msg-notice" value="Update notices.js (공지사항 업데이트)"
                                 class="w-full bg-slate-800 border border-slate-700 text-xs text-slate-200 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
                         </div>
 
                         <button type="button" id="btn-push-notice" onclick="pushNoticesJsToGithub()"
                             class="w-full bg-sky-700 hover:bg-sky-600 active:bg-sky-800 text-white py-3 rounded-xl font-bold text-xs shadow hover:shadow-lg transition flex items-center justify-center gap-2 cursor-pointer">
-                            <span class="material-symbols-outlined text-[18px]">publish</span>
-                            <span>GitHub에 푸시/커밋하기</span>
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">publish</span>
+                            <span>사이트에 반영하기</span>
                         </button>
 
-                        <div id="notice-push-status" role="status" class="text-xs text-slate-300 text-center min-h-[20px]"></div>
+                        <div id="notice-push-status" role="status" class="text-xs text-slate-300 text-center min-h-[20px] leading-relaxed"></div>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <label for="output-result-notice" class="text-xs font-bold text-slate-700">notices.js 최종 생성 코드</label>
-                        <button type="button" id="copy-notice-btn" onclick="copyNoticeCode()"
+                <!-- 공지 미리보기 (안내 페이지와 같은 배치: 글은 위 NOTICE, 이미지는 지도 아래) -->
+                <section aria-labelledby="notice-preview-title" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 id="notice-preview-title" class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[18px] text-slate-500" aria-hidden="true">smartphone</span> 안내 페이지 미리보기
+                        </h3>
+                        <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
+                            위치
+                            <select id="notice-preview-place" onchange="renderNoticePreview()"
+                                class="min-h-[32px] max-w-[200px] bg-slate-50 border border-slate-300 text-xs text-slate-800 rounded-lg px-2 focus:ring-2 focus:ring-sky-500 focus:outline-none"></select>
+                        </label>
+                    </div>
+                    <div class="rounded-2xl bg-slate-100 p-3 space-y-2.5 max-h-[520px] overflow-y-auto scrollbar-custom">
+                        <div id="np-notice" class="hidden rounded-xl bg-white/80 border border-indigo-100 px-4 py-3 space-y-1">
+                            <span class="text-[11px] font-bold text-indigo-600 tracking-wider">NOTICE</span>
+                            <div id="np-notice-text" class="text-xs font-semibold text-slate-900 leading-snug space-y-1"></div>
+                        </div>
+                        <div class="rounded-xl bg-gradient-to-br from-[#E94816] to-[#F49906] text-white text-xs font-bold px-4 py-3" id="np-place-title">위치명</div>
+                        <div class="rounded-xl bg-slate-300/70 h-24 flex items-center justify-center text-[11px] font-bold text-slate-600">지도</div>
+                        <div id="np-images" class="space-y-2"></div>
+                        <div class="rounded-xl bg-emerald-100 text-emerald-800 text-[11px] font-bold px-4 py-2.5">자동심장충격기(AED) 위치 안내</div>
+                    </div>
+                </section>
+
+                <details class="group bg-white rounded-2xl shadow-sm border border-slate-200 p-4 [&[open]]:space-y-3">
+                    <summary class="flex items-center justify-between gap-2 cursor-pointer list-none min-h-[32px]">
+                        <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[18px] text-slate-500 transition-transform group-open:rotate-90" aria-hidden="true">chevron_right</span>
+                            생성된 notices.js 코드 보기·직접 수정 <span class="font-normal text-slate-500">(개발자용)</span>
+                        </span>
+                        <button type="button" id="copy-notice-btn" onclick="event.preventDefault(); copyNoticeCode()"
                             class="min-h-[32px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer">
                             <span class="material-symbols-outlined text-[14px]">content_copy</span>
                             <span>복사</span>
                         </button>
-                    </div>
+                    </summary>
+                    <label for="output-result-notice" class="sr-only">notices.js 코드</label>
                     <textarea id="output-result-notice" oninput="handleDirectNoticeCodeEdit()"
                         class="w-full h-[320px] bg-slate-900 text-sky-300 p-3 rounded-xl text-xs font-mono scrollbar-custom border border-slate-800 focus:ring-2 focus:ring-sky-500 focus:outline-none"
                         spellcheck="false"></textarea>
-                </div>
+                </details>
             </div>
         </div>
     </main>
@@ -1259,6 +1298,12 @@
                 }
             });
 
+            // 장소 편집기를 처음 열면 첫 장소를 선택해 빈 화면으로 보이지 않게
+            if (tabName === 'data' && !AppState.converterActiveId) {
+                const first = getVisiblePlaceIds()[0];
+                if (first) selectActiveMapperItem(first);
+            }
+
             if (tabName === 'print') {
                 const activeId = AppState.activeId || Object.keys(placeData || {})[0];
                 if (activeId) updateSignage(activeId);
@@ -1496,7 +1541,6 @@
                     <div id="item-${safeId}" class="group flex items-center justify-between gap-2 pr-3 rounded-2xl border hover:border-indigo-400 hover:shadow-md transition-all duration-300 ${isActive ? cardActiveClass : cardInactiveClass}">
                         <button type="button" onclick="selectItem(this.dataset.id, { scroll: true })" data-id="${safeId}" aria-pressed="${isActive}" tabindex="${isActive || (!hasActive && index === 0) ? 0 : -1}"
                             class="flex-1 min-w-0 h-full flex items-center gap-3.5 pl-4 text-left rounded-2xl cursor-pointer">
-                            <span class="material-symbols-outlined text-slate-400 group-hover:text-indigo-600 transition-colors shrink-0" aria-hidden="true">chevron_left</span>
                             <span class="flex-shrink-0 w-11 h-11 flex items-center justify-center rounded-xl border ${colorClass} transition-transform group-hover:scale-105" aria-hidden="true">
                                 <span class="material-symbols-outlined !text-[24px]">${icon}</span>
                             </span>
@@ -1825,6 +1869,8 @@
         // ==========================================
 
         function clearDataInput() {
+            const n = Object.keys(AppState.parsedData).length;
+            if (n && !confirm(`엑셀 입력란과 장소 데이터 ${n}건을 모두 지웁니다.\n[사이트에 반영하기]를 누르기 전까지 실제 사이트에는 영향이 없고, '사이트 반영본 불러오기'로 되돌릴 수 있습니다.\n\n계속할까요?`)) return;
             document.getElementById('excel-input').value = '';
             AppState.parsedData = {};
             AppState.coordinates = {};
@@ -1987,7 +2033,98 @@
         }
 
         function setBaseline(file, obj, sha = null) {
-            AppState.baseline[file] = { sha, json: obj ? stableStringify(obj) : null };
+            AppState.baseline[file] = { sha, json: obj ? stableStringify(obj) : null, obj: obj ? JSON.parse(JSON.stringify(obj)) : null };
+            updateDirtyIndicators();
+        }
+
+        // ---------- 올리지 않은 변경 (기준본 대비 추가·수정·삭제) ----------
+        function diffEntries(baseMap, curMap) {
+            const added = [], removed = [], modified = [];
+            Object.keys(curMap).forEach(k => {
+                if (!(k in baseMap)) added.push(k);
+                else if (stableStringify(baseMap[k]) !== stableStringify(curMap[k])) modified.push(k);
+            });
+            Object.keys(baseMap).forEach(k => { if (!(k in curMap)) removed.push(k); });
+            return { added, removed, modified, count: added.length + removed.length + modified.length };
+        }
+
+        function computeDataChanges() {
+            const base = AppState.baseline['data.js'].obj;
+            if (!base) return null;
+            const cur = buildPlaceDataObject();
+            return { ...diffEntries(base, cur), total: Object.keys(cur).length, baseTotal: Object.keys(base).length, cur, base };
+        }
+
+        // 공지는 '전체 공지', '역: 가정역', '위치: 211ES001' 단위로 비교
+        function flattenNotices(obj) {
+            const flat = {};
+            if (obj?.global) flat['전체 공지'] = obj.global;
+            Object.entries(obj?.stations || {}).forEach(([k, v]) => flat[`역 공지: ${k}`] = v);
+            Object.entries(obj?.places || {}).forEach(([k, v]) => flat[`위치 공지: ${k}`] = v);
+            return flat;
+        }
+
+        function computeNoticeChanges() {
+            const base = AppState.baseline['notices.js'].obj;
+            if (!base) return null;
+            return diffEntries(flattenNotices(base), flattenNotices(AppState.noticeDataObj));
+        }
+
+        function describeChanges(ch, labelOf = k => k) {
+            const part = (title, list) => list.length ? `${title} ${list.length}건: ${list.slice(0, 8).map(labelOf).join(', ')}${list.length > 8 ? ` 외 ${list.length - 8}건` : ''}` : '';
+            return [part('추가', ch.added), part('수정', ch.modified), part('삭제', ch.removed)].filter(Boolean).join('\n');
+        }
+
+        function updateDirtyIndicators() {
+            [['data', computeDataChanges], ['notice', computeNoticeChanges]].forEach(([key, fn]) => {
+                const ch = fn();
+                const badge = document.getElementById(`tab-dirty-${key}`);
+                const summary = document.getElementById(`${key}-dirty-summary`);
+                const n = ch ? ch.count : 0;
+                if (badge) {
+                    badge.textContent = n;
+                    badge.classList.toggle('hidden', !n);
+                    badge.setAttribute('aria-label', `반영하지 않은 변경 ${n}건`);
+                }
+                if (summary) {
+                    summary.textContent = n
+                        ? `반영하지 않은 변경 ${n}건 (추가 ${ch.added.length} · 수정 ${ch.modified.length} · 삭제 ${ch.removed.length})`
+                        : '변경 사항 없음';
+                    summary.className = `text-xs font-semibold ${n ? 'text-amber-300' : 'text-slate-300'}`;
+                }
+            });
+        }
+
+        function hasUnsavedChanges() {
+            return (computeDataChanges()?.count || 0) + (computeNoticeChanges()?.count || 0) > 0;
+        }
+
+        window.addEventListener('beforeunload', (e) => {
+            if (!hasUnsavedChanges()) return;
+            e.preventDefault();
+            e.returnValue = '';
+        });
+
+        // 반영 직전 변경 요약 확인. 삭제가 많거나 전부 비면 직접 입력해야 진행
+        function confirmChanges(kind, ch, labelOf) {
+            if (!ch || ch.count === 0) {
+                alert('반영할 변경 사항이 없습니다.');
+                return false;
+            }
+            const lines = describeChanges(ch, labelOf);
+            const dangerous = kind === 'data' && (ch.total === 0 || ch.removed.length >= 10 || ch.removed.length > ch.baseTotal * 0.2);
+            if (dangerous) {
+                const typed = prompt(
+                    `⚠ 많은 장소가 삭제됩니다. (반영 후 남는 장소: ${ch.total}건 / 기존 ${ch.baseTotal}건)\n` +
+                    `삭제된 장소의 QR을 찍으면 '위치코드가 정확하지 않습니다'가 표시됩니다.\n\n${lines}\n\n` +
+                    `정말 반영하려면 '삭제 확인'을 입력하세요.`, '');
+                if (typed !== '삭제 확인') {
+                    if (typed !== null) alert('입력이 일치하지 않아 반영하지 않았습니다.');
+                    return false;
+                }
+                return true;
+            }
+            return confirm(`다음 변경을 사이트에 반영할까요?\n\n${lines}\n\n반영 후 1~2분 뒤 실제 안내 페이지에 나타납니다.`);
         }
 
         // 푸시 직전: GitHub 최신본이 편집을 시작한 기준본과 다르면 덮어쓸지 확인
@@ -2400,7 +2537,7 @@
             const id = AppState.converterActiveId;
             const p = AppState.parsedData[id];
             if (!p) return;
-            if (!confirm(`${id} (${p.title || '위치명 없음'})을(를) 삭제할까요?\n좌표도 함께 삭제됩니다. GitHub에 푸시하기 전까지는 '현재 메모리 data.js 불러오기'로 되돌릴 수 있습니다.`)) return;
+            if (!confirm(`${id} (${p.title || '위치명 없음'})을(를) 삭제할까요?\n좌표도 함께 삭제됩니다. 사이트에 반영하기 전까지는 '사이트 반영본 불러오기'로 되돌릴 수 있습니다.`)) return;
 
             const visible = getVisiblePlaceIds();
             const idx = visible.indexOf(id);
@@ -2616,9 +2753,8 @@
             renderPlaceList();
         }
 
-        function generateDataOutput() {
+        function buildPlaceDataObject() {
             const finalResult = {};
-            let count = 0;
 
             Object.keys(AppState.parsedData).forEach(id => {
                 const item = AppState.parsedData[id];
@@ -2637,11 +2773,16 @@
                     if (coord.marker_type) finalResult[id].marker_type = coord.marker_type;
                     if (coord.marker_color) finalResult[id].marker_color = coord.marker_color;
                 }
-                count++;
             });
+            return finalResult;
+        }
 
+        function generateDataOutput() {
+            const finalResult = buildPlaceDataObject();
+            const count = Object.keys(finalResult).length;
             const codeStr = `// [장소 데이터] 총 ${count}건\nconst placeData = ${JSON.stringify(finalResult, null, 4)};\n`;
             document.getElementById('output-result-data').innerText = codeStr;
+            updateDirtyIndicators();
             return codeStr;
         }
 
@@ -2656,11 +2797,26 @@
             });
         }
 
+        // 반영 직후: 사이트에는 배포를 거쳐 1~2분 뒤 나타남을 안내
+        function renderPublishedStatus(colorClass, commitUrl, checkId) {
+            const siteUrl = checkId ? `${CONFIG.QR_FILE}?id=${encodeURIComponent(checkId)}` : CONFIG.QR_FILE;
+            return `<span class="${colorClass} font-semibold">저장했습니다. 1~2분 뒤 실제 안내 페이지에 반영됩니다.</span><br>` +
+                `<a href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener noreferrer" class="underline">사이트에서 확인</a> · ` +
+                `<a href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer" class="underline">GitHub 기록</a>`;
+        }
+
         async function pushDataJsToGithub() {
             const statusEl = document.getElementById('data-push-status');
             const pushBtn = document.getElementById('btn-push-data');
             const commitMsg = document.getElementById('commit-msg-data').value.trim() || 'Update data.js';
             const codeContent = generateDataOutput();
+
+            const dataChanges = computeDataChanges();
+            const placeLabel = id => {
+                const p = (dataChanges?.cur[id] || dataChanges?.base[id]);
+                return p?.title ? `${id}(${p.title})` : id;
+            };
+            if (!confirmChanges('data', dataChanges, placeLabel)) return;
 
             const incomplete = Object.entries(AppState.parsedData).filter(([, p]) => !p.station || !p.title || !p.image_name).map(([id]) => id);
             if (incomplete.length && !confirm(`역명·위치명·도면 파일이 비어 있는 장소가 있습니다:\n${incomplete.join(', ')}\n\n그래도 푸시할까요?`)) {
@@ -2670,12 +2826,13 @@
             try {
                 pushBtn.disabled = true;
                 pushBtn.classList.add('opacity-50');
-                statusEl.innerHTML = '<span class="text-amber-400">GitHub에 커밋 푸시 중...</span>';
+                statusEl.innerHTML = '<span class="text-amber-300">사이트에 반영하는 중...</span>';
 
                 const result = await commitWithConflictCheck('data.js', 'placeData', codeContent, commitMsg);
 
-                statusEl.innerHTML = `<span class="text-emerald-300 font-semibold">성공적으로 커밋되었습니다! (<a href="${escapeHtml(result.commit.html_url)}" target="_blank" rel="noopener noreferrer" class="underline">커밋 보기</a>)</span>`;
-                alert('data.js 커밋 및 푸시가 완료되었습니다!');
+                const checkId = AppState.converterActiveId || Object.keys(AppState.parsedData)[0] || '';
+                statusEl.innerHTML = renderPublishedStatus('text-emerald-300', result.commit.html_url, checkId);
+                alert('저장했습니다. 1~2분 뒤 실제 안내 페이지에 반영됩니다.');
             } catch (err) {
                 console.error(err);
                 if (err.cancelled) {
@@ -2808,6 +2965,7 @@
             row.appendChild(valInput);
             row.appendChild(delBtn);
             container.appendChild(row);
+            decorateImageNoticeRow(row, valInput);
         }
 
         function createPlaceNoticeRowHtml(placeId, noticeText) {
@@ -2848,6 +3006,7 @@
             row.appendChild(valInput);
             row.appendChild(delBtn);
             container.appendChild(row);
+            decorateImageNoticeRow(row, valInput);
         }
 
         // 공지 키(역명·위치 ID) 후보: 배포된 data.js + 장소 데이터 탭에서 편집 중인 데이터
@@ -2898,6 +3057,54 @@
             }
             const safe = url.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
             return `<img src="${safe}" class="w-full max-h-56 object-contain rounded-xl my-1">`;
+        }
+
+        function isImageOnlyNotice(value) {
+            return /^\s*<img\b[^>]*>\s*$/i.test(value || '');
+        }
+
+        function getImageNoticeSrc(value) {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = value || '';
+            return tpl.content.querySelector('img')?.getAttribute('src') || '';
+        }
+
+        // 이미지만 있는 공지는 HTML 입력칸 대신 썸네일 + [이미지 바꾸기]로 보여 줌 (값은 숨은 입력칸에 그대로)
+        function decorateImageNoticeRow(row, valInput) {
+            if (!isImageOnlyNotice(valInput.value)) return;
+            valInput.type = 'hidden';
+
+            const box = document.createElement('div');
+            box.className = 'order-last sm:order-none w-full sm:w-auto sm:flex-1 min-w-0 flex items-center gap-2 bg-white border border-slate-300 rounded-lg p-1.5';
+            const thumb = document.createElement('img');
+            thumb.className = 'w-16 h-10 object-cover rounded bg-slate-100 shrink-0';
+            thumb.alt = '';
+            const label = document.createElement('span');
+            label.className = 'flex-1 min-w-0 text-[11px] text-slate-600 truncate';
+            const changeBtn = document.createElement('button');
+            changeBtn.type = 'button';
+            changeBtn.className = 'shrink-0 min-h-[32px] px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700';
+            changeBtn.textContent = '이미지 바꾸기';
+
+            const refresh = () => {
+                const src = getImageNoticeSrc(valInput.value);
+                thumb.src = src;
+                label.textContent = `이미지 공지 · ${src}`;
+                label.title = src;
+            };
+            thumb.addEventListener('error', () => { label.textContent = '이미지를 불러올 수 없습니다 · ' + getImageNoticeSrc(valInput.value); });
+            changeBtn.addEventListener('click', () => {
+                const url = prompt('새 이미지 URL을 입력하세요:', getImageNoticeSrc(valInput.value));
+                if (url === null) return;
+                const value = buildImageNotice(url);
+                if (value === null) return;
+                valInput.value = value;
+                refresh();
+                syncNoticeFromUI();
+            });
+            refresh();
+            box.append(thumb, label, changeBtn);
+            valInput.after(box);
         }
 
         function addStationNoticeRow() {
@@ -2975,7 +3182,70 @@
             const data = AppState.noticeDataObj;
             const codeStr = `// [실시간 공지사항 관리 파일]\nconst noticeData = ${JSON.stringify(data, null, 4)};\n`;
             document.getElementById('output-result-notice').value = codeStr;
+            updateDirtyIndicators();
+            renderNoticePreview();
             return codeStr;
+        }
+
+        // ---------- 공지 미리보기 (안내 페이지와 같은 규칙: 글은 NOTICE, 이미지는 지도 아래) ----------
+        function renderNoticePreviewOptions() {
+            const select = document.getElementById('notice-preview-place');
+            if (!select || typeof placeData === 'undefined') return;
+            const places = AppState.noticeDataObj?.places || {};
+            const ids = Object.keys(placeData);
+            select.innerHTML = ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(placeData[id].title || id)}</option>`).join('');
+            select.value = ids.find(id => places[id]) || ids[0] || '';
+        }
+
+        // 미리보기에 넣기 전 위험한 요소·속성 제거
+        function sanitizePreviewHtml(html) {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = html;
+            tpl.content.querySelectorAll('script, style, iframe, object, embed, link, meta').forEach(el => el.remove());
+            tpl.content.querySelectorAll('*').forEach(el => {
+                [...el.attributes].forEach(a => {
+                    if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
+                });
+            });
+            return tpl.content;
+        }
+
+        function renderNoticePreview() {
+            const select = document.getElementById('notice-preview-place');
+            const noticeBox = document.getElementById('np-notice');
+            const textBox = document.getElementById('np-notice-text');
+            const imagesBox = document.getElementById('np-images');
+            if (!select || !noticeBox || typeof placeData === 'undefined') return;
+
+            const id = select.value;
+            const place = placeData[id] || {};
+            const data = AppState.noticeDataObj || {};
+            document.getElementById('np-place-title').textContent = place.title || '위치명';
+
+            textBox.innerHTML = '';
+            imagesBox.innerHTML = '';
+            [data.global, data.stations?.[place.station], data.places?.[id]].forEach(html => {
+                if (!html || !html.trim()) return;
+                const frag = sanitizePreviewHtml(html);
+                frag.querySelectorAll('img').forEach(img => {
+                    img.remove();
+                    img.removeAttribute('class');
+                    img.className = 'block w-full h-auto rounded-xl border border-white';
+                    img.alt = img.alt || '공지 이미지';
+                    const src = img.getAttribute('src') || '';
+                    img.addEventListener('error', () => {
+                        const msg = document.createElement('p');
+                        msg.className = 'rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold px-3 py-2 break-all';
+                        msg.textContent = `이미지를 불러올 수 없습니다: ${src}`;
+                        img.replaceWith(msg);
+                    });
+                    imagesBox.appendChild(img);
+                });
+                const line = document.createElement('p');
+                line.appendChild(frag);
+                if (line.textContent.trim()) textBox.appendChild(line);
+            });
+            noticeBox.classList.toggle('hidden', !textBox.children.length);
         }
 
         function handleDirectNoticeCodeEdit() {
@@ -3010,6 +3280,8 @@
             syncNoticeFromUI();
             const codeContent = renderNoticeOutput();
 
+            if (!confirmChanges('notice', computeNoticeChanges())) return;
+
             const invalidKeys = validateNoticeKeys();
             if (invalidKeys.length && !confirm(`다음 역명·위치 ID는 data.js에 없어 공지가 표시되지 않습니다:\n${invalidKeys.join(', ')}\n\n그래도 푸시할까요?`)) {
                 return;
@@ -3018,12 +3290,12 @@
             try {
                 pushBtn.disabled = true;
                 pushBtn.classList.add('opacity-50');
-                statusEl.innerHTML = '<span class="text-amber-400">GitHub에 커밋 푸시 중...</span>';
+                statusEl.innerHTML = '<span class="text-amber-300">사이트에 반영하는 중...</span>';
 
                 const result = await commitWithConflictCheck('notices.js', 'noticeData', codeContent, commitMsg);
 
-                statusEl.innerHTML = `<span class="text-sky-300 font-semibold">성공적으로 커밋되었습니다! (<a href="${escapeHtml(result.commit.html_url)}" target="_blank" rel="noopener noreferrer" class="underline">커밋 보기</a>)</span>`;
-                alert('notices.js 커밋 및 푸시가 완료되었습니다!');
+                statusEl.innerHTML = renderPublishedStatus('text-sky-300', result.commit.html_url, document.getElementById('notice-preview-place')?.value || '');
+                alert('저장했습니다. 1~2분 뒤 실제 안내 페이지에 반영됩니다.');
             } catch (err) {
                 console.error(err);
                 if (err.cancelled) {
@@ -3070,6 +3342,7 @@
 
             if (typeof noticeData !== 'undefined') {
                 AppState.noticeDataObj = JSON.parse(JSON.stringify(noticeData));
+                renderNoticePreviewOptions();
                 setBaseline('notices.js', noticeData);
                 renderNoticeFormUI();
                 renderNoticeOutput();
