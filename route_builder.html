@@ -14,8 +14,9 @@
         .node-card:hover { border-color: #6366f1; }
         .node-card.selected { border-color: #4f46e5; ring: 2px; ring-color: #818cf8; }
         canvas-container { position: relative; overflow: hidden; }
-        svg line { transition: stroke-width 0.2s; }
-        svg line:hover { stroke-width: 4; cursor: pointer; }
+        .edge-hit { cursor: pointer; }
+        .edge-group:hover .edge-line { stroke-width: 4; }
+        #canvas-workspace.is-panning { cursor: grabbing; }
     </style>
 </head>
 <body class="bg-slate-900 text-slate-100 h-screen flex flex-col overflow-hidden">
@@ -39,6 +40,10 @@
                     <!-- JS에서 역 목록 자동 동적 삽입 -->
                 </select>
             </div>
+
+            <button onclick="autoLayout()" title="층별로 나누고 선이 덜 엉키도록 노드를 다시 배치합니다" class="px-3 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl flex items-center gap-1 shadow-sm transition-all">
+                <span class="material-symbols-outlined !text-16">auto_fix_high</span> 노드 자동 정리
+            </button>
 
             <button onclick="addNewCustomNode()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center gap-1 shadow-sm transition-all">
                 <span class="material-symbols-outlined !text-16">add_location_alt</span> 사용자 지정 노드 추가
@@ -74,23 +79,32 @@
 
         <!-- 중앙 비주얼 캔버스 워크스페이스 -->
         <main id="canvas-workspace" class="flex-1 bg-slate-950 relative overflow-hidden select-none cursor-crosshair">
-            <!-- SVG 연결선 렌더링 레이어 -->
-            <svg id="svg-layer" class="absolute inset-0 w-full h-full pointer-events-none z-0">
-                <defs>
-                    <marker id="arrow" viewBox="0 0 10 10" refX="22" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#818cf8"/>
-                    </marker>
-                </defs>
-            </svg>
+            <!-- 이동·확대되는 캔버스 월드 (층 띠 → 연결선 → 노드 순으로 쌓임) -->
+            <div id="canvas-world" class="absolute top-0 left-0 origin-top-left">
+                <div id="floor-bands" class="absolute top-0 left-0 pointer-events-none"></div>
+                <svg id="svg-layer" class="absolute top-0 left-0 overflow-visible pointer-events-none" width="1" height="1"></svg>
+                <div id="nodes-container" class="absolute top-0 left-0"></div>
+            </div>
 
-            <!-- 노드 카드 및 구역들이 레이아웃되는 DOM 레이어 -->
-            <div id="nodes-container" class="absolute inset-0 z-10 pointer-events-auto"></div>
+            <!-- 보기 컨트롤 -->
+            <div class="absolute top-4 right-4 z-20 flex items-center gap-1 bg-slate-800/90 backdrop-blur p-1 rounded-xl border border-slate-700/80 shadow-xl text-xs">
+                <label class="flex items-center gap-1.5 px-2 text-slate-300 cursor-pointer select-none" title="연결선 위에 길안내 문구 전체를 표시">
+                    <input type="checkbox" id="toggle-step-text" onchange="renderEdges()" class="accent-indigo-500"> 안내 문구
+                </label>
+                <span class="w-px h-5 bg-slate-700"></span>
+                <button onclick="zoomBy(1 / 1.2)" title="축소" class="w-8 h-8 rounded-lg hover:bg-slate-700 text-slate-200 flex items-center justify-center"><span class="material-symbols-outlined !text-18">remove</span></button>
+                <span id="zoom-label" class="w-12 text-center font-mono text-slate-300">100%</span>
+                <button onclick="zoomBy(1.2)" title="확대" class="w-8 h-8 rounded-lg hover:bg-slate-700 text-slate-200 flex items-center justify-center"><span class="material-symbols-outlined !text-18">add</span></button>
+                <button onclick="fitToView()" title="전체가 보이도록 맞춤" class="h-8 px-2.5 rounded-lg hover:bg-slate-700 text-slate-200 flex items-center gap-1 font-bold"><span class="material-symbols-outlined !text-16">fit_screen</span> 화면 맞춤</button>
+            </div>
 
             <!-- 하단 도구 안내 바 -->
             <div class="absolute bottom-4 left-6 z-20 bg-slate-800/90 backdrop-blur px-4 py-2 rounded-2xl border border-slate-700/80 text-xs text-slate-300 flex items-center gap-4 shadow-xl">
                 <span class="flex items-center gap-1 text-slate-400"><span class="material-symbols-outlined !text-16 text-indigo-400">drag_pan</span> 좌측 팔레트에서 카드를 캔버스로 드래그</span>
                 <span class="text-slate-600">|</span>
-                <span class="flex items-center gap-1 text-slate-400"><span class="material-symbols-outlined !text-16 text-emerald-400">link</span> 노드 [연결] 버튼 클릭 ➔ 대상 노드 클릭하여 선 연결</span>
+                <span class="flex items-center gap-1 text-slate-400"><span class="material-symbols-outlined !text-16 text-emerald-400">link</span> 노드 [연결] 버튼 클릭 ➔ 대상 노드 클릭하여 선 연결 (Esc 취소)</span>
+                <span class="text-slate-600">|</span>
+                <span class="flex items-center gap-1 text-slate-400"><span class="material-symbols-outlined !text-16 text-sky-400">pan_tool</span> 빈 곳 드래그: 이동 · 휠: 확대/축소</span>
             </div>
         </main>
 
@@ -139,18 +153,51 @@
         // 전역 메인 상태 저장소
         const BuilderState = {
             currentStation: '',
-            nodes: {},      // id -> { id, label, type, x, y }
-            edges: [],      // [ { id, from, to, dist, type, step, isOneWay } ]
+            nodes: {},      // id -> { id, label, type, floor, isEV, x, y, w, h }
+            edges: [],      // [ { id, from, to, dist, type, step, stepRev, isOneWay } ]
             selectedNodeId: null,
             selectedEdgeId: null,
-            connectingFromId: null
+            connectingFromId: null,
+            view: { x: 40, y: 40, scale: 1 }
+        };
+
+        const LAYOUT = {
+            colGap: 36,         // 같은 줄 노드 사이 간격
+            leafGap: 14,        // 묶음 노드 사이 간격
+            rowGap: 56,         // 허브 줄과 묶음 줄 사이
+            floorGap: 120,      // 층 사이 간격
+            leafColumns: 8      // 한 허브 옆 묶음 노드의 한 줄 최대 개수 (넘치면 줄바꿈)
+        };
+
+        const EDGE_STYLE = {
+            Walk: { color: '#94a3b8', dash: 'none', label: '도보' },
+            ES: { color: '#38bdf8', dash: 'none', label: 'ES' },
+            EV: { color: '#fbbf24', dash: '6,4', label: 'EV' }
         };
 
         // 초기화
         window.addEventListener('DOMContentLoaded', () => {
-            initStationSelect();
             setupDragAndDrop();
+            setupPanZoom();
+            // 노드 크기는 글꼴(아이콘 포함)이 로드된 뒤에 재야 정확함 (최대 3초 대기)
+            const fontsReady = document.fonts
+                ? Promise.all([document.fonts.load('16px "Material Symbols Outlined"', 'link'), document.fonts.ready])
+                : Promise.resolve();
+            Promise.race([fontsReady, new Promise(r => setTimeout(r, 3000))]).then(initStationSelect);
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && BuilderState.connectingFromId) {
+                    BuilderState.connectingFromId = null;
+                    renderCanvas();
+                }
+            });
         });
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[ch]));
+        }
 
         // 1. 역 선택 목록 초기화
         function initStationSelect() {
@@ -188,21 +235,24 @@
             BuilderState.edges = [];
             BuilderState.selectedNodeId = null;
             BuilderState.selectedEdgeId = null;
+            BuilderState.connectingFromId = null;
+            closePropertyPanel();
 
             renderPalette(stationName);
 
-            // 기존 routes.js에 정의된 구조가 있으면 자동 로드
+            // 기존 routes.js에 정의된 구조가 있으면 자동 로드 (floor · isEV · stepRev 보존)
             if (typeof stationRoutes !== 'undefined' && stationRoutes[stationName]) {
                 const routeInfo = stationRoutes[stationName];
-                let autoX = 100, autoY = 100;
-                Object.entries(routeInfo.nodes).forEach(([id, name], idx) => {
-                    const label = typeof name === 'object' ? (name.name || id) : name;
+                Object.entries(routeInfo.nodes).forEach(([id, info]) => {
+                    const meta = typeof info === 'object' ? info : { name: info };
                     BuilderState.nodes[id] = {
                         id: id,
-                        label: label,
+                        label: meta.name || id,
                         type: detectNodeType(id),
-                        x: 80 + (idx % 4) * 220,
-                        y: 80 + Math.floor(idx / 4) * 140
+                        floor: meta.floor || '',
+                        isEV: !!meta.isEV,
+                        x: 0,
+                        y: 0
                     };
                 });
 
@@ -214,25 +264,35 @@
                         dist: e.dist || 15,
                         type: e.type || 'Walk',
                         step: e.step || '이동하세요',
+                        stepRev: e.stepRev || '',
                         isOneWay: !!e.isOneWay
                     });
                 });
             } else {
                 // 없을 경우 기본 층 노드 자동 세팅
                 const defaultNodes = [
-                    { id: 'B3_UPFRONT', label: 'B3 상선 승강장(전방)', x: 100, y: 350, type: 'Platform' },
-                    { id: 'B3_UPREAR', label: 'B3 상선 승강장(후방)', x: 340, y: 350, type: 'Platform' },
-                    { id: 'B3_DOWNFRONT', label: 'B3 하선 승강장(전방)', x: 100, y: 500, type: 'Platform' },
-                    { id: 'B3_DOWNREAR', label: 'B3 하선 승강장(후방)', x: 340, y: 500, type: 'Platform' },
-                    { id: 'B2_MEZZANINE_A', label: 'B2 중층(A구역)', x: 220, y: 220, type: 'Zone' },
-                    { id: 'B2_MEZZANINE_B', label: 'B2 중층(B구역)', x: 460, y: 220, type: 'Zone' },
-                    { id: 'B1_CONCOURSE_A', label: 'B1 대합실(2,3,4,5출구)', x: 220, y: 80, type: 'Zone' },
-                    { id: 'B1_CONCOURSE_B', label: 'B1 대합실(1,6,7,8출구)', x: 460, y: 80, type: 'Zone' },
+                    { id: 'B3_UPFRONT', label: 'B3 상선 승강장(전방)', floor: 'B3', type: 'Platform' },
+                    { id: 'B3_UPREAR', label: 'B3 상선 승강장(후방)', floor: 'B3', type: 'Platform' },
+                    { id: 'B3_DOWNFRONT', label: 'B3 하선 승강장(전방)', floor: 'B3', type: 'Platform' },
+                    { id: 'B3_DOWNREAR', label: 'B3 하선 승강장(후방)', floor: 'B3', type: 'Platform' },
+                    { id: 'B2_MEZZANINE_A', label: 'B2 중층(A구역)', floor: 'B2', type: 'Zone' },
+                    { id: 'B2_MEZZANINE_B', label: 'B2 중층(B구역)', floor: 'B2', type: 'Zone' },
+                    { id: 'B1_CONCOURSE_A', label: 'B1 대합실(2,3,4,5출구)', floor: 'B1', type: 'Zone' },
+                    { id: 'B1_CONCOURSE_B', label: 'B1 대합실(1,6,7,8출구)', floor: 'B1', type: 'Zone' },
                 ];
-                defaultNodes.forEach(n => BuilderState.nodes[n.id] = n);
+                defaultNodes.forEach(n => BuilderState.nodes[n.id] = { ...n, isEV: false, x: 0, y: 0 });
             }
 
+            // 저장해 둔 배치가 있으면 사용하고, 없는 노드만 자동 배치
+            const saved = loadSavedLayout(stationName);
             renderCanvas();
+            const positions = computeAutoLayout();
+            Object.values(BuilderState.nodes).forEach(n => {
+                const p = (saved && saved[n.id]) || positions[n.id];
+                if (p) { n.x = p.x; n.y = p.y; }
+            });
+            renderCanvas();
+            fitToView();
         }
 
         // 팔레트 렌더링
@@ -257,14 +317,15 @@
                     <div class="flex items-center gap-2 truncate">
                         <span class="material-symbols-outlined text-indigo-400 !text-18 shrink-0">${icon}</span>
                         <div class="truncate">
-                            <div class="text-xs font-bold text-slate-200 truncate">${name}</div>
-                            <div class="text-[10px] text-slate-400 font-mono">${id}</div>
+                            <div class="text-xs font-bold text-slate-200 truncate">${escapeHtml(name)}</div>
+                            <div class="text-[10px] text-slate-400 font-mono">${escapeHtml(id)}</div>
                         </div>
                     </div>
-                    <button onclick="addNodeToCanvas('${id}', '${name}')" class="px-2 py-1 bg-indigo-600/30 hover:bg-indigo-600 text-indigo-300 hover:text-white text-[10px] font-bold rounded-lg shrink-0 ml-2 transition-colors">
+                    <button class="px-2 py-1 bg-indigo-600/30 hover:bg-indigo-600 text-indigo-300 hover:text-white text-[10px] font-bold rounded-lg shrink-0 ml-2 transition-colors">
                         + 추가
                     </button>
                 `;
+                card.querySelector('button').addEventListener('click', () => addNodeToCanvas(id, name));
 
                 card.addEventListener('dragstart', (e) => {
                     e.dataTransfer.setData('text/plain', JSON.stringify({ id, label: name }));
@@ -283,20 +344,30 @@
             });
         }
 
-        // 3. 노드 추가 및 캔버스 렌더링
-        function addNodeToCanvas(id, label) {
+        // 3. 노드 추가
+        function viewCenterInWorld() {
+            const ws = document.getElementById('canvas-workspace');
+            const { x, y, scale } = BuilderState.view;
+            return { x: (ws.clientWidth / 2 - x) / scale, y: (ws.clientHeight / 2 - y) / scale };
+        }
+
+        function addNodeToCanvas(id, label, pos) {
             if (BuilderState.nodes[id]) {
                 alert('이미 캔버스에 존재하는 노드입니다.');
                 return;
             }
+            const center = pos || viewCenterInWorld();
             BuilderState.nodes[id] = {
                 id: id,
                 label: label,
                 type: detectNodeType(id),
-                x: 150 + Math.random() * 200,
-                y: 150 + Math.random() * 200
+                floor: guessFloorFromText(id + ' ' + label) || '',
+                isEV: false,
+                x: center.x - 80,
+                y: center.y - 20
             };
             renderCanvas();
+            saveLayout();
         }
 
         function addNewCustomNode() {
@@ -315,67 +386,183 @@
                 const dataRaw = e.dataTransfer.getData('text/plain');
                 if (!dataRaw) return;
                 const data = JSON.parse(dataRaw);
-                const rect = workspace.getBoundingClientRect();
-                const x = e.clientX - rect.left - 80;
-                const y = e.clientY - rect.top - 20;
-
-                BuilderState.nodes[data.id] = {
-                    id: data.id,
-                    label: data.label,
-                    type: detectNodeType(data.id),
-                    x: Math.max(10, x),
-                    y: Math.max(10, y)
-                };
-                renderCanvas();
+                addNodeToCanvas(data.id, data.label, clientToWorld(e.clientX, e.clientY));
             });
         }
 
-        // 4. 캔버스 전체 렌더링 (노드 + 엣지 SVG)
+        // 4. 캔버스 이동 · 확대
+        function clientToWorld(clientX, clientY) {
+            const rect = document.getElementById('canvas-workspace').getBoundingClientRect();
+            const { x, y, scale } = BuilderState.view;
+            return { x: (clientX - rect.left - x) / scale, y: (clientY - rect.top - y) / scale };
+        }
+
+        function applyView() {
+            const { x, y, scale } = BuilderState.view;
+            document.getElementById('canvas-world').style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+            document.getElementById('zoom-label').textContent = `${Math.round(scale * 100)}%`;
+        }
+
+        function zoomAt(newScale, clientX, clientY) {
+            const v = BuilderState.view;
+            const rect = document.getElementById('canvas-workspace').getBoundingClientRect();
+            const scale = Math.min(2, Math.max(0.2, newScale));
+            const cx = clientX - rect.left, cy = clientY - rect.top;
+            v.x = cx - (cx - v.x) * (scale / v.scale);
+            v.y = cy - (cy - v.y) * (scale / v.scale);
+            v.scale = scale;
+            applyView();
+        }
+
+        function zoomBy(factor) {
+            const rect = document.getElementById('canvas-workspace').getBoundingClientRect();
+            zoomAt(BuilderState.view.scale * factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+        }
+
+        function fitToView() {
+            const nodes = Object.values(BuilderState.nodes);
+            const ws = document.getElementById('canvas-workspace');
+            if (!nodes.length) {
+                BuilderState.view = { x: 40, y: 40, scale: 1 };
+                applyView();
+                return;
+            }
+            const minX = Math.min(...nodes.map(n => n.x)) - 90;     // 왼쪽 층 이름표 공간
+            const minY = Math.min(...nodes.map(n => n.y)) - 30;
+            const maxX = Math.max(...nodes.map(n => n.x + (n.w || 160))) + 30;
+            const maxY = Math.max(...nodes.map(n => n.y + (n.h || 40))) + 30;
+            const pad = 24, topBar = 64, bottomBar = 64;     // 위: 보기 컨트롤, 아래: 안내 바
+            const availH = ws.clientHeight - topBar - bottomBar;
+            const scale = Math.min(1.2, Math.max(0.2, Math.min(
+                (ws.clientWidth - pad * 2) / (maxX - minX),
+                availH / (maxY - minY)
+            )));
+            BuilderState.view = {
+                scale,
+                x: (ws.clientWidth - (maxX - minX) * scale) / 2 - minX * scale,
+                y: topBar + (availH - (maxY - minY) * scale) / 2 - minY * scale
+            };
+            applyView();
+        }
+
+        function setupPanZoom() {
+            const ws = document.getElementById('canvas-workspace');
+
+            ws.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                zoomAt(BuilderState.view.scale * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
+            }, { passive: false });
+
+            ws.addEventListener('mousedown', (e) => {
+                // 노드·연결선·컨트롤 위가 아닌 빈 곳에서만 화면 이동
+                if (e.button !== 0 || e.target.closest('[data-node-id], .edge-group, button, label, input, select')) return;
+                const start = { mx: e.clientX, my: e.clientY, vx: BuilderState.view.x, vy: BuilderState.view.y };
+                let moved = false;
+                ws.classList.add('is-panning');
+
+                const onMove = (ev) => {
+                    const dx = ev.clientX - start.mx, dy = ev.clientY - start.my;
+                    if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+                    BuilderState.view.x = start.vx + dx;
+                    BuilderState.view.y = start.vy + dy;
+                    applyView();
+                };
+                const onUp = () => {
+                    ws.classList.remove('is-panning');
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onUp);
+                    // 빈 곳을 그냥 클릭하면 연결 모드·선택 해제
+                    if (!moved && (BuilderState.connectingFromId || BuilderState.selectedNodeId || BuilderState.selectedEdgeId)) {
+                        BuilderState.connectingFromId = null;
+                        BuilderState.selectedNodeId = null;
+                        BuilderState.selectedEdgeId = null;
+                        closePropertyPanel();
+                        renderCanvas();
+                    }
+                };
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onUp);
+            });
+        }
+
+        // 5. 캔버스 전체 렌더링 (노드 + 층 띠 + 연결선)
         function renderCanvas() {
             renderNodes();
+            renderFloorBands();
             renderEdges();
+            applyView();
         }
+
+        function neighborIds(nodeId) {
+            const set = new Set();
+            BuilderState.edges.forEach(e => {
+                if (e.from === nodeId) set.add(e.to);
+                if (e.to === nodeId) set.add(e.from);
+            });
+            return set;
+        }
+
+        // 노드 크기가 바뀌면(글꼴 로드, 명칭 수정 등) 연결선을 다시 그림
+        let edgeRedrawPending = false;
+        const nodeResizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => {
+            if (edgeRedrawPending) return;
+            edgeRedrawPending = true;
+            requestAnimationFrame(() => {
+                edgeRedrawPending = false;
+                renderFloorBands();
+                renderEdges();
+            });
+        }) : null;
 
         function renderNodes() {
             const container = document.getElementById('nodes-container');
+            nodeResizeObserver?.disconnect();
             container.innerHTML = '';
+
+            const focusId = BuilderState.selectedNodeId;
+            const related = focusId ? neighborIds(focusId) : null;
 
             Object.values(BuilderState.nodes).forEach(node => {
                 const div = document.createElement('div');
-                const isSelected = BuilderState.selectedNodeId === node.id;
+                const isSelected = focusId === node.id;
                 const isConnecting = BuilderState.connectingFromId === node.id;
+                const isDimmed = related && !isSelected && !related.has(node.id);
 
-                div.className = `absolute px-3 py-2 rounded-2xl border bg-slate-900/90 backdrop-blur shadow-lg flex items-center gap-2 cursor-grab active:cursor-grabbing text-xs select-none z-10 transition-all ${
+                div.className = `absolute w-max max-w-[220px] px-3 py-2 rounded-2xl border bg-slate-900/95 shadow-lg flex items-center gap-2 cursor-grab active:cursor-grabbing text-xs select-none transition-[opacity,border-color,box-shadow] ${
                     isConnecting ? 'border-emerald-400 ring-2 ring-emerald-400/50' :
                     isSelected ? 'border-indigo-400 ring-2 ring-indigo-400/50 bg-slate-800' : 'border-slate-700/80 hover:border-slate-500'
-                }`;
+                } ${isDimmed ? 'opacity-30' : ''}`;
                 div.style.left = node.x + 'px';
                 div.style.top = node.y + 'px';
                 div.id = 'node-element-' + node.id;
+                div.dataset.nodeId = node.id;
 
                 const icon = getNodeIcon(node.type);
 
                 div.innerHTML = `
-                    <span class="material-symbols-outlined text-indigo-400 !text-16">${icon}</span>
-                    <div class="flex flex-col">
-                        <span class="font-bold text-slate-100 whitespace-nowrap">${node.label}</span>
-                        <span class="text-[9px] text-slate-400 font-mono">${node.id}</span>
+                    <span class="material-symbols-outlined text-indigo-400 !text-16 shrink-0">${icon}</span>
+                    <div class="flex flex-col min-w-0">
+                        <span class="font-bold text-slate-100 leading-snug break-keep">${escapeHtml(node.label)}</span>
+                        <span class="text-[9px] text-slate-400 font-mono truncate">${escapeHtml(node.id)}${node.floor ? ' · ' + escapeHtml(node.floor) : ''}</span>
                     </div>
-                    <div class="flex items-center gap-1 ml-2">
-                        <button onclick="startConnect('${node.id}', event)" title="선 연결하기" class="p-1 hover:bg-emerald-500/20 text-emerald-400 rounded-md transition-colors">
+                    <div class="flex items-center gap-1 ml-1 shrink-0">
+                        <button data-action="connect" title="선 연결하기" class="p-1 hover:bg-emerald-500/20 text-emerald-400 rounded-md transition-colors">
                             <span class="material-symbols-outlined !text-14">link</span>
                         </button>
-                        <button onclick="removeNode('${node.id}', event)" title="삭제" class="p-1 hover:bg-rose-500/20 text-rose-400 rounded-md transition-colors">
+                        <button data-action="remove" title="삭제" class="p-1 hover:bg-rose-500/20 text-rose-400 rounded-md transition-colors">
                             <span class="material-symbols-outlined !text-14">close</span>
                         </button>
                     </div>
                 `;
+                div.querySelector('[data-action="connect"]').addEventListener('click', (e) => startConnect(node.id, e));
+                div.querySelector('[data-action="remove"]').addEventListener('click', (e) => removeNode(node.id, e));
 
                 // 드래그 이동 로직
                 makeDraggable(div, node);
 
                 div.addEventListener('click', (e) => {
                     e.stopPropagation();
+                    if (div.dataset.dragged === '1') { div.dataset.dragged = ''; return; }
                     if (BuilderState.connectingFromId && BuilderState.connectingFromId !== node.id) {
                         finishConnect(node.id);
                     } else {
@@ -384,109 +571,387 @@
                 });
 
                 container.appendChild(div);
+                nodeResizeObserver?.observe(div);
+            });
+
+            measureNodes();
+        }
+
+        // 연결선 끝점·자동 정리에 쓰는 실제 노드 크기
+        function measureNodes() {
+            Object.values(BuilderState.nodes).forEach(node => {
+                const el = document.getElementById('node-element-' + node.id);
+                if (el) { node.w = el.offsetWidth; node.h = el.offsetHeight; }
             });
         }
 
         function makeDraggable(element, nodeObj) {
-            let startMouseX = 0;
-            let startMouseY = 0;
-            let startNodeX = 0;
-            let startNodeY = 0;
-
-            element.onmousedown = dragMouseDown;
-
-            function dragMouseDown(e) {
-                if (e.target.closest('button')) return;
+            element.addEventListener('mousedown', (e) => {
+                if (e.button !== 0 || e.target.closest('button')) return;
                 e.preventDefault();
-                
-                startMouseX = e.clientX;
-                startMouseY = e.clientY;
-                startNodeX = nodeObj.x;
-                startNodeY = nodeObj.y;
+                e.stopPropagation();
 
-                document.onmouseup = closeDragElement;
-                document.onmousemove = elementDrag;
-            }
+                const startMouseX = e.clientX, startMouseY = e.clientY;
+                const startNodeX = nodeObj.x, startNodeY = nodeObj.y;
+                let moved = false;
 
-            function elementDrag(e) {
-                e.preventDefault();
-                const deltaX = e.clientX - startMouseX;
-                const deltaY = e.clientY - startMouseY;
-
-                nodeObj.x = Math.max(0, startNodeX + deltaX);
-                nodeObj.y = Math.max(0, startNodeY + deltaY);
-
-                element.style.left = nodeObj.x + "px";
-                element.style.top = nodeObj.y + "px";
-                renderEdges();
-            }
-
-            function closeDragElement() {
-                document.onmouseup = null;
-                document.onmousemove = null;
-            }
-        }
-
-        // 5. 연결선 (Edges) SVG 렌더링
-        function renderEdges() {
-            const svg = document.getElementById('svg-layer');
-            svg.innerHTML = `
-                <defs>
-                    <marker id="arrow" viewBox="0 0 10 10" refX="24" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                        <path d="M 0 0 L 10 5 L 0 10 z" fill="#818cf8"/>
-                    </marker>
-                </defs>
-            `;
-
-            BuilderState.edges.forEach((edge, idx) => {
-                const fromNode = BuilderState.nodes[edge.from];
-                const toNode = BuilderState.nodes[edge.to];
-                if (!fromNode || !toNode) return;
-
-                const x1 = fromNode.x + 80;
-                const y1 = fromNode.y + 20;
-                const x2 = toNode.x + 80;
-                const y2 = toNode.y + 20;
-
-                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-                line.setAttribute('x1', x1);
-                line.setAttribute('y1', y1);
-                line.setAttribute('x2', x2);
-                line.setAttribute('y2', y2);
-                line.setAttribute('stroke', edge.isOneWay ? '#818cf8' : '#38bdf8');
-                line.setAttribute('stroke-width', '2.5');
-                line.setAttribute('stroke-dasharray', edge.type === 'EV' ? '4,4' : 'none');
-                if (edge.isOneWay) line.setAttribute('marker-end', 'url(#arrow)');
-
-                // 텍스트 위치 (중간점)
-                const midX = (x1 + x2) / 2;
-                const midY = (y1 + y2) / 2;
-
-                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-                text.setAttribute('x', midX);
-                text.setAttribute('y', midY - 6);
-                text.setAttribute('fill', '#cbd5e1');
-                text.setAttribute('font-size', '10');
-                text.setAttribute('font-weight', 'bold');
-                text.setAttribute('text-anchor', 'middle');
-                text.textContent = `[${edge.type}] ${edge.step}`;
-
-                // 클릭 이벤트
-                const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-                group.style.cursor = 'pointer';
-                group.appendChild(line);
-                group.appendChild(text);
-
-                group.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    selectEdge(edge.id);
-                });
-
-                svg.appendChild(group);
+                const onMove = (ev) => {
+                    const scale = BuilderState.view.scale;
+                    const deltaX = (ev.clientX - startMouseX) / scale;
+                    const deltaY = (ev.clientY - startMouseY) / scale;
+                    if (Math.abs(deltaX) + Math.abs(deltaY) > 3) moved = true;
+                    nodeObj.x = startNodeX + deltaX;
+                    nodeObj.y = startNodeY + deltaY;
+                    element.style.left = nodeObj.x + 'px';
+                    element.style.top = nodeObj.y + 'px';
+                    renderEdges();
+                };
+                const onUp = () => {
+                    document.removeEventListener('mousemove', onMove);
+                    document.removeEventListener('mouseup', onUp);
+                    if (moved) {
+                        element.dataset.dragged = '1';   // 드래그 직후의 click은 선택으로 처리하지 않음
+                        renderFloorBands();
+                        saveLayout();
+                    }
+                };
+                document.addEventListener('mousemove', onMove);
+                document.addEventListener('mouseup', onUp);
             });
         }
 
-        // 6. 노드 간 연결 제어
+        // 층 구분 띠 (현재 노드 위치를 감싸도록 매번 다시 계산)
+        function renderFloorBands() {
+            const layer = document.getElementById('floor-bands');
+            const groups = {};
+            Object.values(BuilderState.nodes).forEach(n => {
+                if (!n.floor) return;
+                (groups[n.floor] = groups[n.floor] || []).push(n);
+            });
+
+            const allNodes = Object.values(BuilderState.nodes);
+            if (!allNodes.length) { layer.innerHTML = ''; return; }
+            const left = Math.min(...allNodes.map(n => n.x)) - 80;
+            const right = Math.max(...allNodes.map(n => n.x + (n.w || 160))) + 24;
+
+            layer.innerHTML = Object.entries(groups).sort((a, b) => floorRank(b[0]) - floorRank(a[0])).map(([floor, list], i) => {
+                const top = Math.min(...list.map(n => n.y)) - 18;
+                const bottom = Math.max(...list.map(n => n.y + (n.h || 40))) + 18;
+                return `
+                    <div class="absolute rounded-3xl border border-slate-800 ${i % 2 ? 'bg-slate-900/40' : 'bg-slate-900/70'}" style="left:${left}px; top:${top}px; width:${right - left}px; height:${bottom - top}px;">
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-lg font-extrabold text-slate-600 font-mono">${escapeHtml(floor)}</span>
+                    </div>`;
+            }).join('');
+        }
+
+        // 6. 연결선 (Edges) SVG 렌더링
+        // 노드 테두리에서 시작·끝나도록 중심선을 사각형 경계로 자름
+        function clipToBox(cx, cy, hw, hh, dx, dy) {
+            const tx = dx === 0 ? Infinity : hw / Math.abs(dx);
+            const ty = dy === 0 ? Infinity : hh / Math.abs(dy);
+            const t = Math.min(tx, ty);
+            return { x: cx + dx * t, y: cy + dy * t };
+        }
+
+        function renderEdges() {
+            measureNodes();
+            const svg = document.getElementById('svg-layer');
+            const showText = document.getElementById('toggle-step-text')?.checked;
+            const focusNode = BuilderState.selectedNodeId;
+            const focusEdge = BuilderState.selectedEdgeId;
+
+            const markers = Object.entries(EDGE_STYLE).map(([type, st]) => `
+                <marker id="arrow-${type}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                    <path d="M 0 0 L 10 5 L 0 10 z" fill="${st.color}"/>
+                </marker>`).join('');
+            svg.innerHTML = `<defs>${markers}</defs>`;
+
+            // 같은 두 노드 사이의 선들은 곡선으로 벌려서 겹치지 않게
+            const pairGroups = {};
+            BuilderState.edges.forEach(edge => {
+                const key = [edge.from, edge.to].sort().join('|');
+                (pairGroups[key] = pairGroups[key] || []).push(edge);
+            });
+
+            const labels = [];
+
+            BuilderState.edges.forEach(edge => {
+                const a = BuilderState.nodes[edge.from];
+                const b = BuilderState.nodes[edge.to];
+                if (!a || !b) return;
+
+                const style = EDGE_STYLE[edge.type] || EDGE_STYLE.Walk;
+                const key = [edge.from, edge.to].sort().join('|');
+                const group = pairGroups[key];
+                const idx = group.indexOf(edge);
+
+                const ac = { x: a.x + (a.w || 160) / 2, y: a.y + (a.h || 40) / 2 };
+                const bc = { x: b.x + (b.w || 160) / 2, y: b.y + (b.h || 40) / 2 };
+
+                // 방향과 무관한 기준 법선 (정렬된 id 순서 기준) → 왕복 선이 서로 반대편으로 휨
+                const [p, q] = edge.from < edge.to ? [ac, bc] : [bc, ac];
+                const len = Math.hypot(q.x - p.x, q.y - p.y) || 1;
+                const nx = -(q.y - p.y) / len, ny = (q.x - p.x) / len;
+
+                let bend = (idx - (group.length - 1) / 2) * 34;
+                // 같은 줄에서 멀리 떨어진 두 노드는 사이 노드를 피해 위로 휘게
+                if (group.length === 1 && Math.abs(ac.y - bc.y) < 12 && len > 280) bend = -Math.min(120, 30 + len * 0.12) / (ny || 1);
+
+                const mid = { x: (ac.x + bc.x) / 2 + nx * bend, y: (ac.y + bc.y) / 2 + ny * bend };
+
+                // 곡선 시작·끝 방향(제어점 쪽)으로 노드 경계를 자름
+                const s = clipToBox(ac.x, ac.y, (a.w || 160) / 2 + 2, (a.h || 40) / 2 + 2, mid.x - ac.x, mid.y - ac.y);
+                const t = clipToBox(bc.x, bc.y, (b.w || 160) / 2 + 2, (b.h || 40) / 2 + 2, mid.x - bc.x, mid.y - bc.y);
+                const d = `M ${s.x} ${s.y} Q ${mid.x} ${mid.y} ${t.x} ${t.y}`;
+
+                const isFocused = focusEdge === edge.id || (focusNode && (edge.from === focusNode || edge.to === focusNode));
+                const isDimmed = (focusNode || focusEdge) && !isFocused;
+
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'edge-group');
+                g.setAttribute('opacity', isDimmed ? '0.12' : '1');
+
+                const hit = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                hit.setAttribute('d', d);
+                hit.setAttribute('class', 'edge-hit');
+                hit.setAttribute('stroke', 'transparent');
+                hit.setAttribute('stroke-width', '14');
+                hit.setAttribute('fill', 'none');
+                hit.setAttribute('pointer-events', 'stroke');
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                line.setAttribute('d', d);
+                line.setAttribute('class', 'edge-line');
+                line.setAttribute('fill', 'none');
+                line.setAttribute('stroke', style.color);
+                line.setAttribute('stroke-width', focusEdge === edge.id ? '4' : '2.2');
+                line.setAttribute('stroke-dasharray', style.dash);
+                line.setAttribute('pointer-events', 'none');
+                if (edge.isOneWay) line.setAttribute('marker-end', `url(#arrow-${edge.type in EDGE_STYLE ? edge.type : 'Walk'})`);
+
+                const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+                title.textContent = `[${edge.type}] ${edge.step}`;
+                g.append(hit, line, title);
+
+                g.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    selectEdge(edge.id);
+                });
+                svg.appendChild(g);
+
+                // 곡선 중간점에 짧은 표시 (문구 표시를 켜면 안내 문구 전체)
+                const lx = 0.25 * s.x + 0.5 * mid.x + 0.25 * t.x;
+                const ly = 0.25 * s.y + 0.5 * mid.y + 0.25 * t.y;
+                labels.push({ x: lx, y: ly, text: showText ? `[${style.label}] ${edge.step}` : style.label + (edge.isOneWay ? '' : ' ↔'), color: style.color, dimmed: isDimmed, edgeId: edge.id });
+            });
+
+            // 라벨은 선 위에 그려서 가려지지 않게
+            labels.forEach(l => {
+                const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                g.setAttribute('class', 'edge-group');
+                g.setAttribute('opacity', l.dimmed ? '0.12' : '1');
+                g.style.cursor = 'pointer';
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', l.x);
+                text.setAttribute('y', l.y + 3.5);
+                text.setAttribute('fill', l.color);
+                text.setAttribute('font-size', '10');
+                text.setAttribute('font-weight', 'bold');
+                text.setAttribute('text-anchor', 'middle');
+                text.setAttribute('paint-order', 'stroke');
+                text.setAttribute('stroke', '#020617');
+                text.setAttribute('stroke-width', '4');
+                text.setAttribute('pointer-events', 'all');
+                text.textContent = l.text;
+                g.appendChild(text);
+                g.addEventListener('click', (e) => { e.stopPropagation(); selectEdge(l.edgeId); });
+                svg.appendChild(g);
+            });
+        }
+
+        // 7. 노드 자동 정리 (층별 줄 배치 + 교차 줄이기)
+        function floorRank(floor) {
+            const f = String(floor || '').toUpperCase();
+            let m = f.match(/^B(\d+)/);
+            if (m) return -Number(m[1]);
+            m = f.match(/^(\d+)F/);
+            if (m) return Number(m[1]);
+            if (f.includes('지상')) return 1;
+            return -99;     // 층 미지정은 맨 아래
+        }
+
+        function guessFloorFromText(text) {
+            const m = String(text).toUpperCase().match(/(?:^|[^A-Z0-9])B(\d)(?:[^0-9]|$)/);
+            return m ? 'B' + m[1] : '';
+        }
+
+        function computeAutoLayout() {
+            const nodes = BuilderState.nodes;
+            const ids = Object.keys(nodes);
+            const adj = {};
+            ids.forEach(id => adj[id] = new Set());
+            BuilderState.edges.forEach(e => {
+                if (adj[e.from] && adj[e.to] && e.from !== e.to) { adj[e.from].add(e.to); adj[e.to].add(e.from); }
+            });
+
+            // 층 결정: 노드의 floor → 이름/ID의 B1·B2… → 연결된 노드의 층 → 미지정
+            const floorOf = {};
+            ids.forEach(id => { floorOf[id] = nodes[id].floor || guessFloorFromText(id + ' ' + nodes[id].label); });
+            for (let pass = 0; pass < 3; pass++) {
+                ids.forEach(id => {
+                    if (floorOf[id]) return;
+                    const known = [...adj[id]].map(n => floorOf[n]).filter(Boolean);
+                    if (known.length) floorOf[id] = known[0];
+                });
+            }
+            ids.forEach(id => { if (!floorOf[id]) floorOf[id] = '미지정'; });
+
+            // 묶음 노드: 같은 층의 노드 하나에만 연결된 노드(출구·화장실·엘리베이터 등)는 그 노드 옆에 모음
+            const parentOf = {};
+            ids.forEach(id => {
+                const nb = [...adj[id]];
+                if (nb.length === 1 && floorOf[nb[0]] === floorOf[id] && adj[nb[0]].size > 1) parentOf[id] = nb[0];
+            });
+
+            const floors = [...new Set(ids.map(id => floorOf[id]))].sort((a, b) => floorRank(b) - floorRank(a));
+            const hubsByFloor = {};
+            floors.forEach(f => hubsByFloor[f] = ids.filter(id => floorOf[id] === f && !parentOf[id]));
+
+            // 층 사이 연결 교차 줄이기: 위·아래 층 이웃의 평균 위치(barycenter)로 정렬을 여러 번 반복
+            const orderIndex = {};
+            const refreshIndex = () => floors.forEach(f => hubsByFloor[f].forEach((id, i) => orderIndex[id] = i / Math.max(1, hubsByFloor[f].length - 1)));
+            refreshIndex();
+            const sweep = (list) => list.forEach(f => {
+                const scored = hubsByFloor[f].map((id, i) => {
+                    const others = [...adj[id]].filter(n => !parentOf[n] && floorOf[n] !== f);
+                    const bc = others.length ? others.reduce((sum, n) => sum + orderIndex[n], 0) / others.length : orderIndex[id];
+                    return { id, bc, i };
+                });
+                scored.sort((p, q) => (p.bc - q.bc) || (p.i - q.i));
+                hubsByFloor[f] = scored.map(x => x.id);
+                refreshIndex();
+            });
+            for (let iter = 0; iter < 6; iter++) {
+                sweep(floors);
+                sweep([...floors].reverse());
+            }
+
+            // 같은 층 허브끼리 연결된 쌍은 나란히 붙도록 한 번 더 정렬
+            floors.forEach(f => {
+                const list = hubsByFloor[f];
+                for (let i = 0; i < list.length; i++) {
+                    const partner = list.findIndex((id, j) => j > i + 1 && adj[list[i]].has(id) && floorOf[id] === f && !adj[list[i + 1]]?.has(list[i]));
+                    if (partner > 0) {
+                        const [moved] = list.splice(partner, 1);
+                        list.splice(i + 1, 0, moved);
+                    }
+                }
+            });
+
+            const naturalCompare = (a, b) => nodes[a].label.localeCompare(nodes[b].label, 'ko', { numeric: true });
+            const W = id => nodes[id].w || 160;
+            const H = id => nodes[id].h || 40;
+
+            // 묶음 노드를 놓을 쪽: 다른 층 연결이 적은 쪽 (예: B1 출구는 위, B3 엘리베이터는 아래)
+            const positions = {};
+            let cursorY = 0;
+            const floorRows = [];
+
+            floors.forEach(f => {
+                const rank = floorRank(f);
+                let up = 0, down = 0;
+                ids.filter(id => floorOf[id] === f).forEach(id => adj[id].forEach(n => {
+                    if (floorOf[n] === f) return;
+                    if (floorRank(floorOf[n]) > rank) up++; else down++;
+                }));
+                const leavesAbove = up < down;
+
+                const blocks = hubsByFloor[f].map(hub => {
+                    const leaves = ids.filter(id => parentOf[id] === hub).sort(naturalCompare);
+                    const cols = Math.min(LAYOUT.leafColumns, leaves.length);
+                    const colW = leaves.length ? Math.max(...leaves.map(W)) : 0;
+                    const rows = [];
+                    for (let i = 0; i < leaves.length; i += LAYOUT.leafColumns) rows.push(leaves.slice(i, i + LAYOUT.leafColumns));
+                    const leafW = cols ? cols * colW + (cols - 1) * LAYOUT.leafGap : 0;
+                    const leafH = rows.reduce((sum, r) => sum + Math.max(...r.map(H)) + LAYOUT.leafGap, 0);
+                    return { hub, rows, colW, width: Math.max(W(hub), leafW), leafH };
+                });
+
+                const hubRowH = blocks.length ? Math.max(...blocks.map(b => H(b.hub))) : 0;
+                const leafAreaH = blocks.length ? Math.max(0, ...blocks.map(b => b.leafH)) : 0;
+                const rowWidth = blocks.reduce((sum, b) => sum + b.width, 0) + Math.max(0, blocks.length - 1) * LAYOUT.colGap * 2;
+
+                const hubY = cursorY + (leavesAbove && leafAreaH ? leafAreaH + LAYOUT.rowGap - LAYOUT.leafGap : 0);
+                const leafStartY = leavesAbove ? cursorY : hubY + hubRowH + LAYOUT.rowGap;
+                let x = -rowWidth / 2;
+
+                blocks.forEach(b => {
+                    const centerX = x + b.width / 2;
+                    positions[b.hub] = { x: centerX - W(b.hub) / 2, y: hubY + (hubRowH - H(b.hub)) / 2 };
+
+                    // 위쪽에 놓을 때는 아래 줄(허브에 가까운 줄)부터 채움
+                    const rows = leavesAbove ? [...b.rows].reverse() : b.rows;
+                    let ly = leavesAbove ? hubY - LAYOUT.rowGap + LAYOUT.leafGap : leafStartY;
+                    rows.forEach(r => {
+                        const rh = Math.max(...r.map(H));
+                        if (leavesAbove) ly -= rh + LAYOUT.leafGap;
+                        const rw = r.length * b.colW + (r.length - 1) * LAYOUT.leafGap;
+                        r.forEach((id, i) => {
+                            positions[id] = { x: centerX - rw / 2 + i * (b.colW + LAYOUT.leafGap) + (b.colW - W(id)) / 2, y: ly };
+                        });
+                        if (!leavesAbove) ly += rh + LAYOUT.leafGap;
+                    });
+                    x += b.width + LAYOUT.colGap * 2;
+                });
+
+                const floorH = hubRowH + (leafAreaH ? leafAreaH + LAYOUT.rowGap - LAYOUT.leafGap : 0);
+                floorRows.push({ f, top: cursorY, height: floorH });
+                cursorY += floorH + LAYOUT.floorGap;
+            });
+
+            // 화면 좌표가 양수가 되도록 이동
+            const minX = Math.min(...Object.values(positions).map(p => p.x));
+            Object.values(positions).forEach(p => { p.x += -minX + 100; p.y += 40; });
+
+            // 층 정보가 없던 노드는 추정한 층을 채워 둠 (코드 생성 시 floor로 저장됨)
+            ids.forEach(id => { if (!nodes[id].floor && floorOf[id] !== '미지정') nodes[id].inferredFloor = floorOf[id]; });
+            return positions;
+        }
+
+        function autoLayout() {
+            renderNodes();      // 최신 크기 측정
+            const positions = computeAutoLayout();
+            Object.entries(positions).forEach(([id, p]) => {
+                BuilderState.nodes[id].x = p.x;
+                BuilderState.nodes[id].y = p.y;
+            });
+            renderCanvas();
+            fitToView();
+            saveLayout();
+        }
+
+        // 배치 저장 (이 브라우저에만, 역별)
+        function layoutKey(station) {
+            return 'route_builder_layout_' + station;
+        }
+
+        function saveLayout() {
+            try {
+                const data = {};
+                Object.values(BuilderState.nodes).forEach(n => data[n.id] = { x: Math.round(n.x), y: Math.round(n.y) });
+                localStorage.setItem(layoutKey(BuilderState.currentStation), JSON.stringify(data));
+            } catch (e) { /* 저장 불가 환경은 무시 */ }
+        }
+
+        function loadSavedLayout(station) {
+            try {
+                return JSON.parse(localStorage.getItem(layoutKey(station)) || 'null');
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // 8. 노드 간 연결 제어
         function startConnect(nodeId, event) {
             event.stopPropagation();
             BuilderState.connectingFromId = nodeId;
@@ -505,6 +970,7 @@
                 dist: 20,
                 type: 'Walk',
                 step: '동선을 따라 이동해 주세요.',
+                stepRev: '',
                 isOneWay: false
             });
 
@@ -520,13 +986,15 @@
             if (BuilderState.selectedNodeId === nodeId) BuilderState.selectedNodeId = null;
             renderCanvas();
             closePropertyPanel();
+            saveLayout();
         }
 
-        // 7. 속성 편집 패널
+        // 9. 속성 편집 패널
         function selectNode(nodeId) {
             BuilderState.selectedNodeId = nodeId;
             BuilderState.selectedEdgeId = null;
             renderNodes();
+            renderEdges();
             showNodeProperties(nodeId);
         }
 
@@ -534,6 +1002,7 @@
             BuilderState.selectedEdgeId = edgeId;
             BuilderState.selectedNodeId = null;
             renderNodes();
+            renderEdges();
             showEdgeProperties(edgeId);
         }
 
@@ -547,14 +1016,35 @@
 
             content.innerHTML = `
                 <div class="space-y-2">
-                    <label class="text-[11px] text-slate-400 font-bold">노드 ID (Key):</label>
-                    <input type="text" value="${node.id}" onchange="updateNodeId('${node.id}', this.value)" class="w-full bg-slate-900 border border-slate-700 text-xs text-indigo-300 p-2 rounded-lg font-mono">
+                    <label for="prop-node-id" class="text-[11px] text-slate-400 font-bold">노드 ID (Key):</label>
+                    <input id="prop-node-id" type="text" class="w-full bg-slate-900 border border-slate-700 text-xs text-indigo-300 p-2 rounded-lg font-mono">
                 </div>
                 <div class="space-y-2">
-                    <label class="text-[11px] text-slate-400 font-bold">표시 명칭 (Label):</label>
-                    <input type="text" value="${node.label}" onchange="updateNodeLabel('${node.id}', this.value)" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 p-2 rounded-lg font-bold">
+                    <label for="prop-node-label" class="text-[11px] text-slate-400 font-bold">표시 명칭 (Label):</label>
+                    <input id="prop-node-label" type="text" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 p-2 rounded-lg font-bold">
                 </div>
+                <div class="space-y-2">
+                    <label for="prop-node-floor" class="text-[11px] text-slate-400 font-bold">층 (floor) — 자동 정리 시 줄 구분에 사용:</label>
+                    <input id="prop-node-floor" type="text" list="floor-options" placeholder="예: B1, B2, B3, 지상" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 p-2 rounded-lg font-mono">
+                    <datalist id="floor-options"><option value="지상"><option value="B1"><option value="B2"><option value="B3"><option value="B4"><option value="B5"></datalist>
+                </div>
+                <label class="flex items-center justify-between pt-2 border-t border-slate-700 text-xs text-slate-300 font-bold">
+                    엘리베이터 노드 (isEV)
+                    <input id="prop-node-ev" type="checkbox" class="w-4 h-4 accent-indigo-500">
+                </label>
             `;
+            const idInput = content.querySelector('#prop-node-id');
+            const labelInput = content.querySelector('#prop-node-label');
+            const floorInput = content.querySelector('#prop-node-floor');
+            const evInput = content.querySelector('#prop-node-ev');
+            idInput.value = node.id;
+            labelInput.value = node.label;
+            floorInput.value = node.floor || '';
+            evInput.checked = !!node.isEV;
+            idInput.addEventListener('change', () => updateNodeId(node.id, idInput.value.trim()));
+            labelInput.addEventListener('change', () => updateNodeLabel(node.id, labelInput.value));
+            floorInput.addEventListener('change', () => { node.floor = floorInput.value.trim(); renderCanvas(); });
+            evInput.addEventListener('change', () => { node.isEV = evInput.checked; });
             panel.classList.remove('hidden');
         }
 
@@ -566,27 +1056,58 @@
             const content = document.getElementById('prop-content');
             document.getElementById('prop-title').innerHTML = `<span class="material-symbols-outlined !text-16">alt_route</span> 연결선 속성`;
 
+            const fromLabel = BuilderState.nodes[edge.from]?.label || edge.from;
+            const toLabel = BuilderState.nodes[edge.to]?.label || edge.to;
+
             content.innerHTML = `
+                <div class="text-[11px] text-slate-300 bg-slate-900/70 border border-slate-700 rounded-lg p-2 leading-relaxed">
+                    <span class="font-bold">${escapeHtml(fromLabel)}</span> ➔ <span class="font-bold">${escapeHtml(toLabel)}</span>
+                </div>
                 <div class="space-y-2">
-                    <label class="text-[11px] text-slate-400 font-bold">이동 수단 (Type):</label>
-                    <select onchange="updateEdgeField('${edge.id}', 'type', this.value)" class="w-full bg-slate-900 border border-slate-700 text-xs text-indigo-300 p-2 rounded-lg font-bold">
-                        <option value="Walk" ${edge.type === 'Walk' ? 'selected' : ''}>보행 (Walk)</option>
-                        <option value="ES" ${edge.type === 'ES' ? 'selected' : ''}>에스컬레이터 (ES)</option>
-                        <option value="EV" ${edge.type === 'EV' ? 'selected' : ''}>엘리베이터 (EV)</option>
+                    <label for="prop-edge-type" class="text-[11px] text-slate-400 font-bold">이동 수단 (Type):</label>
+                    <select id="prop-edge-type" class="w-full bg-slate-900 border border-slate-700 text-xs text-indigo-300 p-2 rounded-lg font-bold">
+                        <option value="Walk">보행 (Walk)</option>
+                        <option value="ES">에스컬레이터 (ES)</option>
+                        <option value="EV">엘리베이터 (EV)</option>
                     </select>
                 </div>
                 <div class="space-y-2">
-                    <label class="text-[11px] text-slate-400 font-bold">구어체 길안내 문구 (step):</label>
-                    <textarea onchange="updateEdgeField('${edge.id}', 'step', this.value)" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 p-2 rounded-lg h-20 outline-none leading-relaxed">${edge.step}</textarea>
+                    <label for="prop-edge-dist" class="text-[11px] text-slate-400 font-bold">거리·비용 (dist):</label>
+                    <input id="prop-edge-dist" type="number" min="1" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 p-2 rounded-lg font-mono">
                 </div>
-                <div class="flex items-center justify-between pt-2 border-t border-slate-700">
-                    <label class="text-xs text-slate-300 font-bold">단방향 통행 (상행/하행):</label>
-                    <input type="checkbox" ${edge.isOneWay ? 'checked' : ''} onchange="updateEdgeField('${edge.id}', 'isOneWay', this.checked)" class="w-4 h-4 text-indigo-600 rounded">
+                <div class="space-y-2">
+                    <label for="prop-edge-step" class="text-[11px] text-slate-400 font-bold">길안내 문구 (step):</label>
+                    <textarea id="prop-edge-step" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 p-2 rounded-lg h-20 outline-none leading-relaxed"></textarea>
                 </div>
-                <button onclick="removeEdge('${edge.id}')" class="w-full mt-4 py-2 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold rounded-xl border border-rose-500/30 transition-colors">
+                <div class="space-y-2" id="prop-edge-rev-wrap">
+                    <label for="prop-edge-steprev" class="text-[11px] text-slate-400 font-bold">반대 방향 문구 (stepRev, 비우면 step 사용):</label>
+                    <textarea id="prop-edge-steprev" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 p-2 rounded-lg h-16 outline-none leading-relaxed"></textarea>
+                </div>
+                <label class="flex items-center justify-between pt-2 border-t border-slate-700 text-xs text-slate-300 font-bold">
+                    단방향 통행 (상행/하행)
+                    <input id="prop-edge-oneway" type="checkbox" class="w-4 h-4 accent-indigo-500">
+                </label>
+                <button id="prop-edge-remove" class="w-full mt-4 py-2 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-bold rounded-xl border border-rose-500/30 transition-colors">
                     연결선 삭제
                 </button>
             `;
+            const q = sel => content.querySelector(sel);
+            q('#prop-edge-type').value = edge.type in EDGE_STYLE ? edge.type : 'Walk';
+            q('#prop-edge-dist').value = edge.dist;
+            q('#prop-edge-step').value = edge.step;
+            q('#prop-edge-steprev').value = edge.stepRev || '';
+            q('#prop-edge-oneway').checked = !!edge.isOneWay;
+            q('#prop-edge-rev-wrap').classList.toggle('hidden', !!edge.isOneWay);
+
+            q('#prop-edge-type').addEventListener('change', e => updateEdgeField(edge.id, 'type', e.target.value));
+            q('#prop-edge-dist').addEventListener('change', e => updateEdgeField(edge.id, 'dist', Number(e.target.value) || 15));
+            q('#prop-edge-step').addEventListener('change', e => updateEdgeField(edge.id, 'step', e.target.value));
+            q('#prop-edge-steprev').addEventListener('change', e => updateEdgeField(edge.id, 'stepRev', e.target.value));
+            q('#prop-edge-oneway').addEventListener('change', e => {
+                updateEdgeField(edge.id, 'isOneWay', e.target.checked);
+                q('#prop-edge-rev-wrap').classList.toggle('hidden', e.target.checked);
+            });
+            q('#prop-edge-remove').addEventListener('click', () => removeEdge(edge.id));
             panel.classList.remove('hidden');
         }
 
@@ -611,18 +1132,20 @@
 
             BuilderState.selectedNodeId = newId;
             renderCanvas();
+            saveLayout();
         }
 
         function updateEdgeField(edgeId, key, val) {
             const edge = BuilderState.edges.find(e => e.id === edgeId);
             if (edge) {
                 edge[key] = val;
-                renderCanvas();
+                renderEdges();
             }
         }
 
         function removeEdge(edgeId) {
             BuilderState.edges = BuilderState.edges.filter(e => e.id !== edgeId);
+            BuilderState.selectedEdgeId = null;
             renderCanvas();
             closePropertyPanel();
         }
@@ -631,12 +1154,16 @@
             document.getElementById('property-panel').classList.add('hidden');
         }
 
-        // 8. routes.js 코드 자동 생성
+        // 10. routes.js 코드 자동 생성 (floor · isEV · stepRev 포함)
         function exportRoutesCode() {
             const station = BuilderState.currentStation || '신규역';
             const nodesObj = {};
             Object.values(BuilderState.nodes).forEach(n => {
-                nodesObj[n.id] = { name: n.label };
+                const item = { name: n.label };
+                const floor = n.floor || n.inferredFloor;
+                if (floor) item.floor = floor;
+                if (n.isEV) item.isEV = true;
+                nodesObj[n.id] = item;
             });
 
             const edgesArr = BuilderState.edges.map(e => {
@@ -647,13 +1174,16 @@
                     type: e.type,
                     step: e.step
                 };
+                if (!e.isOneWay && e.stepRev) item.stepRev = e.stepRev;
                 if (e.isOneWay) item.isOneWay = true;
                 return item;
             });
 
-            const outputCode = `stationRoutes["${station}"] = {
-    nodes: ${JSON.stringify(nodesObj, null, 8).replace(/"([^"]+)":/g, '$1:')},
-    edges: ${JSON.stringify(edgesArr, null, 8).replace(/"([^"]+)":/g, '$1:')}
+            // 따옴표 없이 쓸 수 있는 키(name, floor 등)만 따옴표를 뺌 — '211UPFRONT'처럼 숫자로 시작하는 ID는 그대로 둬야 문법 오류가 안 남
+            const unquoteKeys = json => json.replace(/"([A-Za-z_$][\w$]*)":/g, '$1:');
+            const outputCode = `stationRoutes[${JSON.stringify(station)}] = {
+    nodes: ${unquoteKeys(JSON.stringify(nodesObj, null, 8))},
+    edges: ${unquoteKeys(JSON.stringify(edgesArr, null, 8))}
 };`;
 
             document.getElementById('code-output').value = outputCode;
