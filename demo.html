@@ -277,19 +277,22 @@
 
                 <div class="w-full pt-2.5 mt-1 border-t border-slate-200/80 flex items-center justify-between px-1">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-bold text-slate-700">TEST MODE</span>
-                        <span id="test-mode-badge"
+                        <span class="text-xs font-bold text-slate-700">경로 안내</span>
+                        <span id="route-preview-badge"
                             class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 transition-colors">index.html
                             (OFF)</span>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer select-none min-h-[32px]">
-                        <input type="checkbox" id="test-mode-toggle" aria-label="테스트 모드 (test.html로 미리보기)" onchange="toggleTestMode(this.checked)"
+                        <input type="checkbox" id="route-preview-toggle" aria-label="경로 안내 테스트 (미리보기·QR을 route.html로)" onchange="toggleRoutePreview(this.checked)"
                             class="sr-only peer">
                         <div
                             class="w-9 h-5 bg-slate-300 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-indigo-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500">
                         </div>
                     </label>
                 </div>
+                <p id="route-test-note" class="hidden w-full text-left text-[11px] font-semibold text-amber-800 bg-amber-100 rounded-lg px-2 py-1.5 leading-snug">
+                    켜져 있는 동안 QR 코드·표지판도 route.html로 연결됩니다.
+                </p>
             </div>
         </section>
 
@@ -346,6 +349,13 @@
                     <span class="text-xs text-slate-300 font-medium">원하는 역과 위치를 선택 후 바로 인쇄할 수 있습니다. (A4 가로 1페이지
                         맞춤)</span>
                 </div>
+            </div>
+
+            <!-- 경로 안내 테스트 중 경고 (인쇄되지 않음) -->
+            <div id="route-test-warning" role="status"
+                class="hidden flex items-start gap-2 px-3 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold leading-snug">
+                <span class="material-symbols-outlined !text-[18px] shrink-0" aria-hidden="true">warning</span>
+                <span>'경로 안내' 토글이 켜져 있어 이 표지판의 QR은 <code class="font-mono">route.html</code>(테스트 페이지)로 연결됩니다. 실제 부착용은 데이터 현황 탭에서 토글을 끄고 인쇄하세요.</span>
             </div>
 
             <!-- 2행: 선택 드롭다운 및 버튼 요소 (아랫줄 고정 배치) -->
@@ -550,86 +560,145 @@
 
         <!-- 지도 좌표 매퍼 & GitHub 업로드 -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <!-- 장소 편집기: 한 건씩 추가·수정·삭제 + 도면 클릭으로 좌표 지정 (대량 입력은 위의 엑셀 붙여넣기) -->
+            <section aria-labelledby="place-editor-title" class="lg:col-span-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-emerald-600">location_on</span>
-                            시각적 위치 좌표(x%, y%) 매퍼
+                        <h3 id="place-editor-title" class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-emerald-600" aria-hidden="true">edit_location_alt</span>
+                            장소 편집기 · 위치 좌표(x%, y%) 지정
                         </h3>
-                        <p class="text-xs text-slate-500">목록에서 대상을 선택 후 도면 위를 클릭하여 마커 위치와 아이콘 옵션을 지정합니다.</p>
+                        <p class="text-xs text-slate-500">목록에서 장소를 골라 정보를 고치고, 도면을 클릭해 마커 위치를 지정합니다. 여러 건을 한꺼번에 넣을 때는 위의 엑셀 붙여넣기를 쓰세요.</p>
                     </div>
-
-                    <div class="w-full sm:w-auto min-w-[240px]">
-                        <label for="parsed-items-select" class="sr-only">좌표를 설정할 대상</label>
-                        <select id="parsed-items-select" onchange="selectActiveMapperItem(this.value)" disabled
-                            class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                            <option value="">먼저 상단 데이터를 변환해 주세요</option>
-                        </select>
-                    </div>
+                    <button type="button" id="btn-place-new" onclick="addNewPlace()" disabled
+                        class="min-h-[40px] px-4 py-2 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_location_alt</span>
+                        새 장소 추가
+                    </button>
                 </div>
 
-                <div
-                    class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="font-bold text-slate-700">현재 대상: <span id="current-target-id"
-                                class="text-emerald-700 font-mono text-sm ml-1">-</span></div>
-                        <div id="coord-display"
-                            class="text-slate-500 font-mono bg-white px-2 py-1 rounded border border-slate-200">x: -, y:
-                            -</div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="flex items-center gap-1 whitespace-nowrap">
-                            <label for="marker-type-select" class="text-slate-600 font-medium">아이콘:</label>
-                            <select id="marker-type-select" onchange="changeMarkerOption()"
-                                class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2 py-1 focus:ring-1 focus:ring-emerald-500">
-                                <option value="pin">핀 (Pin)</option>
-                                <option value="beacon">비콘 (Beacon)</option>
-                                <option value="dot">원형 점 (Dot)</option>
-                                <option value="star">별 (Star)</option>
+                <div class="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-5">
+                    <!-- 왼쪽: 검색 · 역 필터 · 목록 -->
+                    <div class="flex flex-col gap-2 min-w-0">
+                        <label for="place-search" class="sr-only">장소 검색</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-400" aria-hidden="true">search</span>
+                            <input id="place-search" type="search" placeholder="검색 (예: 가정 ES 3, 1번 출구)" oninput="renderPlaceList()"
+                                class="w-full min-h-[40px] pl-8 pr-3 bg-slate-50 border border-slate-300 text-xs text-slate-800 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="place-station-filter" class="sr-only">역 필터</label>
+                            <select id="place-station-filter" onchange="renderPlaceList()"
+                                class="flex-1 min-h-[36px] bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl px-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <option value="">전체 역</option>
                             </select>
+                            <label class="flex items-center gap-1 text-[11px] font-semibold text-slate-600 whitespace-nowrap cursor-pointer">
+                                <input id="place-unmapped-only" type="checkbox" onchange="renderPlaceList()" class="accent-emerald-700"> 좌표 없음만
+                            </label>
+                        </div>
+                        <p id="place-list-count" class="text-[11px] text-slate-500" aria-live="polite"></p>
+                        <div id="place-list" role="listbox" aria-label="장소 목록" tabindex="-1"
+                            class="flex flex-col gap-1 max-h-[280px] lg:max-h-[640px] overflow-y-auto pr-1 scrollbar-custom">
+                            <p class="text-xs text-slate-500 p-3">먼저 상단 데이터를 변환하거나 불러와 주세요.</p>
+                        </div>
+                    </div>
+
+                    <!-- 오른쪽: 선택한 장소 정보 · 마커 · 도면 -->
+                    <div class="flex flex-col gap-4 min-w-0">
+                        <fieldset id="place-form" disabled class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 disabled:opacity-50">
+                            <legend class="sr-only">선택한 장소 정보</legend>
+                            <div class="xl:col-span-2 flex flex-col gap-1">
+                                <label for="pf-station" class="text-[11px] font-bold text-slate-600">역명</label>
+                                <input id="pf-station" list="pf-station-options" autocomplete="off" class="min-h-[38px] bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 rounded-lg px-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div class="xl:col-span-2 flex flex-col gap-1">
+                                <label for="pf-id" class="text-[11px] font-bold text-slate-600">위치 ID</label>
+                                <input id="pf-id" autocomplete="off" spellcheck="false" class="min-h-[38px] bg-slate-50 border border-slate-300 text-xs font-mono font-semibold text-slate-800 rounded-lg px-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div class="xl:col-span-2 flex flex-col gap-1">
+                                <label for="pf-phone" class="text-[11px] font-bold text-slate-600">역무실 전화번호</label>
+                                <input id="pf-phone" inputmode="tel" autocomplete="off" placeholder="032-451-4311" class="min-h-[38px] bg-slate-50 border border-slate-300 text-xs font-mono text-slate-800 rounded-lg px-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-2 xl:col-span-4 flex flex-col gap-1">
+                                <label for="pf-title" class="text-[11px] font-bold text-slate-600">위치명 <span class="font-normal text-slate-500">(역명이 없으면 앞에 자동으로 붙음)</span></label>
+                                <input id="pf-title" autocomplete="off" class="min-h-[38px] bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 rounded-lg px-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-2 xl:col-span-2 flex flex-col gap-1">
+                                <label for="pf-image" class="text-[11px] font-bold text-slate-600">도면 파일 <span class="font-normal text-slate-500">(images/)</span></label>
+                                <input id="pf-image" list="pf-image-options" autocomplete="off" spellcheck="false" placeholder="211.jpg" class="min-h-[38px] bg-slate-50 border border-slate-300 text-xs font-mono text-slate-800 rounded-lg px-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <datalist id="pf-station-options"></datalist>
+                            <datalist id="pf-image-options"></datalist>
+                            <div class="sm:col-span-2 xl:col-span-6 flex flex-wrap items-center justify-between gap-2">
+                                <p id="place-form-msg" role="status" class="text-[11px] font-semibold text-slate-500 min-h-[16px]"></p>
+                                <button type="button" id="btn-place-delete" onclick="deleteActivePlace()"
+                                    class="min-h-[36px] px-3 text-xs font-bold text-rose-700 hover:text-white hover:bg-rose-600 border border-rose-200 rounded-lg flex items-center gap-1 transition cursor-pointer">
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span> 이 장소 삭제
+                                </button>
+                            </div>
+                        </fieldset>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="font-bold text-slate-700">현재 대상: <span id="current-target-id"
+                                        class="text-emerald-700 font-mono text-sm ml-1">-</span></div>
+                                <div id="coord-display"
+                                    class="text-slate-600 font-mono bg-white px-2 py-1 rounded border border-slate-200">x: -, y: -</div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="flex items-center gap-1 whitespace-nowrap">
+                                    <label for="marker-type-select" class="text-slate-600 font-medium">아이콘:</label>
+                                    <select id="marker-type-select" onchange="changeMarkerOption()"
+                                        class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2 py-1 focus:ring-1 focus:ring-emerald-500">
+                                        <option value="pin">핀 (Pin)</option>
+                                        <option value="beacon">비콘 (Beacon)</option>
+                                        <option value="dot">원형 점 (Dot)</option>
+                                        <option value="star">별 (Star)</option>
+                                    </select>
+                                </div>
+
+                                <div class="flex items-center gap-1 whitespace-nowrap">
+                                    <label for="marker-color-select" class="text-slate-600 font-medium">색상:</label>
+                                    <select id="marker-color-select" onchange="changeMarkerOption()"
+                                        class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2 py-1 focus:ring-1 focus:ring-emerald-500">
+                                        <option value="red">Red (빨강)</option>
+                                        <option value="blue">Blue (파랑)</option>
+                                        <option value="green">Green (초록)</option>
+                                        <option value="purple">Purple (보라)</option>
+                                        <option value="amber">Amber (주황)</option>
+                                        <option value="line7">7호선 (#747F00)</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="flex items-center gap-1 whitespace-nowrap">
-                            <label for="marker-color-select" class="text-slate-600 font-medium">색상:</label>
-                            <select id="marker-color-select" onchange="changeMarkerOption()"
-                                class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2 py-1 focus:ring-1 focus:ring-emerald-500">
-                                <option value="red">Red (빨강)</option>
-                                <option value="blue">Blue (파랑)</option>
-                                <option value="green">Green (초록)</option>
-                                <option value="purple">Purple (보라)</option>
-                                <option value="amber">Amber (주황)</option>
-                                <option value="line7">7호선 (#747F00)</option>
-                            </select>
+                        <div
+                            class="relative w-full bg-slate-900 rounded-xl overflow-hidden min-h-[360px] flex items-center justify-center border border-slate-800">
+                            <div id="map-placeholder" class="text-center p-6 text-slate-300 space-y-2">
+                                <span class="material-symbols-outlined text-4xl text-slate-500" aria-hidden="true">map</span>
+                                <p id="map-placeholder-text" class="text-xs">목록에서 장소를 선택하면 도면이 자동으로 표시됩니다.</p>
+                                <label
+                                    class="inline-block mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer border border-slate-700 transition">
+                                    수동 지도 파일 선택
+                                    <input type="file" accept="image/*" class="sr-only" onchange="loadMapImageManual(event)">
+                                </label>
+                            </div>
+
+                            <div id="map-wrapper" class="relative hidden inline-block cursor-crosshair select-none">
+                                <img id="map-img-element" src="" alt="도면 지도" onclick="handleMapClick(event)"
+                                    class="max-w-full h-auto block max-h-[600px] object-contain">
+                                <div id="map-marker"
+                                    class="absolute hidden pointer-events-none transition-all duration-150 z-20 -translate-x-1/2 -translate-y-full">
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
+            </section>
 
-                <div
-                    class="relative w-full bg-slate-900 rounded-xl overflow-hidden min-h-[360px] flex items-center justify-center border border-slate-800">
-                    <div id="map-placeholder" class="text-center p-6 text-slate-300 space-y-2">
-                        <span class="material-symbols-outlined text-4xl text-slate-500" aria-hidden="true">map</span>
-                        <p id="map-placeholder-text" class="text-xs">위치 코드를 선택하면 지도가 자동으로 표시됩니다.</p>
-                        <label
-                            class="inline-block mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer border border-slate-700 transition">
-                            수동 지도 파일 선택
-                            <input type="file" accept="image/*" class="sr-only" onchange="loadMapImageManual(event)">
-                        </label>
-                    </div>
-
-                    <div id="map-wrapper" class="relative hidden inline-block cursor-crosshair select-none">
-                        <img id="map-img-element" src="" alt="도면 지도" onclick="handleMapClick(event)"
-                            class="max-w-full h-auto block max-h-[600px] object-contain">
-                        <div id="map-marker"
-                            class="absolute hidden pointer-events-none transition-all duration-150 z-20 -translate-x-1/2 -translate-y-full">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- GitHub 커밋 & 소스코드 미리보기 -->
-            <div class="lg:col-span-4 space-y-4">
+            <!-- GitHub 커밋 & 소스코드 미리보기 (편집기 아래, 나란히) -->
+            <div class="lg:col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                 <div class="bg-slate-900 text-white rounded-2xl shadow-md border border-slate-800 p-5 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                         <h3 class="text-sm font-bold flex items-center gap-2">
@@ -749,6 +818,9 @@
                         class="space-y-2 max-h-[280px] overflow-y-auto pr-1 scrollbar-custom"></div>
                 </div>
 
+                <datalist id="notice-station-options"></datalist>
+                <datalist id="notice-place-options"></datalist>
+
                 <!-- 3. 특정 위치 공지 -->
                 <div class="space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -770,6 +842,8 @@
                             </button>
                         </div>
                     </div>
+
+                    <p id="notice-key-warning" role="alert" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2"></p>
 
                     <div id="notice-places-container" role="group" aria-labelledby="notice-place-title"
                         class="space-y-2 max-h-[280px] overflow-y-auto pr-1 scrollbar-custom"></div>
@@ -902,7 +976,10 @@
     <!-- 스크립트 애플리케이션 로직 -->
     <script>
         const CONFIG = {
-            BASE_FILE: 'index.html',
+            // 휴대폰 미리보기·'이동' 링크·QR 코드·표지판이 여는 페이지
+            // ('경로 안내' 토글을 켜면 route.html — QR로 실제 휴대폰에서 시험하기 위함. 켜져 있을 때는 화면·표지판에 표시)
+            PREVIEW_FILE: 'index.html',
+            QR_FILE: 'index.html',
             IMAGE_PATH: 'images/'
         };
 
@@ -961,14 +1038,17 @@
             coordinates: {},
             converterActiveId: null,
             manualDataUrl: null,
-            dataJsSha: null,
+            // 편집을 시작한 기준본 (푸시 직전 GitHub 최신본과 비교해 다른 사람의 변경을 덮어쓰지 않도록)
+            baseline: {
+                'data.js': { sha: null, json: null },
+                'notices.js': { sha: null, json: null }
+            },
 
             noticeDataObj: {
                 global: "",
                 stations: {},
                 places: {}
             },
-            noticesJsSha: null
         };
 
         // ==========================================
@@ -1092,14 +1172,14 @@
             };
         }
 
-        async function commitGitHubFile(filePath, contentStr, commitMessage, existingSha = null) {
+        async function commitGitHubFile(filePath, contentStr, commitMessage, existingSha = null, options = {}) {
             if (!AppState.githubToken) {
                 toggleGithubModal();
                 throw new Error('GitHub 토큰이 필요합니다.');
             }
 
             let sha = existingSha;
-            if (!sha) {
+            if (!sha && !options.skipShaLookup) {
                 try {
                     const fetched = await fetchGitHubFile(filePath);
                     sha = fetched.sha;
@@ -1209,6 +1289,10 @@
                 return;
             }
 
+            if (AppState.isRoutePreview && !confirm(`'경로 안내' 토글이 켜져 있어 모든 QR이 ${CONFIG.QR_FILE}(테스트 페이지)로 연결됩니다.\n\n실제 부착용이면 토글을 끄고 다시 받아 주세요. 테스트용으로 계속 받을까요?`)) {
+                return;
+            }
+
             const btn = btnElement || document.querySelector('button[onclick="downloadAllQR(this)"]');
             const originalHTML = btn ? btn.innerHTML : `<span class="material-symbols-outlined text-[15px]">download</span><span>QR 전체 다운로드</span>`;
 
@@ -1222,7 +1306,7 @@
                 const zip = new JSZip();
 
                 for (const id in placeData) {
-                    const url = new URL(`${CONFIG.BASE_FILE}?id=${id}`, window.location.href).href;
+                    const url = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
                     const qr = new QRious({ value: url, size: 1024 });
                     const dataURL = qr.toDataURL();
                     const base64 = dataURL.split(",")[1];
@@ -1232,7 +1316,7 @@
                 const blob = await zip.generateAsync({ type: "blob" });
                 const a = document.createElement("a");
                 a.href = URL.createObjectURL(blob);
-                a.download = "QR코드.zip";
+                a.download = CONFIG.QR_FILE === 'index.html' ? 'QR코드.zip' : `QR코드_${CONFIG.QR_FILE.replace(/\.html$/, '')}.zip`;
                 a.click();
                 URL.revokeObjectURL(a.href);
             } catch (e) {
@@ -1396,7 +1480,7 @@
                 let qrDataUrl = '';
                 if (isActive) {
                     try {
-                        const fullUrl = new URL(`${CONFIG.BASE_FILE}?id=${item.id}`, window.location.href).href;
+                        const fullUrl = new URL(`${CONFIG.QR_FILE}?id=${item.id}`, window.location.href).href;
                         const qr = new QRious({ value: fullUrl, size: 150 });
                         qrDataUrl = qr.toDataURL();
                     } catch (e) {
@@ -1424,7 +1508,7 @@
 
                         ${isActive ? `
                         <div class="flex items-center gap-2 shrink-0">
-                            <a href="${CONFIG.BASE_FILE}?id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener noreferrer" class="min-h-[36px] px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 rounded-xl text-xs font-bold flex items-center gap-1 shadow-2xs transition-all cursor-pointer" title="새 탭에서 전체 화면으로 열기">
+                            <a href="${CONFIG.PREVIEW_FILE}?id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener noreferrer" class="min-h-[36px] px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 rounded-xl text-xs font-bold flex items-center gap-1 shadow-2xs transition-all cursor-pointer" title="새 탭에서 전체 화면으로 열기">
                                 <span class="material-symbols-outlined !text-[15px]" aria-hidden="true">open_in_new</span>
                                 <span>이동</span>
                             </a>
@@ -1489,7 +1573,7 @@
             if (!previewLayer || !previewImg) return;
 
             try {
-                const fullUrl = new URL(`${CONFIG.BASE_FILE}?id=${id}`, window.location.href).href;
+                const fullUrl = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
                 const qr = new QRious({ value: fullUrl, size: 300 });
                 previewImg.src = qr.toDataURL();
                 previewLayer.classList.remove('hidden');
@@ -1537,24 +1621,29 @@
             }
 
             const iframe = document.getElementById('mockup-frame');
-            const url = `${CONFIG.BASE_FILE}?id=${id}`;
+            const url = `${CONFIG.PREVIEW_FILE}?id=${id}`;
             if (iframe) iframe.src = url;
 
             const label = document.getElementById('current-id-label');
             if (label) label.innerText = url;
         }
 
-        function toggleTestMode(enabled) {
-            AppState.isTestMode = enabled;
-            localStorage.setItem('test_mode_2line', enabled ? 'true' : 'false');
-            CONFIG.BASE_FILE = enabled ? 'test.html' : 'index.html';
+        // 휴대폰 미리보기·QR·표지판을 경로 안내 포함 페이지(route.html)로 전환 (QR로 실제 휴대폰에서 시험)
+        function toggleRoutePreview(enabled) {
+            AppState.isRoutePreview = enabled;
+            try { localStorage.setItem('route_preview_2line', enabled ? 'true' : 'false'); } catch (e) { /* 저장 불가 환경 무시 */ }
+            CONFIG.PREVIEW_FILE = enabled ? 'route.html' : 'index.html';
+            CONFIG.QR_FILE = CONFIG.PREVIEW_FILE;
+            document.getElementById('route-test-warning')?.classList.toggle('hidden', !enabled);
+            document.getElementById('route-test-note')?.classList.toggle('hidden', !enabled);
+            if (AppState.activeTab === 'print' && AppState.activeId) updateSignage(AppState.activeId);
 
-            const toggleInput = document.getElementById('test-mode-toggle');
-            const badgeEl = document.getElementById('test-mode-badge');
+            const toggleInput = document.getElementById('route-preview-toggle');
+            const badgeEl = document.getElementById('route-preview-badge');
             if (toggleInput) toggleInput.checked = enabled;
             if (badgeEl) {
                 if (enabled) {
-                    badgeEl.innerText = 'test.html (ON)';
+                    badgeEl.innerText = 'route.html (ON)';
                     badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors';
                 } else {
                     badgeEl.innerText = 'index.html (OFF)';
@@ -1564,7 +1653,7 @@
 
             if (AppState.activeId) {
                 const iframe = document.getElementById('mockup-frame');
-                const url = `${CONFIG.BASE_FILE}?id=${AppState.activeId}`;
+                const url = `${CONFIG.PREVIEW_FILE}?id=${AppState.activeId}`;
                 if (iframe) iframe.src = url;
 
                 const label = document.getElementById('current-id-label');
@@ -1573,9 +1662,10 @@
             renderPlaces();
         }
 
-        function initTestMode() {
-            const isSavedTest = localStorage.getItem('test_mode_2line') === 'true';
-            toggleTestMode(isSavedTest);
+        function initRoutePreview() {
+            let saved = false;
+            try { saved = localStorage.getItem('route_preview_2line') === 'true'; } catch (e) { /* 무시 */ }
+            toggleRoutePreview(saved);
         }
 
         // ==========================================
@@ -1657,20 +1747,9 @@
             }
         }
 
-        function bindCustomPlaceEvents() {
-            const inputCustom = document.getElementById('input-custom-place');
-            const signPlace = document.getElementById('sign-place');
-            if (!inputCustom || !signPlace) return;
-
-            inputCustom.addEventListener('input', (e) => {
-                signPlace.innerText = e.target.value;
-                fitPlaceText();
-            });
-
-            signPlace.addEventListener('input', () => {
-                inputCustom.value = signPlace.innerText;
-                fitPlaceText();
-            });
+        // 표지판의 위치명은 직접 클릭해 고칠 수 있음 → 고칠 때마다 글자 크기를 칸에 맞춤
+        function bindSignPlaceEditing() {
+            document.getElementById('sign-place')?.addEventListener('input', fitPlaceText);
         }
 
         function updateSignage(id) {
@@ -1684,7 +1763,6 @@
             const phoneEl = document.getElementById('sign-phone');
             const badgeEl = document.getElementById('sign-id-badge');
             const btnMobile = document.getElementById('btn-view-mobile');
-            const inputCustom = document.getElementById('input-custom-place');
 
             const theme = getLineTheme(id);
 
@@ -1712,17 +1790,16 @@
                 placeEl.innerText = titleText;
                 fitPlaceText();
             }
-            if (inputCustom) {
-                inputCustom.value = titleText;
-            }
 
             let rawPhone = data.phone || '';
             let formattedPhone = rawPhone.replace(/^(\d{3})-(\d{3,4})-(\d{4})$/, '$1) $2-$3');
             if (phoneEl) phoneEl.innerText = formattedPhone || rawPhone;
 
-            if (badgeEl) badgeEl.innerText = `ID: ${id}`;
+            // 테스트 페이지로 연결되는 QR이면 인쇄된 표지판에서도 알아볼 수 있게 표시
+            if (badgeEl) badgeEl.innerText = CONFIG.QR_FILE === 'index.html' ? `ID: ${id}` : `ID: ${id} · ${CONFIG.QR_FILE.replace(/\.html$/, '')}`;
 
-            const targetMobileUrl = new URL(`${CONFIG.BASE_FILE}?id=${id}`, window.location.href).href;
+            const targetMobileUrl = new URL(`${CONFIG.PREVIEW_FILE}?id=${id}`, window.location.href).href;
+            const targetQrUrl = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
             if (btnMobile) btnMobile.href = targetMobileUrl;
 
             const stationSelect = document.getElementById('select-station');
@@ -1735,7 +1812,7 @@
             if (typeof QRious !== 'undefined' && canvas) {
                 new QRious({
                     element: canvas,
-                    value: targetMobileUrl,
+                    value: targetQrUrl,
                     size: 140,
                     level: 'H'
                 });
@@ -1813,38 +1890,142 @@
         function loadMemoryDataJs() {
             if (typeof placeData !== 'undefined' && placeData && Object.keys(placeData).length > 0) {
                 parseAndApplyPlaceDataObject(placeData);
+                setBaseline('data.js', placeData);
                 alert(`현재 웹페이지 메모리에 로드된 data.js에서 총 ${Object.keys(placeData).length}건의 항목을 불러왔습니다.`);
             } else {
                 alert('현재 메모리에 로드된 data.js 데이터가 없습니다.');
             }
         }
 
+        // 'const 변수 = { ... };' 형태의 파일에서 객체만 읽음. 코드를 실행하지 않고 텍스트로 해석하므로
+        // 엉뚱한 .js 파일을 골라도 그 안의 코드가 이 페이지(토큰 보관 중)에서 실행되지 않음.
+        // 주석, 따옴표 없는 키, 작은따옴표 문자열, 끝의 쉼표를 허용
         function parseJSObjectString(rawContent, varName) {
             if (!rawContent) return null;
+            const text = String(rawContent);
 
-            try {
-                if (varName) {
-                    const fn = new Function(`${rawContent}; return typeof ${varName} !== 'undefined' ? ${varName} : null;`);
-                    const res = fn();
-                    if (res && typeof res === 'object') return res;
-                }
-            } catch (err) {
-                console.warn('JS Code execution fallback:', err);
-            }
-
-            let targetStr = rawContent.trim();
+            let begin = 0;
             if (varName) {
-                const regex = new RegExp(`(?:const|let|var)\\s+${varName}\\s*=\\s*(\\{[\\s\\S]*\\});?`);
-                const match = targetStr.match(regex);
-                if (match && match[1]) {
-                    targetStr = match[1];
+                const decl = text.search(new RegExp(`(?:const|let|var)\\s+${varName}\\s*=`));
+                if (decl < 0) throw new Error(`'${varName}' 선언을 찾을 수 없습니다.`);
+                begin = decl;
+            }
+            const open = text.indexOf('{', begin);
+            if (open < 0) throw new Error('객체({ ... })를 찾을 수 없습니다.');
+
+            let out = '';
+            let depth = 0;
+            let i = open;
+            const isIdStart = ch => /[A-Za-z_$]/.test(ch);
+            const isIdPart = ch => /[\w$]/.test(ch);
+
+            while (i < text.length) {
+                const ch = text[i];
+
+                // 문자열 (큰따옴표·작은따옴표 모두 JSON 큰따옴표 문자열로)
+                if (ch === '"' || ch === "'") {
+                    const quote = ch;
+                    let str = '';
+                    i++;
+                    while (i < text.length && text[i] !== quote) {
+                        if (text[i] === '\\') {
+                            const next = text[i + 1];
+                            if (quote === "'" && next === "'") str += "'";
+                            else str += '\\' + next;
+                            i += 2;
+                            continue;
+                        }
+                        str += text[i] === '"' ? '\\"' : text[i];
+                        i++;
+                    }
+                    out += '"' + str + '"';
+                    i++;
+                    continue;
+                }
+
+                // 주석
+                if (ch === '/' && text[i + 1] === '/') { while (i < text.length && text[i] !== '\n') i++; continue; }
+                if (ch === '/' && text[i + 1] === '*') { const close = text.indexOf('*/', i + 2); i = close < 0 ? text.length : close + 2; continue; }
+
+                // 따옴표 없는 키 → "키"
+                if (isIdStart(ch)) {
+                    let j = i;
+                    while (j < text.length && isIdPart(text[j])) j++;
+                    const word = text.slice(i, j);
+                    let k = j;
+                    while (k < text.length && /\s/.test(text[k])) k++;
+                    out += text[k] === ':' ? JSON.stringify(word) : word;
+                    i = j;
+                    continue;
+                }
+
+                if (ch === '{' || ch === '[') depth++;
+                if (ch === '}' || ch === ']') {
+                    out = out.replace(/,\s*$/, '');      // 끝의 쉼표 제거
+                    depth--;
+                    out += ch;
+                    i++;
+                    if (depth === 0) break;
+                    continue;
+                }
+
+                out += ch;
+                i++;
+            }
+
+            return JSON.parse(out);
+        }
+
+        // 키 순서와 무관하게 같은 내용인지 비교하기 위한 문자열
+        function stableStringify(value) {
+            if (Array.isArray(value)) return '[' + value.map(stableStringify).join(',') + ']';
+            if (value && typeof value === 'object') {
+                return '{' + Object.keys(value).sort().map(k => JSON.stringify(k) + ':' + stableStringify(value[k])).join(',') + '}';
+            }
+            return JSON.stringify(value);
+        }
+
+        function setBaseline(file, obj, sha = null) {
+            AppState.baseline[file] = { sha, json: obj ? stableStringify(obj) : null };
+        }
+
+        // 푸시 직전: GitHub 최신본이 편집을 시작한 기준본과 다르면 덮어쓸지 확인
+        async function commitWithConflictCheck(file, varName, codeContent, commitMsg) {
+            const base = AppState.baseline[file];
+            let remote = null;
+            try {
+                remote = await fetchGitHubFile(file);
+            } catch (e) {
+                if (!/HTTP 404/.test(e.message)) throw e;     // 파일이 아직 없으면 새로 만듦
+            }
+
+            if (remote && remote.sha !== base.sha) {
+                let changed = true;
+                try {
+                    changed = stableStringify(parseJSObjectString(remote.content, varName)) !== base.json;
+                } catch (e) { /* 읽을 수 없으면 바뀐 것으로 간주 */ }
+
+                if (changed && !confirm(
+                    `GitHub의 ${file}이(가) 편집을 시작한 이후 다른 곳에서 변경되었습니다.\n` +
+                    `(다른 관리자나 다른 탭에서 푸시했을 수 있습니다.)\n\n` +
+                    `[확인] 그래도 지금 내용으로 덮어쓰기 — GitHub의 변경은 사라집니다\n` +
+                    `[취소] 푸시 취소 — 'GitHub에서 불러오기'로 최신본을 받아 다시 수정`
+                )) {
+                    const err = new Error(`푸시를 취소했습니다. 'GitHub에서 불러오기'로 최신 ${file}을(를) 받은 뒤 다시 수정해 주세요.`);
+                    err.cancelled = true;
+                    throw err;
                 }
             }
 
+            // 확인한 최신본의 sha로 커밋 → 그 사이(몇 초)에 또 바뀌었으면 GitHub가 거절(409)
             try {
-                return (new Function('return (' + targetStr + ')'))();
+                const result = await commitGitHubFile(file, codeContent, commitMsg, remote ? remote.sha : null, { skipShaLookup: true });
+                setBaseline(file, parseJSObjectString(codeContent, varName), result.content.sha);
+                return result;
             } catch (e) {
-                console.error('JS object parsing failed:', e);
+                if (/\(409\)/.test(e.message)) {
+                    e.message = `방금 다른 곳에서 ${file}이(가) 또 변경되어 GitHub가 커밋을 거절했습니다. 다시 푸시해 주세요.`;
+                }
                 throw e;
             }
         }
@@ -1861,11 +2042,12 @@
 
                     if (parsedObj && typeof parsedObj === 'object') {
                         parseAndApplyPlaceDataObject(parsedObj);
+                        setBaseline('data.js', parsedObj);
                         alert(`파일('${file.name}')에서 총 ${Object.keys(parsedObj).length}건의 데이터를 성공적으로 로드했습니다.`);
                     }
                 } catch (err) {
                     console.error('data.js 파싱 오류:', err);
-                    alert('data.js 파싱 실패: const placeData = { ... }; 형식인지 확인해 주세요.');
+                    alert(`data.js 파싱 실패: const placeData = { ... }; 형식인지 확인해 주세요.\n(${err.message})`);
                 }
             };
             reader.readAsText(file);
@@ -1874,13 +2056,11 @@
         async function fetchRemoteDataJs() {
             try {
                 const fileData = await fetchGitHubFile('data.js');
-                AppState.dataJsSha = fileData.sha;
-
-                const content = fileData.content;
-                const parsedObj = parseJSObjectString(content, 'placeData');
+                const parsedObj = parseJSObjectString(fileData.content, 'placeData');
 
                 if (parsedObj) {
                     parseAndApplyPlaceDataObject(parsedObj);
+                    setBaseline('data.js', parsedObj, fileData.sha);
                     alert(`GitHub 원격 저장소에서 data.js (총 ${Object.keys(parsedObj).length}건)를 불러왔습니다.`);
                 }
             } catch (err) {
@@ -1939,31 +2119,314 @@
             document.getElementById('station-count').innerText = `${stations.size} 개`;
         }
 
+        // ==========================================
+        // 장소 편집기 (한 건씩 추가·수정·삭제, 대량 입력은 엑셀 붙여넣기)
+        // ==========================================
+
         function populateDataSelectBox() {
-            const selectBox = document.getElementById('parsed-items-select');
-            const ids = Object.keys(AppState.parsedData);
-            if (ids.length > 0) {
-                selectBox.innerHTML = '<option value="">좌표를 설정할 대상을 선택해 주세요</option>' +
-                    ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(id)} (${escapeHtml(AppState.parsedData[id].title)})</option>`).join('');
-                selectBox.disabled = false;
-            } else {
-                selectBox.innerHTML = '<option value="">먼저 상단 데이터를 변환해 주세요</option>';
-                selectBox.disabled = true;
+            renderPlaceStationFilter();
+            renderPlaceFormOptions();
+            renderPlaceList();
+            document.getElementById('btn-place-new').disabled = false;
+            if (AppState.converterActiveId && !AppState.parsedData[AppState.converterActiveId]) {
+                selectActiveMapperItem('');
             }
         }
 
-        function selectActiveMapperItem(id) {
+        function renderPlaceStationFilter() {
+            const select = document.getElementById('place-station-filter');
+            const current = select.value;
+            const stations = [...new Set(Object.values(AppState.parsedData).map(p => p.station).filter(Boolean))];
+            select.innerHTML = '<option value="">전체 역</option>' + stations.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
+            if (stations.includes(current)) select.value = current;
+        }
+
+        // 역명·도면 파일 자동완성 후보
+        function renderPlaceFormOptions() {
+            const items = Object.values(AppState.parsedData);
+            document.getElementById('pf-station-options').innerHTML = [...new Set(items.map(p => p.station).filter(Boolean))].map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+            document.getElementById('pf-image-options').innerHTML = [...new Set(items.map(p => p.image_name).filter(Boolean))].map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+        }
+
+        function getVisiblePlaceIds() {
+            const words = document.getElementById('place-search').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            const station = document.getElementById('place-station-filter').value;
+            const unmappedOnly = document.getElementById('place-unmapped-only').checked;
+            return Object.keys(AppState.parsedData).filter(id => {
+                const p = AppState.parsedData[id];
+                if (station && p.station !== station) return false;
+                if (unmappedOnly && AppState.coordinates[id]) return false;
+                const hay = `${id} ${p.title} ${p.station}`.toLowerCase();
+                return words.every(w => hay.includes(w));
+            });
+        }
+
+        function renderPlaceList() {
+            const listEl = document.getElementById('place-list');
+            const total = Object.keys(AppState.parsedData).length;
+            const ids = getVisiblePlaceIds();
+            const activeId = AppState.converterActiveId;
+
+            document.getElementById('place-list-count').textContent = total ? `${ids.length}건 표시 / 전체 ${total}건` : '';
+
+            if (!total) {
+                listEl.innerHTML = '<p class="text-xs text-slate-500 p-3">먼저 상단 데이터를 변환하거나 불러와 주세요.</p>';
+                return;
+            }
+            if (!ids.length) {
+                listEl.innerHTML = '<p class="text-xs text-slate-500 p-3">조건에 맞는 장소가 없습니다.</p>';
+                return;
+            }
+
+            const focusIndex = Math.max(0, ids.indexOf(activeId));
+            listEl.innerHTML = ids.map((id, i) => {
+                const p = AppState.parsedData[id];
+                const selected = id === activeId;
+                const mapped = !!AppState.coordinates[id];
+                return `
+                    <button type="button" role="option" aria-selected="${selected}" tabindex="${i === focusIndex ? 0 : -1}" data-place-id="${escapeHtml(id)}"
+                        class="w-full text-left px-3 py-2 rounded-xl border transition-colors cursor-pointer ${selected ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-slate-200 hover:border-slate-400'}">
+                        <span class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.title || '(위치명 없음)')}</span>
+                            ${mapped ? '' : '<span class="shrink-0 text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">좌표 없음</span>'}
+                        </span>
+                        <span class="block text-[11px] font-mono text-slate-500">${escapeHtml(id)}</span>
+                    </button>`;
+            }).join('');
+            listEl.querySelectorAll('[data-place-id]').forEach(btn => {
+                btn.addEventListener('click', () => selectActiveMapperItem(btn.dataset.placeId, { focusList: true }));
+            });
+        }
+
+        function bindPlaceEditor() {
+            // 목록: ↑↓ 로 이동하며 선택
+            document.getElementById('place-list').addEventListener('keydown', (e) => {
+                if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+                const buttons = [...document.querySelectorAll('#place-list [data-place-id]')];
+                const current = buttons.indexOf(document.activeElement);
+                if (current < 0) return;
+                e.preventDefault();
+                let next = current;
+                if (e.key === 'ArrowUp') next = Math.max(0, current - 1);
+                if (e.key === 'ArrowDown') next = Math.min(buttons.length - 1, current + 1);
+                if (e.key === 'Home') next = 0;
+                if (e.key === 'End') next = buttons.length - 1;
+                selectActiveMapperItem(buttons[next].dataset.placeId, { focusList: true });
+            });
+
+            document.getElementById('pf-station').addEventListener('change', (e) => updatePlaceField('station', e.target));
+            document.getElementById('pf-title').addEventListener('change', (e) => updatePlaceField('title', e.target));
+            document.getElementById('pf-phone').addEventListener('change', (e) => updatePlaceField('phone', e.target));
+            document.getElementById('pf-image').addEventListener('change', (e) => updatePlaceField('image_name', e.target));
+            document.getElementById('pf-id').addEventListener('change', (e) => renameActivePlace(e.target));
+        }
+
+        function setPlaceFormMessage(text, tone = 'info') {
+            const el = document.getElementById('place-form-msg');
+            el.textContent = text || '';
+            el.className = `text-[11px] font-semibold min-h-[16px] ${tone === 'error' ? 'text-rose-700' : tone === 'warn' ? 'text-amber-800' : 'text-slate-500'}`;
+        }
+
+        function markPlaceField(input, ok) {
+            input.setAttribute('aria-invalid', String(!ok));
+            input.classList.toggle('!border-rose-500', !ok);
+            input.classList.toggle('!bg-rose-50', !ok);
+        }
+
+        function fillPlaceForm(id) {
+            const form = document.getElementById('place-form');
+            const p = id ? AppState.parsedData[id] : null;
+            form.disabled = !p;
+            const values = { 'pf-station': p?.station, 'pf-id': id, 'pf-title': p?.title, 'pf-phone': p?.phone, 'pf-image': p?.image_name };
+            Object.entries(values).forEach(([fieldId, v]) => {
+                const input = document.getElementById(fieldId);
+                input.value = v || '';
+                markPlaceField(input, true);
+            });
+            setPlaceFormMessage(p ? '' : '목록에서 장소를 선택하거나 [새 장소 추가]를 누르세요.');
+        }
+
+        // 위치명 규칙: 역명이 들어 있으면 그대로, 없으면 앞에 붙임 (엑셀 변환과 같은 규칙)
+        function withStationPrefix(title, station) {
+            const t = (title || '').trim();
+            if (!station || !t) return t;
+            return t.includes(station) ? t : `${station} ${t}`;
+        }
+
+        function updatePlaceField(field, input) {
+            const id = AppState.converterActiveId;
+            const p = AppState.parsedData[id];
+            if (!p) return;
+            let value = input.value.trim();
+
+            if ((field === 'station' || field === 'title') && !value) {
+                markPlaceField(input, false);
+                setPlaceFormMessage(field === 'station' ? '역명은 비워 둘 수 없습니다.' : '위치명은 비워 둘 수 없습니다.', 'error');
+                input.focus();
+                return;
+            }
+
+            if (field === 'station') {
+                // 위치명 앞의 옛 역명을 새 역명으로 바꾸고, 없으면 붙임
+                const oldStation = p.station;
+                p.station = value;
+                const title = oldStation && p.title.startsWith(oldStation) ? value + p.title.slice(oldStation.length) : p.title;
+                p.title = withStationPrefix(title, value);
+                document.getElementById('pf-title').value = p.title;
+            } else if (field === 'title') {
+                p.title = withStationPrefix(value, p.station);
+                input.value = p.title;
+            } else if (field === 'phone') {
+                p.phone = value;
+            } else if (field === 'image_name') {
+                if (value && !/\.(jpe?g|png|webp|gif)$/i.test(value)) value += '.jpg';
+                p.image_name = value;
+                input.value = value;
+                AppState.manualDataUrl = null;
+                if (value) loadMapImageAuto(value);
+            }
+
+            markPlaceField(input, true);
+            if (field === 'phone' && value && !/^\d{2,4}-\d{3,4}-\d{4}$/.test(value)) {
+                setPlaceFormMessage('전화번호 형식을 확인해 주세요. (예: 032-451-4311)', 'warn');
+            } else if (field !== 'image_name') {
+                setPlaceFormMessage('변경 사항이 아래 코드에 반영되었습니다. GitHub에 푸시해야 저장됩니다.');
+            }
+            commitPlaceEdit();
+        }
+
+        function renameActivePlace(input) {
+            const oldId = AppState.converterActiveId;
+            const newId = input.value.trim();
+            if (!oldId || newId === oldId) return;
+
+            if (!/^[A-Za-z0-9_-]+$/.test(newId)) {
+                markPlaceField(input, false);
+                setPlaceFormMessage('위치 ID는 영문·숫자·_·- 만 쓸 수 있습니다.', 'error');
+                return;
+            }
+            if (AppState.parsedData[newId]) {
+                markPlaceField(input, false);
+                setPlaceFormMessage(`'${newId}'는 이미 있는 위치 ID입니다.`, 'error');
+                return;
+            }
+
+            // 순서를 유지하며 키만 바꿈
+            AppState.parsedData = Object.fromEntries(Object.entries(AppState.parsedData).map(([k, v]) => [k === oldId ? newId : k, v]));
+            if (AppState.coordinates[oldId]) {
+                AppState.coordinates[newId] = AppState.coordinates[oldId];
+                delete AppState.coordinates[oldId];
+            }
+            AppState.converterActiveId = newId;
+            markPlaceField(input, true);
+            setPlaceFormMessage(`위치 ID를 ${oldId} → ${newId}로 바꿨습니다. 이미 붙어 있는 QR 코드는 옛 ID를 가리키니 주의하세요.`, 'warn');
+            commitPlaceEdit();
+            document.getElementById('current-target-id').innerText = newId;
+        }
+
+        // 편집 내용을 코드 미리보기·엑셀 입력란·요약·목록에 반영
+        function commitPlaceEdit() {
+            generateDataOutput();
+            updateDataSummary();
+            syncExcelFromParsed();
+            renderPlaceStationFilter();
+            renderPlaceFormOptions();
+            renderPlaceList();
+            if (typeof renderNoticeKeyOptions === 'function') { renderNoticeKeyOptions(); validateNoticeKeys(); }
+        }
+
+        function syncExcelFromParsed() {
+            document.getElementById('excel-input').value = Object.entries(AppState.parsedData).map(([id, p]) =>
+                `${p.station}\t${id}\t${p.title}\t${p.phone}\t${(p.image_name || '').replace(/\.jpg$/i, '')}`
+            ).join('\n');
+        }
+
+        // 같은 접두어의 다음 번호 제안 (211ES018 → 211ES019, 빈 번호는 건너뜀)
+        function suggestNextPlaceId(refId) {
+            const m = String(refId || '').match(/^(.*?)(\d+)$/);
+            if (!m) return '';
+            const [, prefix, digits] = m;
+            const nums = Object.keys(AppState.parsedData)
+                .map(id => id.match(/^(.*?)(\d+)$/))
+                .filter(x => x && x[1] === prefix)
+                .map(x => Number(x[2]));
+            let next = Math.max(...nums, Number(digits)) + 1;
+            let candidate = prefix + String(next).padStart(digits.length, '0');
+            while (AppState.parsedData[candidate]) candidate = prefix + String(++next).padStart(digits.length, '0');
+            return candidate;
+        }
+
+        function addNewPlace() {
+            const activeId = AppState.converterActiveId;
+            const filterStation = document.getElementById('place-station-filter').value;
+            const refId = activeId || Object.keys(AppState.parsedData).find(id => !filterStation || AppState.parsedData[id].station === filterStation) || '';
+            const base = AppState.parsedData[refId] || {};
+
+            let newId = suggestNextPlaceId(refId);
+            if (!newId) {
+                newId = prompt('새 장소의 위치 ID를 입력하세요 (예: 211ES019):', '');
+                if (newId === null) return;
+                newId = newId.trim();
+            }
+            if (!/^[A-Za-z0-9_-]+$/.test(newId) || AppState.parsedData[newId]) {
+                alert(newId && AppState.parsedData[newId] ? `'${newId}'는 이미 있는 위치 ID입니다.` : '위치 ID는 영문·숫자·_·- 만 쓸 수 있습니다.');
+                return;
+            }
+
+            const item = { station: base.station || filterStation || '', title: '', phone: base.phone || '', image_name: base.image_name || '' };
+
+            // 같은 접두어 묶음의 맨 뒤에 넣어 목록·코드에서 비슷한 장소끼리 모이게
+            const prefix = (newId.match(/^(.*?)\d+$/) || [, newId])[1];
+            const entries = Object.entries(AppState.parsedData);
+            let insertAt = entries.length;
+            entries.forEach(([id], i) => { if (prefix && id.startsWith(prefix)) insertAt = i + 1; });
+            entries.splice(insertAt, 0, [newId, item]);
+            AppState.parsedData = Object.fromEntries(entries);
+
+            // 새 장소가 목록에 보이도록 검색·필터 정리
+            document.getElementById('place-search').value = '';
+            document.getElementById('place-unmapped-only').checked = false;
+            commitPlaceEdit();
+            if (item.station) document.getElementById('place-station-filter').value = item.station;
+            selectActiveMapperItem(newId);
+
+            setPlaceFormMessage(`새 장소 ${newId}를 만들었습니다. 위치명을 입력하고 도면을 클릭해 위치를 지정하세요.`, 'warn');
+            markPlaceField(document.getElementById('pf-title'), false);
+            document.getElementById('pf-title').focus();
+        }
+
+        function deleteActivePlace() {
+            const id = AppState.converterActiveId;
+            const p = AppState.parsedData[id];
+            if (!p) return;
+            if (!confirm(`${id} (${p.title || '위치명 없음'})을(를) 삭제할까요?\n좌표도 함께 삭제됩니다. GitHub에 푸시하기 전까지는 '현재 메모리 data.js 불러오기'로 되돌릴 수 있습니다.`)) return;
+
+            const visible = getVisiblePlaceIds();
+            const idx = visible.indexOf(id);
+            const nextId = visible[idx + 1] || visible[idx - 1] || '';
+
+            delete AppState.parsedData[id];
+            delete AppState.coordinates[id];
+            commitPlaceEdit();
+            selectActiveMapperItem(nextId);
+            setPlaceFormMessage(`${id}를 삭제했습니다.`, 'warn');
+        }
+
+        function selectActiveMapperItem(id, options = {}) {
             AppState.converterActiveId = id || null;
 
             const targetLabel = document.getElementById('current-target-id');
             const coordDisplay = document.getElementById('coord-display');
             const marker = document.getElementById('map-marker');
-            const selectBox = document.getElementById('parsed-items-select');
             const typeSelect = document.getElementById('marker-type-select');
             const colorSelect = document.getElementById('marker-color-select');
 
-            if (selectBox && selectBox.value !== (id || "")) {
-                selectBox.value = id || "";
+            renderPlaceList();
+            fillPlaceForm(AppState.converterActiveId);
+            const btn = AppState.converterActiveId && document.querySelector(`#place-list [data-place-id="${CSS.escape(AppState.converterActiveId)}"]`);
+            if (btn) {
+                btn.scrollIntoView({ block: 'nearest' });
+                if (options.focusList) btn.focus({ preventScroll: true });
             }
 
             if (!AppState.converterActiveId) {
@@ -2002,9 +2465,11 @@
             const placeholderText = document.getElementById("map-placeholder-text");
             const wrapper = document.getElementById("map-wrapper");
 
+            const imageField = document.getElementById('pf-image');
             imgEl.onload = function () {
                 placeholder.classList.add("hidden");
                 wrapper.classList.remove("hidden");
+                if (imageField) markPlaceField(imageField, true);
             };
 
             imgEl.onerror = function () {
@@ -2012,6 +2477,10 @@
                 placeholder.classList.remove("hidden");
                 if (placeholderText) {
                     placeholderText.innerText = `'${imgPath}' 파일이 없습니다. 수동으로 이미지를 등록해 주세요.`;
+                }
+                if (imageField) {
+                    markPlaceField(imageField, false);
+                    setPlaceFormMessage(`'${imgPath}' 파일이 없습니다. 파일 이름을 확인하거나 images/ 에 도면을 올려 주세요.`, 'warn');
                 }
             };
 
@@ -2110,7 +2579,7 @@
 
         function handleMapClick(event) {
             if (!AppState.converterActiveId) {
-                alert("좌표를 지정할 대상을 상단 드롭다운에서 먼저 선택해 주세요.");
+                alert("좌표를 지정할 장소를 왼쪽 목록에서 먼저 선택해 주세요.");
                 return;
             }
 
@@ -2143,6 +2612,7 @@
             document.getElementById("coord-display").innerText = `x: ${xPercent}%, y: ${yPercent}% (${selectedType}/${selectedColor})`;
             generateDataOutput();
             updateDataSummary();
+            renderPlaceList();
         }
 
         function generateDataOutput() {
@@ -2191,20 +2661,28 @@
             const commitMsg = document.getElementById('commit-msg-data').value.trim() || 'Update data.js';
             const codeContent = generateDataOutput();
 
+            const incomplete = Object.entries(AppState.parsedData).filter(([, p]) => !p.station || !p.title || !p.image_name).map(([id]) => id);
+            if (incomplete.length && !confirm(`역명·위치명·도면 파일이 비어 있는 장소가 있습니다:\n${incomplete.join(', ')}\n\n그래도 푸시할까요?`)) {
+                return;
+            }
+
             try {
                 pushBtn.disabled = true;
                 pushBtn.classList.add('opacity-50');
                 statusEl.innerHTML = '<span class="text-amber-400">GitHub에 커밋 푸시 중...</span>';
 
-                const result = await commitGitHubFile('data.js', codeContent, commitMsg, AppState.dataJsSha);
+                const result = await commitWithConflictCheck('data.js', 'placeData', codeContent, commitMsg);
 
-                AppState.dataJsSha = result.content.sha;
                 statusEl.innerHTML = `<span class="text-emerald-300 font-semibold">성공적으로 커밋되었습니다! (<a href="${escapeHtml(result.commit.html_url)}" target="_blank" rel="noopener noreferrer" class="underline">커밋 보기</a>)</span>`;
                 alert('data.js 커밋 및 푸시가 완료되었습니다!');
             } catch (err) {
                 console.error(err);
-                statusEl.innerHTML = `<span class="text-rose-300 font-semibold">오류: ${escapeHtml(err.message)}</span>`;
-                alert(`GitHub 푸시 실패:\n${err.message}`);
+                if (err.cancelled) {
+                    statusEl.innerHTML = `<span class="text-amber-300 font-semibold">${escapeHtml(err.message)}</span>`;
+                } else {
+                    statusEl.innerHTML = `<span class="text-rose-300 font-semibold">오류: ${escapeHtml(err.message)}</span>`;
+                    alert(`GitHub 푸시 실패:\n${err.message}`);
+                }
             } finally {
                 pushBtn.disabled = false;
                 pushBtn.classList.remove('opacity-50');
@@ -2218,6 +2696,7 @@
         function loadLocalNoticesJs() {
             if (typeof noticeData !== 'undefined' && noticeData) {
                 AppState.noticeDataObj = JSON.parse(JSON.stringify(noticeData));
+                setBaseline('notices.js', noticeData);
                 renderNoticeFormUI();
                 renderNoticeOutput();
                 alert('현재 웹페이지 메모리에 로드된 notices.js 데이터를 로드했습니다.');
@@ -2236,13 +2715,14 @@
 
                     if (parsedObj && typeof parsedObj === 'object') {
                         AppState.noticeDataObj = parsedObj;
+                        setBaseline('notices.js', parsedObj);
                         renderNoticeFormUI();
                         renderNoticeOutput();
                         alert(`파일('${file.name}')에서 공지사항 데이터를 성공적으로 로드했습니다.`);
                     }
                 } catch (err) {
                     console.error('notices.js 파싱 오류:', err);
-                    alert('notices.js 파싱 실패: const noticeData = { ... }; 형식인지 확인해 주세요.');
+                    alert(`notices.js 파싱 실패: const noticeData = { ... }; 형식인지 확인해 주세요.\n(${err.message})`);
                 }
             };
             reader.readAsText(file);
@@ -2251,12 +2731,10 @@
         async function fetchRemoteNoticesJs() {
             try {
                 const fileData = await fetchGitHubFile('notices.js');
-                AppState.noticesJsSha = fileData.sha;
-
-                const content = fileData.content;
-                const parsedObj = parseJSObjectString(content, 'noticeData');
+                const parsedObj = parseJSObjectString(fileData.content, 'noticeData');
                 if (parsedObj) {
                     AppState.noticeDataObj = parsedObj;
+                    setBaseline('notices.js', parsedObj, fileData.sha);
                     renderNoticeFormUI();
                     renderNoticeOutput();
                     alert('GitHub 원격 저장소에서 notices.js를 로드했습니다.');
@@ -2286,6 +2764,9 @@
             Object.keys(places).forEach(placeKey => {
                 createPlaceNoticeRowHtml(placeKey, places[placeKey]);
             });
+
+            renderNoticeKeyOptions();
+            validateNoticeKeys();
         }
 
         function createStationNoticeRowHtml(stationName, noticeText) {
@@ -2296,6 +2777,8 @@
             const keyInput = document.createElement('input');
             keyInput.type = 'text';
             keyInput.setAttribute('aria-label', '역명');
+            keyInput.setAttribute('list', 'notice-station-options');
+            keyInput.dataset.noticeKey = 'station';
             keyInput.value = stationName || '';
             keyInput.placeholder = '역명 (예: 가정역)';
             keyInput.oninput = syncNoticeFromUI;
@@ -2334,6 +2817,8 @@
             const keyInput = document.createElement('input');
             keyInput.type = 'text';
             keyInput.setAttribute('aria-label', '위치 ID');
+            keyInput.setAttribute('list', 'notice-place-options');
+            keyInput.dataset.noticeKey = 'place';
             keyInput.value = placeId || '';
             keyInput.placeholder = '위치 ID (예: 211ES001)';
             keyInput.oninput = syncNoticeFromUI;
@@ -2364,28 +2849,80 @@
             container.appendChild(row);
         }
 
+        // 공지 키(역명·위치 ID) 후보: 배포된 data.js + 장소 데이터 탭에서 편집 중인 데이터
+        function getKnownNoticeKeys() {
+            const all = { ...(typeof placeData !== 'undefined' ? placeData : {}), ...AppState.parsedData };
+            return {
+                station: new Set(Object.values(all).map(p => p.station).filter(Boolean)),
+                place: all
+            };
+        }
+
+        function renderNoticeKeyOptions() {
+            const { station, place } = getKnownNoticeKeys();
+            const stationList = document.getElementById('notice-station-options');
+            const placeList = document.getElementById('notice-place-options');
+            if (stationList) stationList.innerHTML = [...station].map(st => `<option value="${escapeHtml(st)}"></option>`).join('');
+            if (placeList) placeList.innerHTML = Object.entries(place).map(([id, p]) => `<option value="${escapeHtml(id)}">${escapeHtml(p.title || '')}</option>`).join('');
+        }
+
+        // data.js에 없는 역명·위치 ID는 표시되지 않으므로 빨간 테두리로 경고하고 목록을 돌려줌
+        function validateNoticeKeys() {
+            const { station, place } = getKnownNoticeKeys();
+            const invalid = [];
+            document.querySelectorAll('[data-notice-key]').forEach(input => {
+                const key = input.value.trim();
+                const ok = !key || (input.dataset.noticeKey === 'station' ? station.has(key) : Object.prototype.hasOwnProperty.call(place, key));
+                input.classList.toggle('!border-rose-500', !ok);
+                input.classList.toggle('!bg-rose-50', !ok);
+                input.setAttribute('aria-invalid', String(!ok));
+                input.title = ok ? '' : (input.dataset.noticeKey === 'station' ? 'data.js에 없는 역명입니다. 이 공지는 표시되지 않습니다.' : 'data.js에 없는 위치 ID입니다. 이 공지는 표시되지 않습니다.');
+                if (!ok) invalid.push(key);
+            });
+            const warn = document.getElementById('notice-key-warning');
+            if (warn) {
+                warn.textContent = invalid.length ? `data.js에 없는 역명·위치 ID가 있어 표시되지 않습니다: ${invalid.join(', ')}` : '';
+                warn.classList.toggle('hidden', !invalid.length);
+            }
+            return invalid;
+        }
+
+        // 이미지 공지: http(s) 주소나 사이트 안의 경로만 받고, 따옴표 등은 HTML 속성에 맞게 처리
+        function buildImageNotice(rawUrl) {
+            const url = (rawUrl || '').trim();
+            if (!url) return '<img src="이미지URL" class="w-full max-h-56 object-contain rounded-xl my-1">';
+            if (!/^(https?:\/\/|\/|images\/)/i.test(url)) {
+                alert('이미지 주소는 http:// 또는 https:// 로 시작하거나, 사이트 안의 경로(images/…)여야 합니다.');
+                return null;
+            }
+            const safe = url.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return `<img src="${safe}" class="w-full max-h-56 object-contain rounded-xl my-1">`;
+        }
+
         function addStationNoticeRow() {
             createStationNoticeRowHtml('', '');
+            renderNoticeKeyOptions();
         }
 
         function addStationImageNoticeRow() {
             const imageUrl = prompt("삽입할 이미지 URL 링크를 입력하세요:\n(예: https://domain.com/notice_image.png)");
             if (imageUrl === null) return;
-            const url = imageUrl.trim();
-            const value = url ? `<img src="${url}" class="w-full max-h-56 object-contain rounded-xl my-1">` : `<img src="이미지URL" class="w-full max-h-56 object-contain rounded-xl my-1">`;
+            const value = buildImageNotice(imageUrl);
+            if (value === null) return;
             createStationNoticeRowHtml('', value);
             syncNoticeFromUI();
         }
 
         function addPlaceNoticeRow() {
             createPlaceNoticeRowHtml('', '');
+            renderNoticeKeyOptions();
         }
 
         function addPlaceImageNoticeRow() {
             const imageUrl = prompt("삽입할 이미지 URL 링크를 입력하세요:\n(예: https://domain.com/notice_image.png)");
             if (imageUrl === null) return;
-            const url = imageUrl.trim();
-            const value = url ? `<img src="${url}" class="w-full max-h-56 object-contain rounded-xl my-1">` : `<img src="이미지URL" class="w-full max-h-56 object-contain rounded-xl my-1">`;
+            const value = buildImageNotice(imageUrl);
+            if (value === null) return;
             createPlaceNoticeRowHtml('', value);
             syncNoticeFromUI();
         }
@@ -2430,6 +2967,7 @@
             };
 
             renderNoticeOutput();
+            validateNoticeKeys();
         }
 
         function renderNoticeOutput() {
@@ -2442,9 +2980,8 @@
         function handleDirectNoticeCodeEdit() {
             const rawCode = document.getElementById('output-result-notice').value;
             try {
-                const match = rawCode.match(/const\s+noticeData\s*=\s*(\{[\s\S]*\});?/);
-                if (match && match[1]) {
-                    const parsed = JSON.parse(match[1]);
+                const parsed = parseJSObjectString(rawCode, 'noticeData');
+                if (parsed && typeof parsed === 'object') {
                     AppState.noticeDataObj = parsed;
                     renderNoticeFormUI();
                 }
@@ -2472,20 +3009,28 @@
             syncNoticeFromUI();
             const codeContent = renderNoticeOutput();
 
+            const invalidKeys = validateNoticeKeys();
+            if (invalidKeys.length && !confirm(`다음 역명·위치 ID는 data.js에 없어 공지가 표시되지 않습니다:\n${invalidKeys.join(', ')}\n\n그래도 푸시할까요?`)) {
+                return;
+            }
+
             try {
                 pushBtn.disabled = true;
                 pushBtn.classList.add('opacity-50');
                 statusEl.innerHTML = '<span class="text-amber-400">GitHub에 커밋 푸시 중...</span>';
 
-                const result = await commitGitHubFile('notices.js', codeContent, commitMsg, AppState.noticesJsSha);
+                const result = await commitWithConflictCheck('notices.js', 'noticeData', codeContent, commitMsg);
 
-                AppState.noticesJsSha = result.content.sha;
                 statusEl.innerHTML = `<span class="text-sky-300 font-semibold">성공적으로 커밋되었습니다! (<a href="${escapeHtml(result.commit.html_url)}" target="_blank" rel="noopener noreferrer" class="underline">커밋 보기</a>)</span>`;
                 alert('notices.js 커밋 및 푸시가 완료되었습니다!');
             } catch (err) {
                 console.error(err);
-                statusEl.innerHTML = `<span class="text-rose-300 font-semibold">오류: ${escapeHtml(err.message)}</span>`;
-                alert(`GitHub 푸시 실패:\n${err.message}`);
+                if (err.cancelled) {
+                    statusEl.innerHTML = `<span class="text-amber-300 font-semibold">${escapeHtml(err.message)}</span>`;
+                } else {
+                    statusEl.innerHTML = `<span class="text-rose-300 font-semibold">오류: ${escapeHtml(err.message)}</span>`;
+                    alert(`GitHub 푸시 실패:\n${err.message}`);
+                }
             } finally {
                 pushBtn.disabled = false;
                 pushBtn.classList.remove('opacity-50');
@@ -2501,7 +3046,7 @@
 
             if (typeof placeData !== 'undefined') {
                 processPlaceData();
-                initTestMode();
+                initRoutePreview();
                 renderTabs();
                 renderRawNotices();
                 updateMockupTime();
@@ -2514,14 +3059,17 @@
                     }
                 }
                 buildPrintSelects();
-                bindCustomPlaceEvents();
+                bindSignPlaceEditing();
+                bindPlaceEditor();
                 bindArrowNavigation();
 
                 parseAndApplyPlaceDataObject(placeData);
+                setBaseline('data.js', placeData);
             }
 
             if (typeof noticeData !== 'undefined') {
                 AppState.noticeDataObj = JSON.parse(JSON.stringify(noticeData));
+                setBaseline('notices.js', noticeData);
                 renderNoticeFormUI();
                 renderNoticeOutput();
             }
