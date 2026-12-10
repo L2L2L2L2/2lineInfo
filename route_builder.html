@@ -1318,6 +1318,10 @@
                 <div class="text-[11px] text-slate-300 bg-slate-900/70 border border-slate-700 rounded-lg p-2 leading-relaxed">
                     <span class="font-bold">${escapeHtml(fromLabel)}</span> ➔ <span class="font-bold">${escapeHtml(toLabel)}</span>
                 </div>
+                <button id="prop-edge-flip" title="시작과 끝을 맞바꿉니다 (안내 문구와 반대 방향 문구도 함께 바뀜)" class="w-full py-2 bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white text-xs font-bold rounded-xl border border-sky-500/30 transition-colors flex items-center justify-center gap-1">
+                    <span class="material-symbols-outlined !text-16">swap_horiz</span> 방향 뒤집기
+                </button>
+                <p id="prop-edge-flip-note" class="hidden text-[11px] text-amber-300 leading-snug"></p>
                 <div class="space-y-2">
                     <label for="prop-edge-type" class="text-[11px] text-slate-400 font-bold">이동 수단 (Type):</label>
                     <select id="prop-edge-type" class="w-full bg-slate-900 border border-slate-700 text-xs text-indigo-300 p-2 rounded-lg font-bold">
@@ -1363,6 +1367,7 @@
                 q('#prop-edge-rev-wrap').classList.toggle('hidden', e.target.checked);
             });
             q('#prop-edge-remove').addEventListener('click', () => removeEdge(edge.id));
+            q('#prop-edge-flip').addEventListener('click', () => flipEdge(edge.id));
             panel.classList.remove('hidden');
         }
 
@@ -1396,6 +1401,23 @@
             if (edge) {
                 edge[key] = val;
                 renderEdges();
+            }
+        }
+
+        // 시작·끝을 맞바꿈. 반대 방향 문구가 있으면 안내 문구와 서로 바꿔서 방향에 맞게 유지
+        function flipEdge(edgeId) {
+            const edge = BuilderState.edges.find(e => e.id === edgeId);
+            if (!edge) return;
+            [edge.from, edge.to] = [edge.to, edge.from];
+            const hadRev = !!(edge.stepRev && edge.stepRev.trim());
+            if (hadRev) [edge.step, edge.stepRev] = [edge.stepRev, edge.step];
+            renderCanvas();
+            showEdgeProperties(edgeId);
+            if (!hadRev) {
+                const note = document.getElementById('prop-edge-flip-note');
+                note.textContent = '방향을 바꿨습니다. 반대 방향 문구가 없어서 안내 문구는 그대로이니, 새 방향에 맞게 고쳐 주세요.';
+                note.classList.remove('hidden');
+                document.getElementById('prop-edge-step').focus();
             }
         }
 
