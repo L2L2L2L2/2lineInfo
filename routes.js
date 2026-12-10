@@ -11,10 +11,10 @@ const stationRoutes = {
             "211DOWNREAR": { name: "하선 승강장 뒷쪽의(ES 7,8호기)", floor: "B3" },
 
             // [B3층 엘리베이터]
-            "211EL007": { name: "엘리베이터 1호기 (상선 앞쪽의)", floor: "B3", isEV: true },
-            "211EL008": { name: "엘리베이터 2호기 (상선 뒷쪽의)", floor: "B3", isEV: true },
-            "211EL009": { name: "엘리베이터 3호기 (하선 앞쪽의)", floor: "B3", isEV: true },
-            "211EL010": { name: "엘리베이터 4호기 (하선 뒷쪽의)", floor: "B3", isEV: true },
+            "211EL007": { name: "엘리베이터 1호기 (상선 앞쪽의)", floor: "B3", isEL: true },
+            "211EL008": { name: "엘리베이터 2호기 (상선 뒷쪽의)", floor: "B3", isEL: true },
+            "211EL009": { name: "엘리베이터 3호기 (하선 앞쪽의)", floor: "B3", isEL: true },
+            "211EL010": { name: "엘리베이터 4호기 (하선 뒷쪽의)", floor: "B3", isEL: true },
 
             // [B2층 중층]
             "B2_MEZZANINE_A": { name: "B2 중층(2, 3, 4, 5번 출구 방향)", floor: "B2" },
@@ -86,10 +86,10 @@ const stationRoutes = {
             { from: "211STA001", to: "211TOILET6W", dist: 12, type: "Walk", step: "6번 출구 방면 화장실로 가세요.", stepRev: "화장실에서 B1 대합실 내부로 이동하세요." },
 
             // 지상 연결 엘리베이터 5, 6호기
-            { from: "211STA001", to: "211EXIT006", dist: 12, type: "EV", step: "지상연결 엘리베이터 5호기를 타고 6번 지상 출구로 올라가세요.", stepRev: "엘리베이터 5호기를 타고 B1 대합실로 내려오세요." },
-            { from: "211STA001", to: "211EXIT007", dist: 12, type: "EV", step: "지상연결 엘리베이터 5호기를 타고 7번 지상 출구로 올라가세요.", stepRev: "엘리베이터 5호기를 타고 B1 대합실로 내려오세요." },
-            { from: "211STA002", to: "211EXIT002", dist: 12, type: "EV", step: "지상연결 엘리베이터 6호기를 타고 2번 지상 출구로 올라가세요.", stepRev: "엘리베이터 6호기를 타고 B1 대합실로 내려오세요." },
-            { from: "211STA002", to: "211EXIT003", dist: 12, type: "EV", step: "지상연결 엘리베이터 6호기를 타고 3번 지상 출구로 올라가세요.", stepRev: "엘리베이터 6호기를 타고 B1 대합실로 내려오세요." },
+            { from: "211STA001", to: "211EXIT006", dist: 12, type: "EL", step: "지상연결 엘리베이터 5호기를 타고 6번 지상 출구로 올라가세요.", stepRev: "엘리베이터 5호기를 타고 B1 대합실로 내려오세요." },
+            { from: "211STA001", to: "211EXIT007", dist: 12, type: "EL", step: "지상연결 엘리베이터 5호기를 타고 7번 지상 출구로 올라가세요.", stepRev: "엘리베이터 5호기를 타고 B1 대합실로 내려오세요." },
+            { from: "211STA002", to: "211EXIT002", dist: 12, type: "EL", step: "지상연결 엘리베이터 6호기를 타고 2번 지상 출구로 올라가세요.", stepRev: "엘리베이터 6호기를 타고 B1 대합실로 내려오세요." },
+            { from: "211STA002", to: "211EXIT003", dist: 12, type: "EL", step: "지상연결 엘리베이터 6호기를 타고 3번 지상 출구로 올라가세요.", stepRev: "엘리베이터 6호기를 타고 B1 대합실로 내려오세요." },
 
             // === B3 승강장 층 내부 연결 통로 ===
             { from: "211DOWNFRONT", to: "211DOWNREAR", dist: 20, type: "Walk", step: "하선 승강장 통로를 따라 이동하세요.", stepRev: "하선 승강장 통로를 따라 이동하세요." },

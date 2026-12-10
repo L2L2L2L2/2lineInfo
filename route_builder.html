@@ -153,7 +153,7 @@
         // 전역 메인 상태 저장소
         const BuilderState = {
             currentStation: '',
-            nodes: {},      // id -> { id, label, type, floor, isEV, x, y, w, h }
+            nodes: {},      // id -> { id, label, type, floor, isEL, x, y, w, h }
             edges: [],      // [ { id, from, to, dist, type, step, stepRev, isOneWay } ]
             selectedNodeId: null,
             selectedEdgeId: null,
@@ -172,7 +172,7 @@
         const EDGE_STYLE = {
             Walk: { color: '#94a3b8', dash: 'none', label: '도보' },
             ES: { color: '#38bdf8', dash: 'none', label: 'ES' },
-            EV: { color: '#fbbf24', dash: '6,4', label: 'EV' }
+            EL: { color: '#fbbf24', dash: '6,4', label: 'EL' }
         };
 
         // 초기화
@@ -240,7 +240,7 @@
 
             renderPalette(stationName);
 
-            // 기존 routes.js에 정의된 구조가 있으면 자동 로드 (floor · isEV · stepRev 보존)
+            // 기존 routes.js에 정의된 구조가 있으면 자동 로드 (floor · isEL · stepRev 보존, 예전 isEV/EV 값도 읽음)
             if (typeof stationRoutes !== 'undefined' && stationRoutes[stationName]) {
                 const routeInfo = stationRoutes[stationName];
                 Object.entries(routeInfo.nodes).forEach(([id, info]) => {
@@ -250,7 +250,7 @@
                         label: meta.name || id,
                         type: detectNodeType(id),
                         floor: meta.floor || '',
-                        isEV: !!meta.isEV,
+                        isEL: !!(meta.isEL ?? meta.isEV),
                         x: 0,
                         y: 0
                     };
@@ -262,7 +262,7 @@
                         from: e.from,
                         to: e.to,
                         dist: e.dist || 15,
-                        type: e.type || 'Walk',
+                        type: e.type === 'EV' ? 'EL' : (e.type || 'Walk'),
                         step: e.step || '이동하세요',
                         stepRev: e.stepRev || '',
                         isOneWay: !!e.isOneWay
@@ -280,7 +280,7 @@
                     { id: 'B1_CONCOURSE_A', label: 'B1 대합실(2,3,4,5출구)', floor: 'B1', type: 'Zone' },
                     { id: 'B1_CONCOURSE_B', label: 'B1 대합실(1,6,7,8출구)', floor: 'B1', type: 'Zone' },
                 ];
-                defaultNodes.forEach(n => BuilderState.nodes[n.id] = { ...n, isEV: false, x: 0, y: 0 });
+                defaultNodes.forEach(n => BuilderState.nodes[n.id] = { ...n, isEL: false, x: 0, y: 0 });
             }
 
             // 저장해 둔 배치가 있으면 사용하고, 없는 노드만 자동 배치
@@ -362,7 +362,7 @@
                 label: label,
                 type: detectNodeType(id),
                 floor: guessFloorFromText(id + ' ' + label) || '',
-                isEV: false,
+                isEL: false,
                 x: center.x - 80,
                 y: center.y - 20
             };
@@ -1029,22 +1029,22 @@
                     <datalist id="floor-options"><option value="지상"><option value="B1"><option value="B2"><option value="B3"><option value="B4"><option value="B5"></datalist>
                 </div>
                 <label class="flex items-center justify-between pt-2 border-t border-slate-700 text-xs text-slate-300 font-bold">
-                    엘리베이터 노드 (isEV)
-                    <input id="prop-node-ev" type="checkbox" class="w-4 h-4 accent-indigo-500">
+                    엘리베이터 노드 (isEL)
+                    <input id="prop-node-el" type="checkbox" class="w-4 h-4 accent-indigo-500">
                 </label>
             `;
             const idInput = content.querySelector('#prop-node-id');
             const labelInput = content.querySelector('#prop-node-label');
             const floorInput = content.querySelector('#prop-node-floor');
-            const evInput = content.querySelector('#prop-node-ev');
+            const elInput = content.querySelector('#prop-node-el');
             idInput.value = node.id;
             labelInput.value = node.label;
             floorInput.value = node.floor || '';
-            evInput.checked = !!node.isEV;
+            elInput.checked = !!node.isEL;
             idInput.addEventListener('change', () => updateNodeId(node.id, idInput.value.trim()));
             labelInput.addEventListener('change', () => updateNodeLabel(node.id, labelInput.value));
             floorInput.addEventListener('change', () => { node.floor = floorInput.value.trim(); renderCanvas(); });
-            evInput.addEventListener('change', () => { node.isEV = evInput.checked; });
+            elInput.addEventListener('change', () => { node.isEL = elInput.checked; });
             panel.classList.remove('hidden');
         }
 
@@ -1068,7 +1068,7 @@
                     <select id="prop-edge-type" class="w-full bg-slate-900 border border-slate-700 text-xs text-indigo-300 p-2 rounded-lg font-bold">
                         <option value="Walk">보행 (Walk)</option>
                         <option value="ES">에스컬레이터 (ES)</option>
-                        <option value="EV">엘리베이터 (EV)</option>
+                        <option value="EL">엘리베이터 (EL)</option>
                     </select>
                 </div>
                 <div class="space-y-2">
@@ -1154,7 +1154,7 @@
             document.getElementById('property-panel').classList.add('hidden');
         }
 
-        // 10. routes.js 코드 자동 생성 (floor · isEV · stepRev 포함)
+        // 10. routes.js 코드 자동 생성 (floor · isEL · stepRev 포함)
         function exportRoutesCode() {
             const station = BuilderState.currentStation || '신규역';
             const nodesObj = {};
@@ -1162,7 +1162,7 @@
                 const item = { name: n.label };
                 const floor = n.floor || n.inferredFloor;
                 if (floor) item.floor = floor;
-                if (n.isEV) item.isEV = true;
+                if (n.isEL) item.isEL = true;
                 nodesObj[n.id] = item;
             });
 
@@ -1205,7 +1205,7 @@
         // 유틸리티 함수
         function detectNodeType(id) {
             if (id.includes('ES')) return 'ES';
-            if (id.includes('EL')) return 'EV';
+            if (id.includes('EL')) return 'EL';
             if (id.includes('EXIT')) return 'Exit';
             if (id.includes('TOILET')) return 'Toilet';
             if (id.includes('STA') || id.includes('UP') || id.includes('DOWN')) return 'Platform';
@@ -1215,7 +1215,7 @@
         function getNodeIcon(type) {
             switch(type) {
                 case 'ES': return 'escalator';
-                case 'EV': return 'elevator';
+                case 'EL': return 'elevator';
                 case 'Exit': return 'meeting_room';
                 case 'Toilet': return 'wc';
                 case 'Platform': return 'directions_subway';
