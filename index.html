@@ -331,6 +331,9 @@
                 </button>
             </div>
 
+            <!-- 공지 이미지: 공지에 넣은 이미지는 지도 아래에 표시 (위쪽 NOTICE 박스에는 글만 → 지도가 아래로 밀리지 않음) -->
+            <section id="notice-image-box" aria-label="공지 이미지" class="hidden flex flex-col gap-3"></section>
+
             <!-- AED 위치 안내 카드 -->
 <div id="aed-box"
     class="glass-card border-emerald-300/80 bg-emerald-500/10 px-6 py-4 rounded-3xl flex flex-col gap-3.5 shadow-md transition-all">
@@ -558,6 +561,7 @@
             btnOpenMap: '#btn-open-map',
             errorNoticeBox: '#error-notice-box',
             aedBox: '#aed-box',
+            noticeImageBox: '#notice-image-box',
             mapZoomHint: '#map-zoom-hint',
             mapModal: '#map-modal',
             mapModalCard: '#map-modal-card',
@@ -1169,6 +1173,17 @@
             }
         }
 
+        // 공지 HTML에서 이미지를 떼어 냄 → { text: 이미지를 뺀 HTML, images: [img 요소] }
+        function splitNoticeHtml(html) {
+            const tpl = document.createElement('template');
+            tpl.innerHTML = html;
+            const images = [...tpl.content.querySelectorAll('img')];
+            images.forEach(img => img.remove());
+            // 이미지가 빠진 자리에 남는 앞뒤 빈 줄바꿈 정리
+            const text = tpl.innerHTML.replace(/^(?:\s|<br\s*\/?>)+|(?:\s|<br\s*\/?>)+$/gi, '');
+            return { text, images };
+        }
+
         function renderNotice() {
             if (typeof noticeData === 'undefined') return;
 
@@ -1176,40 +1191,51 @@
             DOM.hide(UI.stationNoticeText);
             DOM.hide(UI.additionalText);
             DOM.hide(UI.noticeBox);
+            DOM.hide(UI.noticeImageBox);
 
-            let hasNotice = false;
-
-            if (noticeData.global && noticeData.global.trim() !== "") {
-                if (UI.globalNoticeText) {
-                    UI.globalNoticeText.innerHTML = noticeData.global;
-                    DOM.show(UI.globalNoticeText);
-                }
-                hasNotice = true;
-            }
-
+            const sources = [[noticeData.global, UI.globalNoticeText]];
             if (AppState.currentPlace && AppState.placeId) {
-                const stationNotice = noticeData.stations?.[AppState.currentPlace.station];
-                const placeNotice = noticeData.places?.[AppState.placeId];
-
-                if (stationNotice && stationNotice.trim() !== "") {
-                    if (UI.stationNoticeText) {
-                        UI.stationNoticeText.innerHTML = stationNotice;
-                        DOM.show(UI.stationNoticeText);
-                    }
-                    hasNotice = true;
-                }
-
-                if (placeNotice && placeNotice.trim() !== "") {
-                    if (UI.additionalText) {
-                        UI.additionalText.innerHTML = placeNotice;
-                        DOM.show(UI.additionalText);
-                    }
-                    hasNotice = true;
-                }
+                sources.push([noticeData.stations?.[AppState.currentPlace.station], UI.stationNoticeText]);
+                sources.push([noticeData.places?.[AppState.placeId], UI.additionalText]);
             }
 
-            if (hasNotice) {
+            let hasText = false;
+            const images = [];
+            sources.forEach(([html, el]) => {
+                if (!html || html.trim() === '') return;
+                const part = splitNoticeHtml(html);
+                images.push(...part.images);
+                if (part.text.replace(/<[^>]*>/g, '').trim() && el) {
+                    el.innerHTML = part.text;
+                    DOM.show(el);
+                    hasText = true;
+                }
+            });
+
+            if (hasText) {
                 DOM.show(UI.noticeBox);
+            }
+
+            if (images.length && UI.noticeImageBox) {
+                UI.noticeImageBox.innerHTML = '';
+                images.forEach(source => {
+                    const card = document.createElement('figure');
+                    card.className = 'glass-card rounded-3xl overflow-hidden p-1.5 m-0';
+                    // 해석용 template에서 꺼낸 img를 그대로 옮기면 Safari(iPhone)가 이미지를 불러오지 않는 경우가 있어
+                    // 주소만 읽어 화면에서 새로 만듦
+                    const img = document.createElement('img');
+                    img.className = 'block w-full h-auto rounded-[20px]';
+                    img.alt = source.getAttribute('alt') || '공지 이미지';
+                    // 이미지를 못 불러오면 빈 카드를 남기지 않음
+                    img.addEventListener('error', () => {
+                        card.remove();
+                        if (!UI.noticeImageBox.children.length) DOM.hide(UI.noticeImageBox);
+                    });
+                    img.src = source.getAttribute('src') || '';
+                    card.appendChild(img);
+                    UI.noticeImageBox.appendChild(card);
+                });
+                DOM.show(UI.noticeImageBox);
             }
         }
 
