@@ -277,13 +277,13 @@
 
                 <div class="w-full pt-2.5 mt-1 border-t border-slate-200/80 flex items-center justify-between px-1">
                     <div class="flex items-center gap-1.5">
-                        <span class="text-xs font-bold text-slate-700">TEST MODE</span>
-                        <span id="test-mode-badge"
+                        <span class="text-xs font-bold text-slate-700">경로 안내</span>
+                        <span id="route-preview-badge"
                             class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-600 transition-colors">index.html
                             (OFF)</span>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer select-none min-h-[32px]">
-                        <input type="checkbox" id="test-mode-toggle" aria-label="테스트 모드 (test.html로 미리보기)" onchange="toggleTestMode(this.checked)"
+                        <input type="checkbox" id="route-preview-toggle" aria-label="경로 안내 미리보기 (route.html로 미리보기)" onchange="toggleRoutePreview(this.checked)"
                             class="sr-only peer">
                         <div
                             class="w-9 h-5 bg-slate-300 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-indigo-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500">
@@ -902,7 +902,10 @@
     <!-- 스크립트 애플리케이션 로직 -->
     <script>
         const CONFIG = {
-            BASE_FILE: 'index.html',
+            // 휴대폰 미리보기·'이동' 링크에 여는 페이지 (경로 안내 미리보기 토글로 route.html 전환)
+            PREVIEW_FILE: 'index.html',
+            // QR 코드·표지판이 가리키는 페이지: 실제로 부착되므로 토글과 무관하게 항상 운영 페이지
+            QR_FILE: 'index.html',
             IMAGE_PATH: 'images/'
         };
 
@@ -1222,7 +1225,7 @@
                 const zip = new JSZip();
 
                 for (const id in placeData) {
-                    const url = new URL(`${CONFIG.BASE_FILE}?id=${id}`, window.location.href).href;
+                    const url = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
                     const qr = new QRious({ value: url, size: 1024 });
                     const dataURL = qr.toDataURL();
                     const base64 = dataURL.split(",")[1];
@@ -1396,7 +1399,7 @@
                 let qrDataUrl = '';
                 if (isActive) {
                     try {
-                        const fullUrl = new URL(`${CONFIG.BASE_FILE}?id=${item.id}`, window.location.href).href;
+                        const fullUrl = new URL(`${CONFIG.QR_FILE}?id=${item.id}`, window.location.href).href;
                         const qr = new QRious({ value: fullUrl, size: 150 });
                         qrDataUrl = qr.toDataURL();
                     } catch (e) {
@@ -1424,7 +1427,7 @@
 
                         ${isActive ? `
                         <div class="flex items-center gap-2 shrink-0">
-                            <a href="${CONFIG.BASE_FILE}?id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener noreferrer" class="min-h-[36px] px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 rounded-xl text-xs font-bold flex items-center gap-1 shadow-2xs transition-all cursor-pointer" title="새 탭에서 전체 화면으로 열기">
+                            <a href="${CONFIG.PREVIEW_FILE}?id=${encodeURIComponent(item.id)}" target="_blank" rel="noopener noreferrer" class="min-h-[36px] px-2.5 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200/80 rounded-xl text-xs font-bold flex items-center gap-1 shadow-2xs transition-all cursor-pointer" title="새 탭에서 전체 화면으로 열기">
                                 <span class="material-symbols-outlined !text-[15px]" aria-hidden="true">open_in_new</span>
                                 <span>이동</span>
                             </a>
@@ -1489,7 +1492,7 @@
             if (!previewLayer || !previewImg) return;
 
             try {
-                const fullUrl = new URL(`${CONFIG.BASE_FILE}?id=${id}`, window.location.href).href;
+                const fullUrl = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
                 const qr = new QRious({ value: fullUrl, size: 300 });
                 previewImg.src = qr.toDataURL();
                 previewLayer.classList.remove('hidden');
@@ -1537,24 +1540,25 @@
             }
 
             const iframe = document.getElementById('mockup-frame');
-            const url = `${CONFIG.BASE_FILE}?id=${id}`;
+            const url = `${CONFIG.PREVIEW_FILE}?id=${id}`;
             if (iframe) iframe.src = url;
 
             const label = document.getElementById('current-id-label');
             if (label) label.innerText = url;
         }
 
-        function toggleTestMode(enabled) {
-            AppState.isTestMode = enabled;
-            localStorage.setItem('test_mode_2line', enabled ? 'true' : 'false');
-            CONFIG.BASE_FILE = enabled ? 'test.html' : 'index.html';
+        // 휴대폰 미리보기를 경로 안내 포함 페이지(route.html)로 전환 — QR 코드에는 영향 없음
+        function toggleRoutePreview(enabled) {
+            AppState.isRoutePreview = enabled;
+            try { localStorage.setItem('route_preview_2line', enabled ? 'true' : 'false'); } catch (e) { /* 저장 불가 환경 무시 */ }
+            CONFIG.PREVIEW_FILE = enabled ? 'route.html' : 'index.html';
 
-            const toggleInput = document.getElementById('test-mode-toggle');
-            const badgeEl = document.getElementById('test-mode-badge');
+            const toggleInput = document.getElementById('route-preview-toggle');
+            const badgeEl = document.getElementById('route-preview-badge');
             if (toggleInput) toggleInput.checked = enabled;
             if (badgeEl) {
                 if (enabled) {
-                    badgeEl.innerText = 'test.html (ON)';
+                    badgeEl.innerText = 'route.html (ON)';
                     badgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 transition-colors';
                 } else {
                     badgeEl.innerText = 'index.html (OFF)';
@@ -1564,7 +1568,7 @@
 
             if (AppState.activeId) {
                 const iframe = document.getElementById('mockup-frame');
-                const url = `${CONFIG.BASE_FILE}?id=${AppState.activeId}`;
+                const url = `${CONFIG.PREVIEW_FILE}?id=${AppState.activeId}`;
                 if (iframe) iframe.src = url;
 
                 const label = document.getElementById('current-id-label');
@@ -1573,9 +1577,10 @@
             renderPlaces();
         }
 
-        function initTestMode() {
-            const isSavedTest = localStorage.getItem('test_mode_2line') === 'true';
-            toggleTestMode(isSavedTest);
+        function initRoutePreview() {
+            let saved = false;
+            try { saved = localStorage.getItem('route_preview_2line') === 'true'; } catch (e) { /* 무시 */ }
+            toggleRoutePreview(saved);
         }
 
         // ==========================================
@@ -1722,7 +1727,8 @@
 
             if (badgeEl) badgeEl.innerText = `ID: ${id}`;
 
-            const targetMobileUrl = new URL(`${CONFIG.BASE_FILE}?id=${id}`, window.location.href).href;
+            const targetMobileUrl = new URL(`${CONFIG.PREVIEW_FILE}?id=${id}`, window.location.href).href;
+            const targetQrUrl = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
             if (btnMobile) btnMobile.href = targetMobileUrl;
 
             const stationSelect = document.getElementById('select-station');
@@ -1735,7 +1741,7 @@
             if (typeof QRious !== 'undefined' && canvas) {
                 new QRious({
                     element: canvas,
-                    value: targetMobileUrl,
+                    value: targetQrUrl,
                     size: 140,
                     level: 'H'
                 });
@@ -2501,7 +2507,7 @@
 
             if (typeof placeData !== 'undefined') {
                 processPlaceData();
-                initTestMode();
+                initRoutePreview();
                 renderTabs();
                 renderRawNotices();
                 updateMockupTime();
