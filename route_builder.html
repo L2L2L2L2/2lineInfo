@@ -45,6 +45,10 @@
                 <span class="material-symbols-outlined !text-16">auto_fix_high</span> 노드 자동 정리
             </button>
 
+            <button id="floor-manager-btn" onclick="toggleFloorManager()" aria-expanded="false" aria-controls="floor-manager" title="층을 만들고 순서를 정하거나, 노드를 클릭해 층을 지정합니다" class="px-3 py-2 bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold rounded-xl flex items-center gap-1 shadow-sm transition-all">
+                <span class="material-symbols-outlined !text-16">layers</span> 층 관리
+            </button>
+
             <button onclick="addNewCustomNode()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold rounded-xl flex items-center gap-1 shadow-sm transition-all">
                 <span class="material-symbols-outlined !text-16">add_location_alt</span> 사용자 지정 노드 추가
             </button>
@@ -67,6 +71,10 @@
                 <span id="place-count" class="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-mono">0개</span>
             </div>
 
+            <div class="px-2 pt-2 flex items-center gap-2">
+                <label for="add-floor-select" class="text-[11px] text-slate-400 font-bold shrink-0">추가할 층</label>
+                <select id="add-floor-select" class="flex-1 bg-slate-900 text-xs px-2 py-1.5 rounded-lg border border-slate-700 text-slate-200 outline-none focus:border-indigo-500"></select>
+            </div>
             <div class="p-2">
                 <input type="text" id="palette-search" onkeyup="filterPalette()" placeholder="시설물 검색 (예: ES, 1호기, 3번출구)..." class="w-full bg-slate-900 text-xs px-3 py-2 rounded-lg border border-slate-700 text-slate-200 outline-none focus:border-indigo-500 transition-colors">
             </div>
@@ -84,6 +92,29 @@
                 <div id="floor-bands" class="absolute top-0 left-0 pointer-events-none"></div>
                 <svg id="svg-layer" class="absolute top-0 left-0 overflow-visible pointer-events-none" width="1" height="1"></svg>
                 <div id="nodes-container" class="absolute top-0 left-0"></div>
+            </div>
+
+            <!-- 층 관리 패널 -->
+            <section id="floor-manager" class="hidden absolute top-4 left-4 z-30 w-[320px] max-h-[calc(100%-6rem)] overflow-y-auto bg-slate-800/95 backdrop-blur rounded-2xl border border-slate-700/80 shadow-2xl p-3 text-xs" aria-label="층 관리">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="font-extrabold text-sky-300 flex items-center gap-1"><span class="material-symbols-outlined !text-16">layers</span> 층 관리</h2>
+                    <button onclick="toggleFloorManager(false)" title="닫기" class="text-slate-400 hover:text-white"><span class="material-symbols-outlined !text-18">close</span></button>
+                </div>
+                <p class="text-[11px] text-slate-400 leading-snug mb-2">위에서 아래 순서가 실제 층 순서입니다. <b class="text-slate-300">[지정]</b>을 누른 뒤 캔버스의 노드를 클릭하면 그 층으로 들어갑니다.</p>
+                <ul id="floor-list" class="space-y-1"></ul>
+                <div class="mt-3 pt-3 border-t border-slate-700">
+                    <div class="flex gap-1.5">
+                        <input id="floor-new-name" type="text" placeholder="새 층 이름 (예: B2, 지상, 2F)" class="flex-1 min-w-0 bg-slate-900 border border-slate-700 text-xs text-slate-200 px-2 py-1.5 rounded-lg font-mono outline-none focus:border-sky-500">
+                        <button onclick="addFloorFromInput()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-lg">추가</button>
+                    </div>
+                    <div id="floor-quick-add" class="flex flex-wrap gap-1 mt-2"></div>
+                </div>
+            </section>
+
+            <!-- 층 지정 모드 안내 -->
+            <div id="floor-paint-banner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-30 bg-sky-600 text-white px-4 py-2 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-3" role="status">
+                <span class="flex items-center gap-1"><span class="material-symbols-outlined !text-16">ads_click</span> <span id="floor-paint-text"></span></span>
+                <button onclick="setPaintFloor(null)" class="px-2.5 py-1 bg-white/20 hover:bg-white/30 rounded-lg">완료 (Esc)</button>
             </div>
 
             <!-- 보기 컨트롤 -->
@@ -158,6 +189,8 @@
             selectedNodeId: null,
             selectedEdgeId: null,
             connectingFromId: null,
+            floors: [],         // 층 이름 목록 (위층 → 아래층 순서)
+            paintFloor: null,   // 층 지정 모드에서 선택한 층
             view: { x: 40, y: 40, scale: 1 }
         };
 
@@ -186,6 +219,10 @@
             Promise.race([fontsReady, new Promise(r => setTimeout(r, 3000))]).then(initStationSelect);
 
             document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && BuilderState.paintFloor) {
+                    setPaintFloor(null);
+                    return;
+                }
                 if (e.key === 'Escape' && BuilderState.connectingFromId) {
                     BuilderState.connectingFromId = null;
                     renderCanvas();
@@ -236,6 +273,8 @@
             BuilderState.selectedNodeId = null;
             BuilderState.selectedEdgeId = null;
             BuilderState.connectingFromId = null;
+            BuilderState.paintFloor = null;
+            BuilderState.floors = [];
             closePropertyPanel();
 
             renderPalette(stationName);
@@ -282,6 +321,19 @@
                 ];
                 defaultNodes.forEach(n => BuilderState.nodes[n.id] = { ...n, isEL: false, x: 0, y: 0 });
             }
+
+            // 층 목록: routes.js의 floors → 노드에 적힌 층 → 이 브라우저에 저장한 층·노드별 지정
+            const routeFloors = typeof stationRoutes !== 'undefined' ? stationRoutes[stationName]?.floors : null;
+            if (Array.isArray(routeFloors)) BuilderState.floors = routeFloors.map(String).filter(Boolean);
+            const savedFloors = loadSavedFloors(stationName);
+            if (savedFloors) {
+                if (Array.isArray(savedFloors.floors) && savedFloors.floors.length) BuilderState.floors = savedFloors.floors.slice();
+                Object.entries(savedFloors.nodeFloors || {}).forEach(([id, f]) => {
+                    if (BuilderState.nodes[id]) BuilderState.nodes[id].floor = f;
+                });
+            }
+            syncFloorsWithNodes();
+            renderFloorControls();
 
             // 저장해 둔 배치가 있으면 사용하고, 없는 노드만 자동 배치
             const saved = loadSavedLayout(stationName);
@@ -361,13 +413,16 @@
                 id: id,
                 label: label,
                 type: detectNodeType(id),
-                floor: guessFloorFromText(id + ' ' + label) || '',
+                floor: floorForNewNode(id + ' ' + label),
                 isEL: false,
                 x: center.x - 80,
                 y: center.y - 20
             };
+            syncFloorsWithNodes();
+            renderFloorControls();
             renderCanvas();
             saveLayout();
+            saveFloors();
         }
 
         function addNewCustomNode() {
@@ -527,8 +582,12 @@
                 const isSelected = focusId === node.id;
                 const isConnecting = BuilderState.connectingFromId === node.id;
                 const isDimmed = related && !isSelected && !related.has(node.id);
+                const paint = BuilderState.paintFloor;
+                const isPainted = paint && node.floor === paint;
 
                 div.className = `absolute w-max max-w-[220px] px-3 py-2 rounded-2xl border bg-slate-900/95 shadow-lg flex items-center gap-2 cursor-grab active:cursor-grabbing text-xs select-none transition-[opacity,border-color,box-shadow] ${
+                    isPainted ? 'border-sky-400 ring-2 ring-sky-400/60' :
+                    paint && !node.floor ? 'border-amber-400/70 border-dashed' :
                     isConnecting ? 'border-emerald-400 ring-2 ring-emerald-400/50' :
                     isSelected ? 'border-indigo-400 ring-2 ring-indigo-400/50 bg-slate-800' : 'border-slate-700/80 hover:border-slate-500'
                 } ${isDimmed ? 'opacity-30' : ''}`;
@@ -543,7 +602,12 @@
                     <span class="material-symbols-outlined text-indigo-400 !text-16 shrink-0">${icon}</span>
                     <div class="flex flex-col min-w-0">
                         <span class="font-bold text-slate-100 leading-snug break-keep">${escapeHtml(node.label)}</span>
-                        <span class="text-[9px] text-slate-400 font-mono truncate">${escapeHtml(node.id)}${node.floor ? ' · ' + escapeHtml(node.floor) : ''}</span>
+                        <span class="flex items-center gap-1 min-w-0">
+                            ${node.floor
+                                ? `<span class="shrink-0 text-[9px] font-bold font-mono px-1.5 rounded bg-sky-500/20 text-sky-300">${escapeHtml(node.floor)}</span>`
+                                : `<span class="shrink-0 text-[9px] font-bold px-1.5 rounded bg-amber-500/20 text-amber-300">층 미지정</span>`}
+                            <span class="text-[9px] text-slate-400 font-mono truncate">${escapeHtml(node.id)}</span>
+                        </span>
                     </div>
                     <div class="flex items-center gap-1 ml-1 shrink-0">
                         <button data-action="connect" title="선 연결하기" class="p-1 hover:bg-emerald-500/20 text-emerald-400 rounded-md transition-colors">
@@ -563,6 +627,10 @@
                 div.addEventListener('click', (e) => {
                     e.stopPropagation();
                     if (div.dataset.dragged === '1') { div.dataset.dragged = ''; return; }
+                    if (BuilderState.paintFloor) {
+                        assignNodeFloor(node.id, BuilderState.paintFloor);
+                        return;
+                    }
                     if (BuilderState.connectingFromId && BuilderState.connectingFromId !== node.id) {
                         finishConnect(node.id);
                     } else {
@@ -771,6 +839,12 @@
 
         // 7. 노드 자동 정리 (층별 줄 배치 + 교차 줄이기)
         function floorRank(floor) {
+            const idx = BuilderState.floors.indexOf(floor);
+            if (idx >= 0) return 10000 - idx;   // 층 관리에서 정한 순서가 우선
+            return defaultFloorRank(floor);
+        }
+
+        function defaultFloorRank(floor) {
             const f = String(floor || '').toUpperCase();
             let m = f.match(/^B(\d+)/);
             if (m) return -Number(m[1]);
@@ -930,6 +1004,174 @@
             saveLayout();
         }
 
+        // 7-1. 층 관리 (층 만들기 · 순서 · 이름 · 삭제 · 클릭으로 지정)
+        function normalizeFloorName(name) {
+            let f = String(name || '').trim();
+            if (/^b\d+$/i.test(f)) f = f.toUpperCase();
+            if (/^\d+f$/i.test(f)) f = f.toUpperCase();
+            return f;
+        }
+
+        // 노드에 적힌 층이 목록에 없으면 기본 순서(지상 > B1 > B2 …)에 맞춰 끼워 넣음
+        function syncFloorsWithNodes() {
+            Object.values(BuilderState.nodes).forEach(n => {
+                if (n.floor && !BuilderState.floors.includes(n.floor)) insertFloorByDefaultOrder(n.floor);
+            });
+        }
+
+        function insertFloorByDefaultOrder(f) {
+            const list = BuilderState.floors;
+            const rank = defaultFloorRank(f);
+            const at = list.findIndex(x => defaultFloorRank(x) < rank);
+            if (at < 0) list.push(f); else list.splice(at, 0, f);
+        }
+
+        function addFloor(name) {
+            const f = normalizeFloorName(name);
+            if (!f) return '';
+            if (f === '__new__' || f === '미지정') { alert('사용할 수 없는 층 이름입니다.'); return ''; }
+            if (!BuilderState.floors.includes(f)) insertFloorByDefaultOrder(f);
+            afterFloorsChanged();
+            return f;
+        }
+
+        function addFloorFromInput() {
+            const input = document.getElementById('floor-new-name');
+            if (addFloor(input.value)) input.value = '';
+            input.focus();
+        }
+
+        function moveFloor(f, delta) {
+            const list = BuilderState.floors;
+            const i = list.indexOf(f), j = i + delta;
+            if (i < 0 || j < 0 || j >= list.length) return;
+            [list[i], list[j]] = [list[j], list[i]];
+            afterFloorsChanged();
+        }
+
+        function renameFloor(f) {
+            const next = normalizeFloorName(prompt(`'${f}' 층의 새 이름:`, f) || '');
+            if (!next || next === f) return;
+            if (BuilderState.floors.includes(next)) { alert('이미 있는 층 이름입니다.'); return; }
+            BuilderState.floors[BuilderState.floors.indexOf(f)] = next;
+            Object.values(BuilderState.nodes).forEach(n => { if (n.floor === f) n.floor = next; });
+            if (BuilderState.paintFloor === f) BuilderState.paintFloor = next;
+            afterFloorsChanged();
+        }
+
+        function deleteFloor(f) {
+            const count = Object.values(BuilderState.nodes).filter(n => n.floor === f).length;
+            if (count && !confirm(`'${f}' 층을 지웁니다. 이 층의 노드 ${count}개는 '층 미지정'이 됩니다.`)) return;
+            BuilderState.floors = BuilderState.floors.filter(x => x !== f);
+            Object.values(BuilderState.nodes).forEach(n => { if (n.floor === f) n.floor = ''; });
+            if (BuilderState.paintFloor === f) BuilderState.paintFloor = null;
+            afterFloorsChanged();
+        }
+
+        function assignNodeFloor(nodeId, f) {
+            const node = BuilderState.nodes[nodeId];
+            if (!node) return;
+            node.floor = f || '';
+            delete node.inferredFloor;
+            syncFloorsWithNodes();
+            afterFloorsChanged();
+        }
+
+        function setPaintFloor(f) {
+            BuilderState.paintFloor = f || null;
+            if (f) BuilderState.connectingFromId = null;
+            const banner = document.getElementById('floor-paint-banner');
+            banner.classList.toggle('hidden', !f);
+            if (f) document.getElementById('floor-paint-text').textContent = `${f} 층 지정 중 — 노드를 클릭하면 ${f}(으)로 들어갑니다`;
+            renderFloorControls();
+            renderNodes();
+        }
+
+        function afterFloorsChanged() {
+            renderFloorControls();
+            renderCanvas();
+            if (BuilderState.selectedNodeId && !BuilderState.paintFloor) showNodeProperties(BuilderState.selectedNodeId);
+            saveFloors();
+        }
+
+        function toggleFloorManager(force) {
+            const panel = document.getElementById('floor-manager');
+            const open = force ?? panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !open);
+            document.getElementById('floor-manager-btn').setAttribute('aria-expanded', String(open));
+            if (open) renderFloorControls();
+        }
+
+        function renderFloorControls() {
+            const nodes = Object.values(BuilderState.nodes);
+            const countOf = f => nodes.filter(n => (n.floor || '') === f).length;
+
+            // 팔레트의 '추가할 층' 선택 상자
+            const addSel = document.getElementById('add-floor-select');
+            if (addSel) {
+                const prev = addSel.value;
+                addSel.innerHTML = `<option value="">자동 (이름의 B1·B2로 추정)</option>` +
+                    BuilderState.floors.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+                addSel.value = BuilderState.floors.includes(prev) ? prev : '';
+            }
+
+            const list = document.getElementById('floor-list');
+            if (!list) return;
+            const btn = 'w-7 h-7 rounded-lg hover:bg-slate-700 text-slate-300 flex items-center justify-center disabled:opacity-30 disabled:hover:bg-transparent';
+            const rows = BuilderState.floors.map((f, i) => {
+                const active = BuilderState.paintFloor === f;
+                const fa = escapeHtml(JSON.stringify(f));
+                return `
+                    <li class="flex items-center gap-1 rounded-xl px-2 py-1 ${active ? 'bg-sky-600/30 ring-1 ring-sky-400' : 'bg-slate-900/70'}">
+                        <span class="font-mono font-extrabold text-slate-100 w-12 truncate" title="${escapeHtml(f)}">${escapeHtml(f)}</span>
+                        <span class="text-[10px] text-slate-400 w-10 shrink-0 whitespace-nowrap">${countOf(f)}개</span>
+                        <button onclick='setPaintFloor(${active ? 'null' : fa})' aria-pressed="${active}" class="shrink-0 whitespace-nowrap px-2 h-7 rounded-lg font-bold ${active ? 'bg-sky-500 text-white' : 'bg-sky-600/20 text-sky-300 hover:bg-sky-600 hover:text-white'}">${active ? '지정 중' : '지정'}</button>
+                        <span class="flex-1"></span>
+                        <button onclick='moveFloor(${fa}, -1)' title="위로" class="${btn}" ${i === 0 ? 'disabled' : ''}><span class="material-symbols-outlined !text-16">arrow_upward</span></button>
+                        <button onclick='moveFloor(${fa}, 1)' title="아래로" class="${btn}" ${i === BuilderState.floors.length - 1 ? 'disabled' : ''}><span class="material-symbols-outlined !text-16">arrow_downward</span></button>
+                        <button onclick='renameFloor(${fa})' title="이름 바꾸기" class="${btn}"><span class="material-symbols-outlined !text-16">edit</span></button>
+                        <button onclick='deleteFloor(${fa})' title="층 삭제" class="${btn} hover:!bg-rose-500/20 !text-rose-300"><span class="material-symbols-outlined !text-16">delete</span></button>
+                    </li>`;
+            });
+            const unassigned = countOf('');
+            rows.push(`
+                <li class="flex items-center gap-1 rounded-xl px-2 py-1.5 ${unassigned ? 'bg-amber-500/10 text-amber-300' : 'text-slate-500'}">
+                    <span class="font-bold w-12">미지정</span>
+                    <span class="text-[10px] w-10">${unassigned}개</span>
+                    <span class="text-[10px] leading-tight">${unassigned ? '점선 테두리 노드 · 층을 [지정]하세요' : '모든 노드에 층이 있습니다'}</span>
+                </li>`);
+            list.innerHTML = BuilderState.floors.length ? rows.join('') : `<li class="text-slate-400 text-[11px] py-2">아직 만든 층이 없습니다. 아래에서 층을 추가하세요.</li>` + rows[rows.length - 1];
+
+            const quick = ['지상', 'B1', 'B2', 'B3', 'B4', 'B5'].filter(f => !BuilderState.floors.includes(f));
+            document.getElementById('floor-quick-add').innerHTML = quick.map(f =>
+                `<button onclick='addFloor(${escapeHtml(JSON.stringify(f))})' class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 hover:border-sky-500 text-slate-300 font-mono">+ ${escapeHtml(f)}</button>`).join('');
+        }
+
+        function floorForNewNode(text) {
+            const chosen = document.getElementById('add-floor-select')?.value;
+            return chosen || guessFloorFromText(text) || '';
+        }
+
+        function floorsKey(station) {
+            return 'route_builder_floors_' + station;
+        }
+
+        function saveFloors() {
+            try {
+                const nodeFloors = {};
+                Object.values(BuilderState.nodes).forEach(n => { nodeFloors[n.id] = n.floor || ''; });
+                localStorage.setItem(floorsKey(BuilderState.currentStation), JSON.stringify({ floors: BuilderState.floors, nodeFloors }));
+            } catch (e) { /* 저장 불가 환경은 무시 */ }
+        }
+
+        function loadSavedFloors(station) {
+            try {
+                return JSON.parse(localStorage.getItem(floorsKey(station)) || 'null');
+            } catch (e) {
+                return null;
+            }
+        }
+
         // 배치 저장 (이 브라우저에만, 역별)
         function layoutKey(station) {
             return 'route_builder_layout_' + station;
@@ -987,6 +1229,8 @@
             renderCanvas();
             closePropertyPanel();
             saveLayout();
+            saveFloors();
+            renderFloorControls();
         }
 
         // 9. 속성 편집 패널
@@ -1025,8 +1269,11 @@
                 </div>
                 <div class="space-y-2">
                     <label for="prop-node-floor" class="text-[11px] text-slate-400 font-bold">층 (floor) — 자동 정리 시 줄 구분에 사용:</label>
-                    <input id="prop-node-floor" type="text" list="floor-options" placeholder="예: B1, B2, B3, 지상" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 p-2 rounded-lg font-mono">
-                    <datalist id="floor-options"><option value="지상"><option value="B1"><option value="B2"><option value="B3"><option value="B4"><option value="B5"></datalist>
+                    <select id="prop-node-floor" class="w-full bg-slate-900 border border-slate-700 text-xs text-slate-200 p-2 rounded-lg font-mono">
+                        <option value="">(층 미지정)</option>
+                        ${BuilderState.floors.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('')}
+                        <option value="__new__">+ 새 층 만들기…</option>
+                    </select>
                 </div>
                 <label class="flex items-center justify-between pt-2 border-t border-slate-700 text-xs text-slate-300 font-bold">
                     엘리베이터 노드 (isEL)
@@ -1043,7 +1290,15 @@
             elInput.checked = !!node.isEL;
             idInput.addEventListener('change', () => updateNodeId(node.id, idInput.value.trim()));
             labelInput.addEventListener('change', () => updateNodeLabel(node.id, labelInput.value));
-            floorInput.addEventListener('change', () => { node.floor = floorInput.value.trim(); renderCanvas(); });
+            floorInput.addEventListener('change', () => {
+                let f = floorInput.value;
+                if (f === '__new__') {
+                    f = addFloor(prompt('새 층 이름을 입력하세요 (예: B2, 지상, 2F)') || '');
+                    if (!f) { floorInput.value = node.floor || ''; return; }
+                }
+                assignNodeFloor(node.id, f);
+                showNodeProperties(node.id);
+            });
             elInput.addEventListener('change', () => { node.isEL = elInput.checked; });
             panel.classList.remove('hidden');
         }
@@ -1133,6 +1388,7 @@
             BuilderState.selectedNodeId = newId;
             renderCanvas();
             saveLayout();
+            saveFloors();
         }
 
         function updateEdgeField(edgeId, key, val) {
@@ -1181,7 +1437,10 @@
 
             // 따옴표 없이 쓸 수 있는 키(name, floor 등)만 따옴표를 뺌 — '211UPFRONT'처럼 숫자로 시작하는 ID는 그대로 둬야 문법 오류가 안 남
             const unquoteKeys = json => json.replace(/"([A-Za-z_$][\w$]*)":/g, '$1:');
-            const outputCode = `stationRoutes[${JSON.stringify(station)}] = {
+            const usedFloors = new Set(Object.values(nodesObj).map(n => n.floor).filter(Boolean));
+            const floorsArr = [...BuilderState.floors, ...[...usedFloors].filter(f => !BuilderState.floors.includes(f))];
+            const outputCode = `stationRoutes[${JSON.stringify(station)}] = {${floorsArr.length ? `
+    floors: ${JSON.stringify(floorsArr)},` : ''}
     nodes: ${unquoteKeys(JSON.stringify(nodesObj, null, 8))},
     edges: ${unquoteKeys(JSON.stringify(edgesArr, null, 8))}
 };`;
