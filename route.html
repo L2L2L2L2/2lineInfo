@@ -1,54 +1,76 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
     <title>역사 내 위치안내 서비스 (경로안내 포함)</title>
+    <!-- Tailwind CSS CDN & Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- Pretendard 웹폰트 연결 -->
-    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    <link rel="stylesheet" as="style" crossorigin
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <link rel="icon" href="images/ci.png">
+    <!-- display=block: 아이콘 폰트 로딩 전 'open_in_new' 같은 글자가 잠깐 보이는 현상 방지 -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
+        rel="stylesheet">
 
     <script id="tailwind-config">
         tailwind.config = {
-            theme: { extend: { "colors": { "primary": "#091426", "primary-container": "#1e293b" } } }
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#091426",
+                        "primary-container": "#1e293b"
+                    }
+                }
+            }
         }
     </script>
     <style>
-        body { 
-            -webkit-tap-highlight-color: transparent; 
-            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; 
+        body {
+            -webkit-tap-highlight-color: transparent;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
             overflow-x: hidden;
             background-color: #f2f5f8;
             margin: 0;
             background-size: 200% 200%;
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(110, 179, 41, 0.15) 0%, transparent 50%),   
-                radial-gradient(at 100% 0%, rgba(233, 72, 23, 0.12) 0%, transparent 50%),  
-                radial-gradient(at 50% 100%, rgba(0, 144, 212, 0.15) 0%, transparent 50%); 
+            background-image:
+                radial-gradient(at 0% 0%, rgba(110, 179, 41, 0.15) 0%, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(233, 72, 23, 0.12) 0%, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(0, 144, 212, 0.15) 0%, transparent 50%);
             background-attachment: fixed;
             animation: moveGradient 18s ease infinite alternate;
         }
 
         @keyframes moveGradient {
-            0% { background-position: 0% 0%; }
-            50% { background-position: 100% 100%; }
-            100% { background-position: 0% 100%; }
+            0% {
+                background-position: 0% 0%;
+            }
+
+            50% {
+                background-position: 100% 100%;
+            }
+
+            100% {
+                background-position: 0% 100%;
+            }
         }
 
         .glass-card {
-            background: rgba(255, 255, 255, 0.2); 
-            backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
             border: 1px solid rgba(255, 255, 255, 0.5);
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
         }
 
         .location-gradient-glass {
-            background: linear-gradient(135deg, rgba(237, 139, 0, 0.75), rgba(211, 84, 0, 0.85));
-            backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            box-shadow: 0 10px 30px rgba(237, 139, 0, 0.2);
+            background: linear-gradient(135deg, rgba(233, 72, 22, 0.94) 0%, rgba(238, 99, 18, 0.93) 55%, rgba(244, 153, 6, 0.92) 100%);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.45);
+            box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4), 0 12px 30px rgba(0, 0, 0, 0.08);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
         }
 
         .single-line-fit {
@@ -58,616 +80,1358 @@
             width: 100%;
         }
 
-        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-        .fill-icon { font-variation-settings: 'FILL' 1; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+
+        .fill-icon {
+            font-variation-settings: 'FILL' 1;
+        }
 
         header.safe-header {
             padding-top: env(safe-area-inset-top, 0px);
         }
+
         main.safe-main {
             padding-top: 3.5rem;
         }
-        .pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
-        
+
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
         /* Chrome, Safari, Opera, Edge에서 스크롤바 숨기기 */
-        html::-webkit-scrollbar, 
+        html::-webkit-scrollbar,
         body::-webkit-scrollbar {
             display: none;
         }
 
         /* IE 및 Firefox에서 스크롤바 숨기기 */
-        html, body {
-            -ms-overflow-style: none;  /* IE and Edge */
-            scrollbar-width: none;  /* Firefox */
+        html,
+        body {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Popover Smooth Animation */
+        #kakao-popover:not(.hidden) {
+            animation: popoverFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* 지도 확대 모달 */
+        #map-modal:not(.hidden) {
+            animation: mapModalFade 0.25s ease;
+        }
+
+        #map-modal:not(.hidden) #map-modal-card {
+            animation: mapModalPop 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes mapModalFade {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes mapModalPop {
+            from {
+                opacity: 0;
+                transform: translateY(16px) scale(0.94);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        #map-viewport {
+            touch-action: none;
+        }
+
+        /* 가로 화면: 지도 | 제목·버튼 (지도를 화면 높이에 맞춰 최대한 크게) */
+        #map-modal-card.is-landscape {
+            display: grid;
+            grid-template-columns: auto 176px;
+            grid-template-rows: auto 1fr;
+        }
+
+        #map-modal-card.is-landscape #map-viewport {
+            grid-column: 1;
+            grid-row: 1 / span 2;
+            margin: 10px 0 10px 10px;
+        }
+
+        #map-modal-card.is-landscape .map-modal-head {
+            grid-column: 2;
+            grid-row: 1;
+            align-items: flex-start;
+            padding: 14px 12px 8px 16px;
+        }
+
+        #map-modal-card.is-landscape #map-modal-title {
+            white-space: normal;
+            word-break: keep-all;
+        }
+
+        #map-modal-card.is-landscape .map-modal-controls {
+            grid-column: 2;
+            grid-row: 2;
+            flex-wrap: wrap;
+            align-content: flex-end;
+            padding: 8px 12px 14px 16px;
+        }
+
+        #map-modal-card.is-landscape .map-modal-hint {
+            flex-basis: 100%;
+            margin-bottom: 4px;
+        }
+
+        #map-modal-card.is-landscape #btn-map-zoom-out,
+        #map-modal-card.is-landscape #btn-map-zoom-in {
+            flex: 1 1 0;
+        }
+
+        #map-modal-card.is-landscape #btn-map-locate {
+            flex-basis: 100%;
+            justify-content: center;
+        }
+
+        /* 키보드 포커스 표시 */
+        a:focus-visible,
+        button:focus-visible,
+        [role="button"]:focus-visible {
+            outline: 2px solid #4f46e5;
+            outline-offset: 3px;
+        }
+
+        /* 움직임 줄이기 설정 존중 */
+        /* 움직임 줄이기 설정: 반복·이동 애니메이션만 끄고 상태 변화(열림/닫힘)는 페이드로 유지 */
+        @media (prefers-reduced-motion: reduce) {
+            body {
+                animation: none;
+            }
+
+            .animate-ping {
+                animation: none;
+                opacity: 0.35;
+            }
+
+            #kakao-popover:not(.hidden),
+            #map-modal:not(.hidden) #map-modal-card {
+                animation: mapModalFade 0.15s ease;
+            }
+        }
+
+        @keyframes popoverFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
         }
     </style>
 </head>
 
-<body class="min-h-screen text-slate-900">
+<body class="min-h-screen text-slate-900 antialiased selection:bg-amber-100 selection:text-amber-900">
 
-<header class="safe-header fixed top-0 left-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
-    <div class="flex items-center justify-between w-full max-w-[800px] mx-auto px-4 h-14">
-        <img src="https://www.ictr.or.kr/main/img/main2025/logo.svg" alt="인천교통공사" class="h-7 w-auto object-contain">
-        <div class="flex items-center gap-2">
-            <div class="w-[4.5px] h-[18px] bg-gradient-to-b from-[#f5a200] to-[#ed8b00] rounded-full shrink-0"></div>
-            <h1 id="station-name" class="text-lg font-bold text-primary tracking-tight leading-none">인천2호선</h1>
-        </div>
-    </div>
-</header>
-
-<main class="safe-main pb-36 flex flex-col gap-5 px-4 w-full max-w-[800px] mx-auto">
-    
-    <section id="notice-section" class="flex flex-col gap-3 mt-3">
-        <!-- 일반 공지: Indigo 테두리 -->
-        <div id="global-notice-box" class="hidden glass-card border-indigo-200/60 p-4 rounded-2xl flex items-start gap-3">
-            <span class="material-symbols-outlined text-indigo-600 text-[24px]">campaign</span>
-            <div class="flex flex-col">
-                <span class="text-[10px] font-bold text-indigo-500 uppercase tracking-widest">NOTICE</span>
-                <p id="global-notice-text" class="text-[15px] text-slate-900 leading-tight font-semibold"></p>
-            </div>
-        </div>
-        <!-- 역별 알려드립니다: Amber(주황/노랑) 테두리 -->
-        <div id="local-notice-box" class="hidden glass-card border-amber-200/60 p-4 rounded-2xl flex items-start gap-3">
-            <span class="material-symbols-outlined text-amber-600 text-[24px]">info</span>
-            <div class="flex flex-col w-full">
-                <span class="text-[10px] font-bold text-amber-600 uppercase tracking-widest">알려드립니다</span>
-                <p id="station-notice-text" class="text-[15px] text-slate-900 leading-tight font-bold mb-1 hidden"></p>
-                <p id="additional-text" class="text-sm text-slate-700 leading-tight hidden"></p>
-            </div>
-        </div>
-
-       <!-- 위치 오류: Rose(빨강) 테두리 및 옅은 빨간 배경 -->
-        <div id="error-notice-box" class="hidden glass-card border-rose-300/80 bg-rose-50/40 p-4 rounded-2xl flex items-start gap-3">
-            <span class="material-symbols-outlined text-rose-600 text-[24px]">error</span>
-            <div class="flex flex-col w-full">
-                <span class="text-[10px] font-bold text-rose-600 uppercase tracking-widest">오류</span>
-                <p class="text-[15px] text-slate-900 leading-tight font-bold mb-1">위치코드가 정확하지 않습니다.</p>
-                <p class="text-sm text-slate-700 leading-tight">
-                    문의사항이 있으시면 <a href="tel:032-451-4446" class="text-indigo-600 underline font-semibold">032-451-4446</a>으로 연락하여 주십시오.
-                </p>
-            </div>
-        </div>
-        
-        <!-- 위치 설명 박스 -->
-        <div id="place-desc-box" class="location-gradient-glass text-white p-5 rounded-3xl flex flex-col gap-3 shadow-lg">
-            <p id="place-desc" class="single-line-fit text-[24px] leading-tight font-extrabold text-white tracking-tight my-0.5 auto-fit-text"></p>
-            
-            <div class="flex items-center gap-3 w-full overflow-hidden">
-                <div class="flex-shrink-0 bg-white/20 w-9 h-9 rounded-xl flex items-center justify-center shadow-inner">
-                    <span class="material-symbols-outlined text-[18px] text-white fill-icon" style="font-variation-settings: 'FILL' 1;">location_on</span>
+    <!-- 상단 헤더 영역 -->
+    <header class="safe-header fixed top-0 left-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-slate-200 shadow-sm transition-all">
+        <div class="flex items-center justify-between w-full max-w-[480px] mx-auto px-6 h-14">
+            <img src="https://www.ictr.or.kr/main/img/main2025/logo.svg" alt="인천교통공사 로고" class="h-7 w-auto object-contain">
+            <div class="flex items-center gap-2">
+                <div id="line-color-bar" class="w-[4.5px] h-[18px] bg-[#ed8b00] rounded-full shrink-0 transition-all duration-300">
                 </div>
-                <div class="flex flex-col overflow-hidden text-[15px] text-white leading-normal tracking-tight font-semibold">
+                <h1 id="station-name" class="text-lg font-bold text-primary tracking-tight leading-none">인천2호선</h1>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="safe-main pb-36 flex flex-col gap-5 px-4 w-full max-w-[480px] mx-auto">
+
+        <section id="notice-section" class="flex flex-col gap-3 mt-3">
+            <!-- 공지사항 (아이콘을 제거하고 미니멀하게 좌우 정렬을 맞춘 NOTICE 통합 박스) -->
+            <div id="notice-box"
+    class="hidden glass-card border-indigo-200/60 px-6 py-4 rounded-2xl flex flex-col gap-1 transition-all">
+                <span class="text-sm font-bold text-indigo-500 uppercase tracking-wider mb-1">NOTICE</span>
+                <div class="flex flex-col w-full gap-1">
+                    <p id="global-notice-text" class="text-sm text-slate-900 leading-tight font-semibold hidden"></p>
+                    <p id="station-notice-text" class="text-sm text-slate-900 leading-tight font-semibold hidden"></p>
+                    <p id="additional-text" class="text-sm text-slate-700 leading-tight font-semibold hidden"></p>
+                </div>
+            </div>
+
+            <!-- 위치 오류: Rose(빨강) 테두리 및 옅은 빨간 배경 -->
+            <div id="error-notice-box"
+                class="hidden glass-card border-rose-300/80 bg-rose-50/40 p-4 rounded-2xl flex items-start gap-3">
+                <span class="material-symbols-outlined text-rose-600 text-2xl shrink-0 mt-0.5">error</span>
+                <div class="flex flex-col w-full gap-1">
+                    <p class="text-sm text-slate-900 leading-tight font-bold">위치코드가 정확하지 않습니다.</p>
+                    <p class="text-sm text-slate-700 leading-tight">
+                        문의사항이 있으시면 <a href="tel:032-451-4446"
+                            class="text-indigo-600 underline font-semibold hover:text-indigo-800 transition-colors">032-451-4446</a>으로 연락하여 주십시오.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 위치 설명 박스 (아이콘을 지우고 기기명과 자막 사이에 얇은 반투명 실선을 정렬한 리뉴얼 레이아웃) -->
+            <div id="place-desc-box"
+                class="location-gradient-glass text-white p-6 rounded-3xl flex flex-col gap-4 shadow-lg transition-all">
+                
+                <!-- 기기 명칭 타이틀 -->
+                <!-- 긴 기기명은 글자를 줄이지 않고 두 줄로 균형 있게 줄바꿈 -->
+                <p id="place-desc"
+                    class="text-2xl leading-tight font-extrabold text-white tracking-tight break-keep [text-wrap:balance]">
+                </p>
+
+                <!-- 기기명과 가이드 문구를 구분하는 얇은 유리 조형선 -->
+                <div class="h-[1px] bg-white/20 w-full shrink-0"></div>
+
+                <!-- 하단 자막 가이드문 -->
+                <div class="flex flex-col w-full overflow-hidden text-base text-white leading-normal tracking-tight font-semibold">
                     <span class="single-line-fit auto-fit-text">현재 고객님의 위치를 알려드립니다.</span>
                     <span class="single-line-fit auto-fit-text">도움이 필요하시면 하단의 버튼을 이용해 주세요.</span>
                 </div>
             </div>
-        </div>
-        
-        <!-- 지도 컨테이너 영역 -->
-        <div id="map-box" class="bg-white/60 backdrop-blur-sm rounded-3xl shadow-xl overflow-hidden border border-white/40">
-            <div id="map-aspect-box" class="relative w-full aspect-[1.15] bg-white/20 overflow-hidden">
-                <img id="place-img" alt="위치 지도" class="w-full h-full object-contain scale-[1.01]" src="">
-                
-                <!-- 동적 지도 마커 오버레이 요소 -->
-                <div id="map-marker" class="hidden absolute pointer-events-none transition-all duration-300 z-20"></div>
 
-                <!-- 지도 로딩 실패 대처 영역 -->
-                <div id="map-placeholder" class="hidden absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-slate-50/80">
-                    <span class="material-symbols-outlined text-slate-400 !text-[44px] mb-2">broken_image</span>
-                    <p class="text-[15px] font-semibold text-slate-700">지도 이미지를 불러올 수 없습니다.</p>
+            <!-- 지도 컨테이너 영역 -->
+            <div class="relative mb-3">
+            <div id="map-box"
+                tabindex="0"
+                role="button"
+                aria-label="지도 크게 보기"
+                class="bg-white/60 backdrop-blur-sm rounded-3xl shadow-xl overflow-hidden border border-white/40 transition-all cursor-zoom-in">
+                <div id="map-aspect-box" class="relative w-full aspect-[1.15] bg-white/20 overflow-hidden">
+                    <img id="place-img" alt="위치 지도" class="w-full h-full object-contain scale-[1.01]" src="">
+
+                    <!-- 동적 지도 마커 오버레이 요소 -->
+                    <div id="map-marker" class="hidden absolute pointer-events-none transition-all duration-300 z-20">
+                    </div>
+
+                    <!-- 지도 로딩 실패 대처 영역 -->
+                    <div id="map-placeholder"
+                        class="hidden absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-slate-50/80">
+                        <span class="material-symbols-outlined text-slate-400 text-4xl mb-2">broken_image</span>
+                        <p class="text-sm font-semibold text-slate-700">지도 이미지를 불러올 수 없습니다.</p>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- 동선/목적지 길안내 인터랙티브 카드 -->
-        <div id="route-section" class="hidden glass-card p-5 rounded-3xl flex flex-col gap-3 shadow-lg border border-indigo-200/50">
-            <div class="flex items-center gap-2">
-                <span class="material-symbols-outlined text-indigo-600 !text-[22px]">explore</span>
-                <h3 class="text-base font-bold text-slate-800 tracking-tight">어디로 이동하시나요?</h3>
+                <!-- 탭하여 확대 버튼 (지도 하단 경계에 절반 걸침 → 지도 위 마커를 가리지 않음) -->
+                <button id="map-zoom-hint" type="button" tabindex="-1" aria-hidden="true"
+                    class="hidden absolute left-1/2 bottom-0 -translate-x-1/2 translate-y-1/2 z-30 flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-900/85 backdrop-blur-md border border-white/20 text-white text-xs font-bold whitespace-nowrap shadow-lg active:scale-95 transition-transform">
+                    <span class="material-symbols-outlined text-base leading-none">zoom_in</span>
+                    <span>탭하여 확대</span>
+                </button>
             </div>
-            
-            <!-- 목적지 선택 칩스 버튼 그룹 (routes.js 기반 동적 생성) -->
-            <div id="route-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
 
-            <!-- 길안내 결과 출력 창 -->
-            <div id="route-result-box" class="hidden bg-slate-900 text-white p-4 rounded-2xl flex flex-col gap-2 shadow-inner border border-slate-800">
-                <div class="border-b border-slate-800 pb-2">
-                    <span id="route-title" class="text-xs font-extrabold text-indigo-400">추천 이동 경로</span>
+            <!-- 경로 안내 카드 (routes.js에 이 역의 동선 데이터가 있을 때만 표시) -->
+            <section id="route-section" aria-labelledby="route-heading"
+                class="hidden glass-card border-indigo-200/60 px-5 py-5 rounded-3xl flex flex-col gap-4 shadow-md transition-all">
+                <div class="flex items-center gap-1.5 text-indigo-700">
+                    <span class="material-symbols-outlined text-xl shrink-0" aria-hidden="true">explore</span>
+                    <h2 id="route-heading" class="text-base font-extrabold tracking-tight text-slate-900">어디로 이동하시나요?</h2>
                 </div>
-                <div id="route-steps" class="flex flex-col gap-1.5 text-xs text-slate-200 font-medium leading-relaxed"></div>
-            </div>
-        </div>
 
-        <!-- AED 위치 안내 카드 -->
-        <div id="aed-box" class="glass-card border-emerald-300/80 bg-emerald-500/10 p-4.5 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-3.5 shadow-md">
-            <div class="flex items-center gap-3 w-full sm:w-auto">
-                <div class="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shrink-0 shadow-sm">
-                    <span class="material-symbols-outlined !text-[24px]">ecg</span>
+                <!-- 목적지 버튼 (출구 / 역무실 / 화장실 묶음, routes.js 기반 동적 생성) -->
+                <div id="route-groups" class="flex flex-col gap-3"></div>
+
+                <!-- 경로 결과 -->
+                <div id="route-result" class="hidden rounded-2xl bg-white/75 border border-indigo-100 p-4 flex flex-col gap-3 scroll-mt-20" aria-live="polite">
+                    <div class="flex items-center justify-between gap-2">
+                        <p id="route-result-title" class="text-sm font-extrabold text-slate-900 leading-snug"></p>
+                        <button id="btn-route-close" type="button" aria-label="경로 닫기"
+                            class="w-9 h-9 shrink-0 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 hover:text-slate-900 active:scale-95 transition-transform">
+                            <span class="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+                        </button>
+                    </div>
+                    <ol id="route-steps" class="flex flex-col gap-2.5"></ol>
                 </div>
-                <div class="flex flex-col">
-                    <span class="text-[15px] font-extrabold text-emerald-700 tracking-tight mb-0.5">자동심장충격기(AED) 위치 안내</span>
-                    <p class="text-[15px] text-slate-900 font-bold leading-tight">AED는 고객안내센터 가까이에 있습니다.</p>
-                </div>
-            </div>
-            
-            <a href="https://youtu.be/330w22XpG14" target="_blank" rel="noopener noreferrer" 
-               class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-extrabold rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 no-underline shrink-0">
-                <span class="material-symbols-outlined !text-[18px]">play_circle</span>
-                <span>AED 사용법을 영상으로 확인해보세요</span>
-            </a>
+            </section>
+
+            <!-- AED 위치 안내 카드 -->
+<div id="aed-box"
+    class="glass-card border-emerald-300/80 bg-emerald-500/10 px-6 py-4 rounded-3xl flex flex-col gap-3.5 shadow-md transition-all">
+    <div class="flex flex-col gap-1 w-full">
+        <div class="flex items-center gap-1.5 text-emerald-700">
+            <span class="material-symbols-outlined text-lg font-semibold shrink-0">ecg</span>
+            <span class="text-sm font-extrabold tracking-tight">자동심장충격기(AED) 위치 안내</span>
         </div>
+        <p class="text-sm text-slate-900 font-bold leading-tight">AED는 고객안내센터 가까이에 있습니다.</p>
+    </div>
 
-    </section>
-
-</main>
-
-<!-- 하단 네비게이션 바 (총 5개 버튼) -->
-<div class="fixed bottom-0 left-0 w-full z-50 bg-white/85 backdrop-blur-lg rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.06)] border-t border-white/30 px-2 pb-safe">
-    <nav class="flex items-center h-24 max-w-[800px] mx-auto">
-        <!-- 1. 지도열기 -->
-        <div id="btn-open-map" class="flex-1 flex flex-col items-center justify-center cursor-pointer text-slate-500">
-            <div class="h-8 flex items-center justify-center"><span class="material-symbols-outlined !text-[28px]">open_in_new</span></div>
-            <span class="text-[11.5px] font-bold mt-1.5 text-center leading-[1.2] whitespace-nowrap tracking-tighter">새창으로<br>지도열기</span>
-        </div>
-        <!-- 2. 카카오톡채널 -->
-        <a href="https://pf.kakao.com/_xexaiQj" target="_blank" rel="noopener noreferrer" class="flex-1 flex flex-col items-center justify-center text-slate-500 no-underline">
-            <div class="h-8 flex items-center justify-center"><img src="images/kakaoico.png" alt="Kakao" class="w-[26px] h-[26px] object-contain"></div>
-            <span class="text-[11.5px] font-bold mt-1.5 text-center leading-[1.2] whitespace-nowrap tracking-tighter">인천교통공사<br>카카오톡채널</span>
-        </a>
-        <!-- 3. 역정보 (동적 역번호 & 7호선=807 예외 매퍼 적용) -->
-        <a id="station-info-link" href="#" target="_blank" rel="noopener noreferrer" class="flex-1 flex flex-col items-center justify-center text-slate-500 no-underline">
-            <div class="h-8 flex items-center justify-center"><span class="material-symbols-outlined !text-[28px]">info</span></div>
-            <span class="text-[11.5px] font-bold mt-1.5 text-center leading-[1.2] whitespace-nowrap tracking-tighter">역 정보<br>역 주변 정보</span>
-        </a>
-        <!-- 4. 유실물 조회 -->
-        <a href="https://minwon24.police.go.kr/cvlcpt/cvlcptAply.do?cvlcptId=MW-201&keyword=" target="_blank" rel="noopener noreferrer" class="flex-1 flex flex-col items-center justify-center text-slate-500 no-underline">
-            <div class="h-8 flex items-center justify-center"><span class="material-symbols-outlined !text-[28px]">inventory_2</span></div>
-            <span class="text-[11.5px] font-bold mt-1.5 text-center leading-[1.2] whitespace-nowrap tracking-tighter">경찰민원24<br>유실물 조회</span>
-        </a>
-        <!-- 5. 역무실 전화연결 -->
-        <a id="contact-link" href="#" class="flex-1 flex flex-col items-center justify-center text-green-600 no-underline">
-            <div class="h-8 flex items-center justify-center"><span class="material-symbols-outlined !text-[32px]" style="font-variation-settings: 'FILL' 1;">phone_enabled</span></div>
-            <span class="text-[11.5px] font-bold mt-1.5 text-center leading-[1.2] whitespace-nowrap tracking-tighter">역무실<br>전화연결</span>
-        </a>
-    </nav>
+    <a href="https://www.youtube.com/watch?v=b4XAPbxcEZk" target="_blank" rel="noopener noreferrer"
+        class="w-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-sm font-extrabold rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 no-underline shrink-0">
+        <span class="material-symbols-outlined text-lg">play_circle</span>
+        <span>AED 사용법을 영상으로 확인해보세요</span>
+    </a>
 </div>
 
-<script src="data.js"></script>
-<script src="notices.js"></script>
-<script src="routes.js"></script>
-<script>
-    const CONFIG = {
-        PATH_IMAGE: 'images/',
-        CLASS_HIDDEN: 'hidden',
-        CLASS_DISABLE: ['opacity-40', 'pointer-events-none'],
-        ENABLE_ROUTE_GUIDE: true // 동선 길안내 기능 활성화 여부
-    };
+        </section>
 
-    const SELECTORS = {
-        header: 'header.safe-header',
-        main: 'main.safe-main',
-        logoImg: 'header img',
-        stationName: '#station-name',
-        placeDesc: '#place-desc',
-        placeImg: '#place-img',
-        contactLink: '#contact-link',
-        stationInfoLink: '#station-info-link',
-        globalNoticeBox: '#global-notice-box',
-        globalNoticeText: '#global-notice-text',
-        localNoticeBox: '#local-notice-box',
-        stationNoticeText: '#station-notice-text',
-        additionalText: '#additional-text',
-        mapBox: '#map-box',
-        mapPlaceholder: '#map-placeholder',
-        mapAspectBox: '#map-aspect-box',
-        mapMarker: '#map-marker',
-        placeDescBox: '#place-desc-box',
-        btnOpenMap: '#btn-open-map',
-        errorNoticeBox: '#error-notice-box',
-        aedBox: '#aed-box',
-        routeSection: '#route-section'
-    };
+    </main>
 
-    const AppState = {
-        currentPlace: null,
-        placeId: null,
-        imageLoadFailed: false
-    };
+    <!-- 하단 네비게이션 바 -->
+    <div
+        class="fixed bottom-0 left-0 w-full z-50 bg-white/85 backdrop-blur-lg rounded-t-3xl shadow-[0_-10px_40px_rgba(0,0,0,0.06)] border-t border-white/30 px-3 pb-safe">
+        <nav class="flex items-start pt-3.5 h-24 max-w-[480px] mx-auto" role="navigation" aria-label="하단 글로벌 메뉴">
+            <!-- 1. 인천교통공사 공식 로고 심볼 & 공식 채널 말풍선 팝업 토글 버튼 -->
+            <div id="kakao-menu-wrap" class="relative flex-1 flex">
+                <button id="btn-kakao-menu" type="button"
+                    aria-haspopup="true"
+                    aria-expanded="false"
+                    aria-controls="kakao-popover"
+                    aria-label="인천교통공사 공식 채널 메뉴 열기"
+                    class="flex-1 flex flex-col items-center justify-start cursor-pointer text-slate-500 hover:text-slate-900 active:scale-95 transition-all select-none rounded-xl">
+                    <span class="h-8 flex items-center justify-center">
+                        <img src="images/ci.png" alt="" class="w-6 h-6 object-contain">
+                    </span>
+                    <span class="text-[11px] font-bold mt-1.5 text-center leading-tight whitespace-nowrap tracking-tighter">인천교통공사</span>
+                </button>
 
-    const UI = {
-        autoFitTexts: []
-    };
+                <!-- 💬 [말풍선 팝업 메뉴] -->
+                <div id="kakao-popover" role="region" aria-labelledby="kakao-popover-title" class="hidden absolute bottom-full mb-3 left-0 w-64 max-w-[calc(100vw-1.5rem)] bg-white/95 backdrop-blur-md rounded-2xl p-2 shadow-2xl border border-slate-200/80 z-50 text-left">
+                    <div class="flex items-center justify-between pl-3 pr-1 py-1 border-b border-slate-100 mb-1">
+                        <span id="kakao-popover-title" class="text-xs font-extrabold text-slate-500 tracking-wide">공식 채널 바로가기</span>
+                        <button id="btn-close-popover" type="button" aria-label="팝업 닫기" class="w-11 h-11 -mr-1 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer rounded-xl hover:bg-slate-100 active:bg-slate-200 transition-colors">
+                            <span class="material-symbols-outlined text-xl" aria-hidden="true">close</span>
+                        </button>
+                    </div>
 
-    const DOM = {
-        show: (el) => el?.classList.remove(CONFIG.CLASS_HIDDEN),
-        hide: (el) => el?.classList.add(CONFIG.CLASS_HIDDEN),
-        setText: (el, text) => { if (el) el.innerText = text; },
-        enableLink: (el, url) => {
-            if (!el) return;
-            el.href = url;
-            el.classList.remove(...CONFIG.CLASS_DISABLE);
-        },
-        disableLink: (el) => {
-            if (!el) return;
-            el.removeAttribute('href');
-            el.classList.add(...CONFIG.CLASS_DISABLE);
-        }
-    };
+                    <!-- 외부 채널 링크: 터치 높이 44px, 아이콘은 장식(alt=""), 새 창 열림 표시 -->
+                    <ul class="flex flex-col gap-0.5">
+                        <li>
+                            <a href="https://www.ictr.or.kr/main/" target="_blank" rel="noopener noreferrer"
+                               class="flex items-center gap-3 min-h-[44px] px-3 rounded-xl hover:bg-indigo-50 active:bg-indigo-100 text-slate-800 text-[13px] font-bold transition-colors no-underline">
+                                <img src="images/ci.png" alt="" class="w-[18px] h-[18px] object-contain shrink-0">
+                                <span class="flex-1">인천교통공사 홈페이지</span>
+                                <span class="material-symbols-outlined text-base text-slate-400" aria-hidden="true">arrow_outward</span>
+                                <span class="sr-only">(새 창)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://blog.naver.com/iammetro" target="_blank" rel="noopener noreferrer"
+                               class="flex items-center gap-3 min-h-[44px] px-3 rounded-xl hover:bg-emerald-50 active:bg-emerald-100 text-slate-800 text-[13px] font-bold transition-colors no-underline">
+                                <img src="images/blog.svg" alt="" class="w-[18px] h-[18px] object-contain shrink-0">
+                                <span class="flex-1">공식 블로그</span>
+                                <span class="material-symbols-outlined text-base text-slate-400" aria-hidden="true">arrow_outward</span>
+                                <span class="sr-only">(새 창)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.youtube.com/channel/UCViMBGiRwF1BoB6cem82_yA" target="_blank" rel="noopener noreferrer"
+                               class="flex items-center gap-3 min-h-[44px] px-3 rounded-xl hover:bg-rose-50 active:bg-rose-100 text-slate-800 text-[13px] font-bold transition-colors no-underline">
+                                <img src="images/yt_icon_red_digital.svg" alt="" class="w-[18px] h-[18px] object-contain shrink-0">
+                                <span class="flex-1">공식 유튜브</span>
+                                <span class="material-symbols-outlined text-base text-slate-400" aria-hidden="true">arrow_outward</span>
+                                <span class="sr-only">(새 창)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.instagram.com/incheonmetro.official/" target="_blank" rel="noopener noreferrer"
+                               class="flex items-center gap-3 min-h-[44px] px-3 rounded-xl hover:bg-purple-50 active:bg-purple-100 text-slate-800 text-[13px] font-bold transition-colors no-underline">
+                                <img src="images/insta.png" alt="" class="w-[18px] h-[18px] object-contain shrink-0">
+                                <span class="flex-1">공식 인스타그램</span>
+                                <span class="material-symbols-outlined text-base text-slate-400" aria-hidden="true">arrow_outward</span>
+                                <span class="sr-only">(새 창)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://www.facebook.com/itc980415/" target="_blank" rel="noopener noreferrer"
+                               class="flex items-center gap-3 min-h-[44px] px-3 rounded-xl hover:bg-sky-50 active:bg-sky-100 text-slate-800 text-[13px] font-bold transition-colors no-underline">
+                                <img src="images/Facebook_Logo_Primary.png" alt="" class="w-[18px] h-[18px] object-contain shrink-0">
+                                <span class="flex-1">공식 페이스북</span>
+                                <span class="material-symbols-outlined text-base text-slate-400" aria-hidden="true">arrow_outward</span>
+                                <span class="sr-only">(새 창)</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="https://pf.kakao.com/_xexaiQj" target="_blank" rel="noopener noreferrer"
+                               class="flex items-center gap-3 min-h-[44px] px-3 rounded-xl hover:bg-amber-50 active:bg-amber-100 text-slate-800 text-[13px] font-bold transition-colors no-underline">
+                                <img src="images/kakaoico.png" alt="" class="w-[18px] h-[18px] object-contain shrink-0">
+                                <span class="flex-1">카카오톡 채널</span>
+                                <span class="material-symbols-outlined text-base text-slate-400" aria-hidden="true">arrow_outward</span>
+                                <span class="sr-only">(새 창)</span>
+                            </a>
+                        </li>
+                    </ul>
 
-    // 마커 테마 색상 정의
-    const MARKER_COLORS = {
-        red: { main: 'text-rose-600', bg: 'bg-rose-400' },
-        blue: { main: 'text-sky-600', bg: 'bg-sky-400' },
-        green: { main: 'text-emerald-600', bg: 'bg-emerald-400' },
-        amber: { main: 'text-amber-500', bg: 'bg-amber-400' },
-        purple: { main: 'text-purple-600', bg: 'bg-purple-400' }
-    };
+                    <!-- 말풍선 삼각 꼬리 화살표 -->
+                    <div class="absolute top-full left-6 -mt-1 w-0 h-0 border-x-8 border-x-transparent border-t-8 border-t-white"></div>
+                </div>
+            </div>
 
-    function getMarkerTemplate(type = 'pin', colorName = 'red') {
-        const theme = MARKER_COLORS[colorName] || MARKER_COLORS.red;
+            <!-- 2. 역 정보 & 역 주변 정보 -->
+            <a id="station-info-link" href="#" target="_blank" rel="noopener noreferrer"
+                class="flex-1 flex flex-col items-center justify-start cursor-pointer text-slate-500 hover:text-slate-900 active:scale-95 transition-all no-underline rounded-xl">
+                <div class="h-8 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-2xl">info</span>
+                </div>
+                <span class="text-[11px] font-bold mt-1.5 text-center leading-tight whitespace-nowrap tracking-tighter">역 정보 &<br>주변 정보</span>
+            </a>
 
-        switch (type) {
-            case 'beacon':
-                return `
+            <!-- 3. 새창으로 지도열기 (중앙) -->
+            <button id="btn-open-map" type="button"
+                aria-label="지도를 새 창에서 고해상도로 열기"
+                class="flex-1 flex flex-col items-center justify-start cursor-pointer text-slate-500 hover:text-slate-900 active:scale-95 transition-all rounded-xl disabled:cursor-default">
+                <span class="h-8 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-2xl">open_in_new</span>
+                </span>
+                <span class="text-[11px] font-bold mt-1.5 text-center leading-tight whitespace-nowrap tracking-tighter">새창으로<br>지도열기</span>
+            </button>
+
+            <!-- 4. 경찰민원24 유실물 조회 -->
+            <a href="https://minwon24.police.go.kr/cvlcpt/cvlcptAply.do?cvlcptId=MW-201&keyword=" target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 flex flex-col items-center justify-start text-slate-500 hover:text-slate-900 active:scale-95 transition-all no-underline rounded-xl">
+                <div class="h-8 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-2xl">inventory_2</span>
+                </div>
+                <span class="text-[11px] font-bold mt-1.5 text-center leading-tight whitespace-nowrap tracking-tighter">경찰민원24<br>유실물 조회</span>
+            </a>
+
+            <!-- 5. 역무실 전화연결 -->
+            <a id="contact-link" href="#" 
+                class="flex-1 flex flex-col items-center justify-start text-emerald-700 hover:text-emerald-800 active:scale-95 transition-all no-underline rounded-xl">
+                <div class="h-8 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-2.5xl fill-icon" style="font-variation-settings: 'FILL' 1;">phone_enabled</span>
+                </div>
+                <span class="text-[11px] font-bold mt-1.5 text-center leading-tight whitespace-nowrap tracking-tighter">역무실<br>전화연결</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- 지도 확대 모달 (드래그 이동 / 핀치 확대 / 더블탭 확대) -->
+    <div id="map-modal" role="dialog" aria-modal="true" aria-labelledby="map-modal-title"
+        class="hidden fixed inset-0 z-[60] flex items-center justify-center p-3.5 bg-slate-900/40 backdrop-blur-md">
+        <div id="map-modal-card"
+            class="rounded-[30px] bg-white/75 backdrop-blur-2xl border border-white/90 shadow-[0_30px_80px_rgba(15,23,42,0.35)] overflow-hidden flex flex-col">
+            <div class="map-modal-head flex items-center justify-between gap-3 pl-5 pr-3.5 pt-3.5 pb-2.5">
+                <div class="flex flex-col gap-0.5 min-w-0">
+                    <span id="map-modal-station" class="text-xs font-semibold text-slate-500">안내도</span>
+                    <span id="map-modal-title" class="text-[17px] font-bold tracking-tight text-slate-900 truncate"></span>
+                </div>
+                <button id="btn-map-close" type="button" aria-label="닫기"
+                    class="w-11 h-11 shrink-0 rounded-full bg-white/70 border border-white/90 flex items-center justify-center text-slate-900 active:scale-95 transition-transform">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+
+            <div id="map-viewport" class="relative mx-auto rounded-[22px] overflow-hidden bg-white select-none cursor-grab">
+                <div id="map-stage" class="absolute inset-0 origin-top-left will-change-transform">
+                    <img id="map-modal-img" alt="위치 지도 확대" draggable="false"
+                        class="w-full h-full object-contain pointer-events-none">
+                </div>
+                <div id="map-modal-marker" class="hidden absolute pointer-events-none z-20"></div>
+            </div>
+
+            <div class="map-modal-controls flex items-center gap-2 px-3.5 pt-3 pb-3.5">
+                <span class="map-modal-hint flex-1 text-xs font-semibold text-slate-500 leading-tight">두 손가락으로 확대<br>드래그로 지도 이동</span>
+                <button id="btn-map-zoom-out" type="button" aria-label="축소"
+                    class="w-11 h-11 shrink-0 rounded-2xl bg-white/75 border border-white/90 flex items-center justify-center text-slate-900 active:scale-95 transition disabled:opacity-40">
+                    <span class="material-symbols-outlined">remove</span>
+                </button>
+                <button id="btn-map-zoom-in" type="button" aria-label="확대"
+                    class="w-11 h-11 shrink-0 rounded-2xl bg-white/75 border border-white/90 flex items-center justify-center text-slate-900 active:scale-95 transition disabled:opacity-40">
+                    <span class="material-symbols-outlined">add</span>
+                </button>
+                <button id="btn-map-locate" type="button"
+                    class="h-11 px-3.5 shrink-0 rounded-2xl bg-slate-900 text-white text-[13px] font-bold flex items-center gap-1 active:scale-95 transition-transform">
+                    <span class="material-symbols-outlined text-lg">my_location</span>
+                    <span>내 위치</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 스크립트 로드 및 애플리케이션 바인딩 -->
+    <script src="data.js"></script>
+    <script src="notices.js"></script>
+    <script src="routes.js"></script>
+    <script>
+        const CONFIG = {
+            PATH_IMAGE: 'images/',
+            CLASS_HIDDEN: 'hidden',
+            CLASS_DISABLE: ['opacity-40', 'pointer-events-none'],
+            ENABLE_ROUTE_GUIDE: true // 동선 길안내 기능 활성화 여부
+        };
+
+        const SELECTORS = {
+            header: 'header.safe-header',
+            main: 'main.safe-main',
+            logoImg: 'header img',
+            stationName: '#station-name',
+            placeDesc: '#place-desc',
+            placeImg: '#place-img',
+            contactLink: '#contact-link',
+            stationInfoLink: '#station-info-link',
+            noticeBox: '#notice-box',
+            globalNoticeText: '#global-notice-text',
+            stationNoticeText: '#station-notice-text',
+            additionalText: '#additional-text',
+            mapBox: '#map-box',
+            mapPlaceholder: '#map-placeholder',
+            mapAspectBox: '#map-aspect-box',
+            mapMarker: '#map-marker',
+            placeDescBox: '#place-desc-box',
+            lineColorBar: '#line-color-bar',
+            btnOpenMap: '#btn-open-map',
+            errorNoticeBox: '#error-notice-box',
+            aedBox: '#aed-box',
+            routeSection: '#route-section',
+            routeGroups: '#route-groups',
+            routeResult: '#route-result',
+            routeResultTitle: '#route-result-title',
+            routeSteps: '#route-steps',
+            btnRouteClose: '#btn-route-close',
+            mapZoomHint: '#map-zoom-hint',
+            mapModal: '#map-modal',
+            mapModalCard: '#map-modal-card',
+            mapModalStation: '#map-modal-station',
+            mapModalTitle: '#map-modal-title',
+            mapViewport: '#map-viewport',
+            mapStage: '#map-stage',
+            mapModalImg: '#map-modal-img',
+            mapModalMarker: '#map-modal-marker',
+            btnMapClose: '#btn-map-close',
+            btnMapZoomIn: '#btn-map-zoom-in',
+            btnMapZoomOut: '#btn-map-zoom-out',
+            btnMapLocate: '#btn-map-locate'
+        };
+
+        const AppState = {
+            currentPlace: null,
+            placeId: null,
+            imageLoadFailed: false
+        };
+
+        const UI = {
+            autoFitTexts: []
+        };
+
+        const DOM = {
+            show: (el) => el?.classList.remove(CONFIG.CLASS_HIDDEN),
+            hide: (el) => el?.classList.add(CONFIG.CLASS_HIDDEN),
+            setText: (el, text) => { if (el) el.innerText = text; },
+            enableLink: (el, url) => {
+                if (!el) return;
+                el.href = url;
+                el.classList.remove(...CONFIG.CLASS_DISABLE);
+            },
+            disableLink: (el) => {
+                if (!el) return;
+                el.removeAttribute('href');
+                el.classList.add(...CONFIG.CLASS_DISABLE);
+            }
+        };
+
+        const MARKER_COLORS = {
+            red: { main: 'text-rose-600', bg: 'bg-rose-400' },
+            blue: { main: 'text-sky-600', bg: 'bg-sky-400' },
+            green: { main: 'text-emerald-600', bg: 'bg-emerald-400' },
+            amber: { main: 'text-amber-500', bg: 'bg-amber-400' },
+            purple: { main: 'text-purple-600', bg: 'bg-purple-400' },
+            // 노선 색상 (dark: 비콘·점의 진한 색)
+            line7: { main: 'text-[#747F00]', bg: 'bg-[#A9B51E]', dark: 'bg-[#747F00]' }
+        };
+
+        function getMarkerTemplate(type = 'pin', colorName = 'red') {
+            const theme = MARKER_COLORS[colorName] || MARKER_COLORS.red;
+
+            switch (type) {
+                case 'beacon':
+                    return `
                     <div class="relative flex items-center justify-center w-6 h-6">
                         <span class="animate-ping absolute inline-flex h-full w-full rounded-full ${theme.bg} opacity-75"></span>
-                        <span class="relative inline-flex rounded-full h-3 w-3 ${theme.bg.replace('400', '600')} border-2 border-white shadow-md"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 ${theme.dark || theme.bg.replace('400', '600')} border-2 border-white shadow-md"></span>
                     </div>
                 `;
-            case 'dot':
-                return `
+                case 'dot':
+                    return `
                     <div class="relative flex items-center justify-center">
-                        <span class="inline-flex rounded-full h-5 w-5 ${theme.bg.replace('400', '600')} border-2 border-white shadow-lg"></span>
+                        <span class="inline-flex rounded-full h-5 w-5 ${theme.dark || theme.bg.replace('400', '600')} border-2 border-white shadow-lg"></span>
                     </div>
                 `;
-            case 'star':
-                return `
+                case 'star':
+                    return `
                     <div class="relative flex items-center justify-center">
                         <span class="animate-ping absolute inline-flex h-8 w-8 rounded-full ${theme.bg} opacity-50"></span>
                         <span class="material-symbols-outlined ${theme.main} !text-[34px] relative z-10 drop-shadow-md fill-icon" style="font-variation-settings: 'FILL' 1;">star</span>
                     </div>
                 `;
-            case 'pin':
-            default:
-                return `
+                case 'pin':
+                default:
+                    return `
                     <div class="relative flex flex-col items-center justify-center">
                         <span class="animate-ping absolute top-1 inline-flex h-6 w-6 rounded-full ${theme.bg} opacity-75"></span>
                         <span class="material-symbols-outlined ${theme.main} !text-[36px] relative z-10 drop-shadow-md fill-icon" style="font-variation-settings: 'FILL' 1;">location_on</span>
                     </div>
                 `;
+            }
         }
-    }
 
-    function syncHeaderHeight() {
-        if (UI.header && UI.main) {
-            UI.main.style.paddingTop = `${UI.header.offsetHeight}px`;
+        function hasMarkerPosition(place) {
+            return !!place && place.x_percent !== undefined && place.y_percent !== undefined && place.x_percent !== null && place.y_percent !== null;
         }
-    }
 
-    function fitText() {
-        if (!UI.autoFitTexts || UI.autoFitTexts.length === 0) return;
+        function getMarkerAnchorClass(type) {
+            return (type === 'beacon' || type === 'dot')
+                ? '-translate-x-1/2 -translate-y-1/2'
+                : '-translate-x-1/2 -translate-y-full';
+        }
 
-        UI.autoFitTexts.forEach(el => {
-            let originalSize = el.dataset.originalSize;
-            if (!originalSize) {
-                originalSize = parseInt(window.getComputedStyle(el).fontSize) || 16;
-                el.dataset.originalSize = originalSize;
-            } else {
-                originalSize = parseInt(originalSize);
+        /* ---------- 지도 확대 모달 (팬 / 핀치 줌) ---------- */
+        const VIEWER_LIMIT = { min: 1, max: 5, step: 1.6, locate: 2.5 };
+        const VIEWER_EASE = '0.3s cubic-bezier(0.16, 1, 0.3, 1)';
+
+        const Viewer = {
+            isOpen: false,
+            scale: 1,
+            x: 0,
+            y: 0,
+            pointers: new Map(),
+            prev: null,
+            moved: 0,
+            lastTap: null
+        };
+
+        function viewerSize() {
+            return { w: UI.mapViewport.clientWidth, h: UI.mapViewport.clientHeight };
+        }
+
+        function clampViewer() {
+            const { w, h } = viewerSize();
+            Viewer.x = Math.min(0, Math.max(w - w * Viewer.scale, Viewer.x));
+            Viewer.y = Math.min(0, Math.max(h - h * Viewer.scale, Viewer.y));
+        }
+
+        function applyViewer(animate = false) {
+            clampViewer();
+            UI.mapStage.style.transition = animate ? `transform ${VIEWER_EASE}` : 'none';
+            UI.mapStage.style.transform = `translate(${Viewer.x}px, ${Viewer.y}px) scale(${Viewer.scale})`;
+
+            // 마커는 확대 배율과 무관하게 같은 크기로, 지도 위 같은 지점에 표시
+            const place = AppState.currentPlace;
+            if (hasMarkerPosition(place)) {
+                const { w, h } = viewerSize();
+                const marker = UI.mapModalMarker;
+                marker.style.transition = animate ? `left ${VIEWER_EASE}, top ${VIEWER_EASE}` : 'none';
+                marker.style.left = `${Viewer.x + w * Viewer.scale * place.x_percent / 100}px`;
+                marker.style.top = `${Viewer.y + h * Viewer.scale * place.y_percent / 100}px`;
             }
 
-            let lo = 8, hi = originalSize, best = lo;
-            el.style.fontSize = `${hi}px`;
-            if (el.scrollWidth <= el.clientWidth) return;
+            UI.btnMapZoomOut.disabled = Viewer.scale <= VIEWER_LIMIT.min + 0.01;
+            UI.btnMapZoomIn.disabled = Viewer.scale >= VIEWER_LIMIT.max - 0.01;
+        }
 
-            while (lo <= hi) {
-                const mid = Math.floor((lo + hi) / 2);
-                el.style.fontSize = `${mid}px`;
-                if (el.scrollWidth <= el.clientWidth) {
-                    best = mid;
-                    lo = mid + 1;
+        function zoomViewerAt(scale, cx, cy, animate = false) {
+            const next = Math.min(VIEWER_LIMIT.max, Math.max(VIEWER_LIMIT.min, scale));
+            const ratio = next / Viewer.scale;
+            Viewer.x = cx - (cx - Viewer.x) * ratio;
+            Viewer.y = cy - (cy - Viewer.y) * ratio;
+            Viewer.scale = next;
+            applyViewer(animate);
+        }
+
+        function zoomViewerBy(factor) {
+            const { w, h } = viewerSize();
+            zoomViewerAt(Viewer.scale * factor, w / 2, h / 2, true);
+        }
+
+        function locateViewer() {
+            const place = AppState.currentPlace;
+            if (!hasMarkerPosition(place)) return;
+            const { w, h } = viewerSize();
+            Viewer.scale = Math.max(Viewer.scale, VIEWER_LIMIT.locate);
+            Viewer.x = w / 2 - w * Viewer.scale * place.x_percent / 100;
+            Viewer.y = h / 2 - h * Viewer.scale * place.y_percent / 100;
+            applyViewer(true);
+        }
+
+        function resetViewer() {
+            Viewer.scale = 1;
+            Viewer.x = 0;
+            Viewer.y = 0;
+            applyViewer(false);
+        }
+
+        // 팝업 크기: 바깥 여백(14px)은 고정, 그 안에서 이미지 비율을 지키며 가능한 가장 크게.
+        // 세로 배치(제목 / 지도 / 버튼)와 가로 배치(지도 | 제목·버튼) 중 지도가 확실히 더 커지는 쪽을 사용
+        const VIEWER_LAYOUT = { outer: 14, inset: 10, side: 176, minCard: 320, maxMap: 1100 };
+
+        function layoutMapViewer() {
+            const img = UI.placeImg;
+            const card = UI.mapModalCard;
+            if (!img || !img.naturalWidth || !card) return;
+
+            const ratio = img.naturalWidth / img.naturalHeight;
+            const { outer, inset, side, minCard, maxMap } = VIEWER_LAYOUT;
+            const availW = window.innerWidth - outer * 2;
+            const availH = window.innerHeight - outer * 2;
+
+            card.classList.remove('is-landscape');
+            const chromeH = card.querySelector('.map-modal-head').offsetHeight
+                + card.querySelector('.map-modal-controls').offsetHeight;
+
+            const stackedW = Math.min(availW - inset * 2, maxMap, (availH - chromeH) * ratio);
+            const sideW = Math.min(availW - inset - side, maxMap, (availH - inset * 2) * ratio);
+            const landscape = sideW > stackedW * 1.15;
+
+            const mapW = Math.floor(Math.max(landscape ? sideW : stackedW, 120));
+            const mapH = Math.floor(mapW / ratio);
+
+            card.classList.toggle('is-landscape', landscape);
+            UI.mapViewport.style.width = `${mapW}px`;
+            UI.mapViewport.style.height = `${mapH}px`;
+            card.style.width = landscape
+                ? `${mapW + inset + side}px`
+                : `${Math.max(mapW + inset * 2, Math.min(minCard, availW))}px`;
+        }
+
+        function openMapViewer() {
+            if (AppState.imageLoadFailed) {
+                alert('지도 이미지를 불러올 수 없습니다.');
+                return;
+            }
+            const img = UI.placeImg;
+            if (!img || !img.naturalWidth || !img.naturalHeight) {
+                alert('지도를 불러오는 중입니다.');
+                return;
+            }
+
+            const place = AppState.currentPlace;
+
+            UI.mapModalImg.src = img.src;
+            DOM.setText(UI.mapModalStation, place.station ? `${place.station} 안내도` : '안내도');
+            DOM.setText(UI.mapModalTitle, place.title || '');
+
+            if (hasMarkerPosition(place)) {
+                const type = place.marker_type || 'pin';
+                UI.mapModalMarker.className = `absolute pointer-events-none z-20 ${getMarkerAnchorClass(type)}`;
+                UI.mapModalMarker.innerHTML = getMarkerTemplate(type, place.marker_color || 'red');
+                DOM.show(UI.btnMapLocate);
+            } else {
+                DOM.hide(UI.mapModalMarker);
+                DOM.hide(UI.btnMapLocate);
+            }
+
+            DOM.show(UI.mapModal);
+            document.body.style.overflow = 'hidden';
+            Viewer.isOpen = true;
+            layoutMapViewer();
+            requestAnimationFrame(resetViewer);
+            UI.btnMapClose.focus();
+        }
+
+        function closeMapViewer() {
+            if (!Viewer.isOpen) return;
+            Viewer.isOpen = false;
+            Viewer.pointers.clear();
+            DOM.hide(UI.mapModal);
+            document.body.style.overflow = '';
+            UI.mapBox?.focus();
+        }
+
+        function pointerCenter() {
+            const pts = [...Viewer.pointers.values()];
+            const rect = UI.mapViewport.getBoundingClientRect();
+            const cx = pts.reduce((sum, p) => sum + p.x, 0) / pts.length - rect.left;
+            const cy = pts.reduce((sum, p) => sum + p.y, 0) / pts.length - rect.top;
+            const dist = pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
+            return { cx, cy, dist };
+        }
+
+        function onViewerPointerDown(e) {
+            UI.mapViewport.setPointerCapture(e.pointerId);
+            Viewer.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+            if (Viewer.pointers.size === 1) Viewer.moved = 0;
+            Viewer.prev = pointerCenter();
+            UI.mapViewport.classList.add('cursor-grabbing');
+        }
+
+        function onViewerPointerMove(e) {
+            if (!Viewer.pointers.has(e.pointerId)) return;
+            Viewer.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            const cur = pointerCenter();
+            const prev = Viewer.prev;
+            Viewer.moved += Math.hypot(cur.cx - prev.cx, cur.cy - prev.cy);
+            Viewer.x += cur.cx - prev.cx;
+            Viewer.y += cur.cy - prev.cy;
+
+            if (cur.dist && prev.dist) {
+                zoomViewerAt(Viewer.scale * cur.dist / prev.dist, cur.cx, cur.cy);
+            } else {
+                applyViewer();
+            }
+            Viewer.prev = cur;
+        }
+
+        function onViewerPointerUp(e) {
+            if (!Viewer.pointers.has(e.pointerId)) return;
+            Viewer.pointers.delete(e.pointerId);
+
+            if (Viewer.pointers.size > 0) {
+                Viewer.prev = pointerCenter();
+                return;
+            }
+            UI.mapViewport.classList.remove('cursor-grabbing');
+            if (e.type === 'pointerup' && Viewer.moved < 8) handleViewerTap(e);
+        }
+
+        // 더블탭: 확대 상태면 전체 보기, 아니면 탭한 지점 확대
+        function handleViewerTap(e) {
+            const now = Date.now();
+            const last = Viewer.lastTap;
+            if (last && now - last.time < 300 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 30) {
+                const rect = UI.mapViewport.getBoundingClientRect();
+                const target = Viewer.scale > 1.05 ? VIEWER_LIMIT.min : VIEWER_LIMIT.locate;
+                zoomViewerAt(target, e.clientX - rect.left, e.clientY - rect.top, true);
+                Viewer.lastTap = null;
+            } else {
+                Viewer.lastTap = { time: now, x: e.clientX, y: e.clientY };
+            }
+        }
+
+        function onViewerWheel(e) {
+            e.preventDefault();
+            const rect = UI.mapViewport.getBoundingClientRect();
+            zoomViewerAt(Viewer.scale * Math.exp(-e.deltaY * 0.002), e.clientX - rect.left, e.clientY - rect.top);
+        }
+
+        function bindMapViewerEvents() {
+            if (!UI.mapModal || !UI.mapViewport) return;
+
+            if (UI.mapBox) {
+                UI.mapBox.addEventListener('click', openMapViewer);
+                UI.mapBox.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openMapViewer();
+                    }
+                });
+            }
+
+            if (UI.mapZoomHint) UI.mapZoomHint.addEventListener('click', openMapViewer);
+            UI.btnMapClose.addEventListener('click', closeMapViewer);
+            UI.btnMapZoomIn.addEventListener('click', () => zoomViewerBy(VIEWER_LIMIT.step));
+            UI.btnMapZoomOut.addEventListener('click', () => zoomViewerBy(1 / VIEWER_LIMIT.step));
+            UI.btnMapLocate.addEventListener('click', locateViewer);
+
+            UI.mapModal.addEventListener('click', (e) => {
+                if (e.target === UI.mapModal) closeMapViewer();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (Viewer.isOpen && e.key === 'Escape') closeMapViewer();
+            });
+            // 화면 회전·창 크기 변경 시 팝업 크기를 다시 맞추고 전체 보기로
+            window.addEventListener('resize', () => {
+                if (!Viewer.isOpen) return;
+                layoutMapViewer();
+                resetViewer();
+            });
+
+            const vp = UI.mapViewport;
+            vp.addEventListener('pointerdown', onViewerPointerDown);
+            vp.addEventListener('pointermove', onViewerPointerMove);
+            vp.addEventListener('pointerup', onViewerPointerUp);
+            vp.addEventListener('pointercancel', onViewerPointerUp);
+            vp.addEventListener('wheel', onViewerWheel, { passive: false });
+            // iOS Safari 페이지 자체 핀치 줌 방지
+            vp.addEventListener('gesturestart', (e) => e.preventDefault());
+        }
+
+        function syncHeaderHeight() {
+            if (UI.header && UI.main) {
+                UI.main.style.paddingTop = `${UI.header.offsetHeight}px`;
+            }
+        }
+
+        function fitText() {
+            if (!UI.autoFitTexts || UI.autoFitTexts.length === 0) return;
+
+            UI.autoFitTexts.forEach(el => {
+                let originalSize = el.dataset.originalSize;
+                if (!originalSize) {
+                    originalSize = parseInt(window.getComputedStyle(el).fontSize) || 16;
+                    el.dataset.originalSize = originalSize;
                 } else {
-                    hi = mid - 1;
+                    originalSize = parseInt(originalSize);
+                }
+
+                let lo = 12, hi = originalSize, best = lo;
+                el.style.fontSize = `${hi}px`;
+                if (el.scrollWidth <= el.clientWidth) return;
+
+                while (lo <= hi) {
+                    const mid = Math.floor((lo + hi) / 2);
+                    el.style.fontSize = `${mid}px`;
+                    if (el.scrollWidth <= el.clientWidth) {
+                        best = mid;
+                        lo = mid + 1;
+                    } else {
+                        hi = mid - 1;
+                    }
+                }
+                el.style.fontSize = `${best}px`;
+            });
+        }
+
+        let layoutRafId = null;
+        function scheduleLayout() {
+            if (layoutRafId) cancelAnimationFrame(layoutRafId);
+            layoutRafId = requestAnimationFrame(() => {
+                syncHeaderHeight();
+                fitText();
+            });
+        }
+
+        function handleImageError() {
+            AppState.imageLoadFailed = true;
+            DOM.hide(UI.placeImg);
+            DOM.hide(UI.mapMarker);
+            DOM.hide(UI.mapZoomHint);
+            DOM.show(UI.mapPlaceholder);
+            if (UI.mapAspectBox) UI.mapAspectBox.style.aspectRatio = '';
+        }
+
+        function openMapNewWindow() {
+            if (AppState.imageLoadFailed) {
+                alert('지도 이미지를 불러올 수 없습니다.');
+                return;
+            }
+            if (UI.placeImg && UI.placeImg.src && UI.placeImg.src !== window.location.href) {
+                window.open(UI.placeImg.src, '_blank', 'noopener,noreferrer');
+            } else {
+                alert('지도를 불러오는 중입니다.');
+            }
+        }
+
+        function adjustMapAspectRatio() {
+            const img = UI.placeImg;
+            const box = UI.mapAspectBox;
+            if (!img || !box || !img.naturalWidth || !img.naturalHeight) return;
+            box.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
+        }
+
+        function cacheElements() {
+            Object.keys(SELECTORS).forEach(key => {
+                const sel = SELECTORS[key];
+                UI[key] = sel.startsWith('#')
+                    ? document.getElementById(sel.slice(1))
+                    : document.querySelector(sel);
+            });
+            UI.autoFitTexts = document.querySelectorAll('.auto-fit-text');
+        }
+
+        function bindPopoverEvents() {
+            const wrap = document.getElementById('kakao-menu-wrap');
+            const btnMenu = document.getElementById('btn-kakao-menu');
+            const popover = document.getElementById('kakao-popover');
+            const btnClose = document.getElementById('btn-close-popover');
+
+            if (!wrap || !btnMenu || !popover) return;
+
+            const setOpen = (open) => {
+                popover.classList.toggle('hidden', !open);
+                btnMenu.setAttribute('aria-expanded', String(open));
+            };
+
+            btnMenu.addEventListener('click', () => {
+                setOpen(popover.classList.contains('hidden'));
+            });
+
+            if (btnClose) {
+                btnClose.addEventListener('click', () => {
+                    setOpen(false);
+                    btnMenu.focus();
+                });
+            }
+
+            document.addEventListener('click', (e) => {
+                if (!popover.classList.contains('hidden') && !wrap.contains(e.target)) {
+                    setOpen(false);
+                }
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !popover.classList.contains('hidden')) {
+                    setOpen(false);
+                    btnMenu.focus();
+                }
+            });
+        }
+
+        function bindEvents() {
+            window.addEventListener('resize', scheduleLayout);
+            window.addEventListener('load', scheduleLayout);
+            bindPopoverEvents();
+            bindMapViewerEvents();
+            if (UI.btnRouteClose) UI.btnRouteClose.addEventListener('click', clearRoute);
+
+            if (UI.logoImg) UI.logoImg.addEventListener('load', scheduleLayout);
+            if (UI.placeImg) {
+                UI.placeImg.addEventListener('load', () => {
+                    AppState.imageLoadFailed = false;
+                    DOM.show(UI.placeImg);
+                    DOM.hide(UI.mapPlaceholder);
+                    DOM.show(UI.mapZoomHint);
+                    adjustMapAspectRatio();
+                    renderMarker();
+                    scheduleLayout();
+                });
+                UI.placeImg.onerror = handleImageError;
+            }
+            if (UI.btnOpenMap) UI.btnOpenMap.addEventListener('click', openMapNewWindow);
+        }
+
+        function loadPlaceData() {
+            const urlParams = new URLSearchParams(window.location.search);
+            AppState.placeId = urlParams.get('id');
+
+            if (typeof placeData === 'undefined') {
+                console.error('placeData is undefined.');
+                return;
+            }
+
+            const hasPlace = AppState.placeId && Object.prototype.hasOwnProperty.call(placeData, AppState.placeId);
+            if (hasPlace) {
+                AppState.currentPlace = placeData[AppState.placeId];
+            }
+        }
+
+        function render() {
+            if (!AppState.currentPlace) {
+                DOM.hide(UI.placeDescBox);
+                DOM.hide(UI.mapBox);
+                DOM.hide(UI.aedBox);
+                DOM.hide(UI.routeSection);
+                DOM.show(UI.errorNoticeBox);
+                DOM.disableLink(UI.stationInfoLink);
+                // 위치를 모르면 연결할 역무실·지도가 없으므로 비활성화 (오류 안내의 대표번호로 유도)
+                DOM.disableLink(UI.contactLink);
+                if (UI.btnOpenMap) {
+                    UI.btnOpenMap.disabled = true;
+                    UI.btnOpenMap.classList.add(...CONFIG.CLASS_DISABLE);
+                }
+                return;
+            }
+
+            DOM.hide(UI.errorNoticeBox);
+            DOM.show(UI.aedBox);
+            renderPlace();
+            renderMap();
+            renderNotice();
+            renderPhone();
+            renderStationInfoLink();
+            renderRouteSection();
+        }
+
+        function getLineTheme(id) {
+            // 그라데이션은 CI 색상 기반. 글자가 놓이는 왼쪽 위를 진한 쪽으로 두어 흰 글씨 가독성 확보
+            const LINE2 = {
+                color: '#ED8B00',
+                gradient: 'linear-gradient(135deg, rgba(233, 72, 22, 0.94) 0%, rgba(238, 99, 18, 0.93) 55%, rgba(244, 153, 6, 0.92) 100%)'
+            };
+            if (!id) return LINE2;
+
+            const firstChar = String(id).charAt(0);
+
+            if (firstChar === '1') {
+                return {
+                    color: '#0090D4',
+                    gradient: 'linear-gradient(135deg, rgba(0, 110, 185, 0.94) 0%, rgba(0, 144, 212, 0.92) 100%)'
+                };
+            } else if (firstChar === '7') {
+                return {
+                    color: '#747F00',
+                    gradient: 'linear-gradient(135deg, rgba(96, 106, 0, 0.94) 0%, rgba(124, 136, 8, 0.92) 100%)'
+                };
+            } else {
+                return LINE2;
+            }
+        }
+
+        function renderPlace() {
+            const place = AppState.currentPlace;
+            const theme = getLineTheme(AppState.placeId);
+
+            if (place.station) {
+                DOM.setText(UI.stationName, place.station);
+            }
+            DOM.setText(UI.placeDesc, place.title || '');
+
+            if (UI.lineColorBar) {
+                UI.lineColorBar.style.backgroundColor = theme.color;
+            }
+            if (UI.placeDescBox) {
+                UI.placeDescBox.style.background = theme.gradient;
+            }
+        }
+
+        function renderMap() {
+            const place = AppState.currentPlace;
+            if (UI.placeImg) {
+                UI.placeImg.src = CONFIG.PATH_IMAGE + place.image_name;
+            }
+        }
+
+        function renderMarker() {
+            const place = AppState.currentPlace;
+            const markerEl = UI.mapMarker;
+
+            if (!markerEl) return;
+
+            if (hasMarkerPosition(place)) {
+                markerEl.style.left = `${place.x_percent}%`;
+                markerEl.style.top = `${place.y_percent}%`;
+
+                const type = place.marker_type || 'pin';
+                const color = place.marker_color || 'red';
+
+                markerEl.className = `absolute pointer-events-none transition-all duration-300 z-20 ${getMarkerAnchorClass(type)}`;
+
+                markerEl.innerHTML = getMarkerTemplate(type, color);
+                DOM.show(markerEl);
+            } else {
+                DOM.hide(markerEl);
+            }
+        }
+
+        function renderNotice() {
+            if (typeof noticeData === 'undefined') return;
+
+            DOM.hide(UI.globalNoticeText);
+            DOM.hide(UI.stationNoticeText);
+            DOM.hide(UI.additionalText);
+            DOM.hide(UI.noticeBox);
+
+            let hasNotice = false;
+
+            if (noticeData.global && noticeData.global.trim() !== "") {
+                if (UI.globalNoticeText) {
+                    UI.globalNoticeText.innerHTML = noticeData.global;
+                    DOM.show(UI.globalNoticeText);
+                }
+                hasNotice = true;
+            }
+
+            if (AppState.currentPlace && AppState.placeId) {
+                const stationNotice = noticeData.stations?.[AppState.currentPlace.station];
+                const placeNotice = noticeData.places?.[AppState.placeId];
+
+                if (stationNotice && stationNotice.trim() !== "") {
+                    if (UI.stationNoticeText) {
+                        UI.stationNoticeText.innerHTML = stationNotice;
+                        DOM.show(UI.stationNoticeText);
+                    }
+                    hasNotice = true;
+                }
+
+                if (placeNotice && placeNotice.trim() !== "") {
+                    if (UI.additionalText) {
+                        UI.additionalText.innerHTML = placeNotice;
+                        DOM.show(UI.additionalText);
+                    }
+                    hasNotice = true;
                 }
             }
-            el.style.fontSize = `${best}px`;
-        });
-    }
 
-    let layoutRafId = null;
-    function scheduleLayout() {
-        if (layoutRafId) cancelAnimationFrame(layoutRafId);
-        layoutRafId = requestAnimationFrame(() => {
-            syncHeaderHeight();
-            fitText();
-        });
-    }
-
-    function handleImageError() {
-        AppState.imageLoadFailed = true;
-        DOM.hide(UI.placeImg);
-        DOM.hide(UI.mapMarker);
-        DOM.show(UI.mapPlaceholder);
-        if (UI.mapAspectBox) UI.mapAspectBox.style.aspectRatio = '';
-    }
-
-    function openMapNewWindow() {
-        if (AppState.imageLoadFailed) { 
-            alert('지도 이미지를 불러올 수 없습니다.'); 
-            return; 
-        }
-        if (UI.placeImg && UI.placeImg.src && UI.placeImg.src !== window.location.href) {
-            window.open(UI.placeImg.src, '_blank', 'noopener,noreferrer');
-        } else {
-            alert('지도를 불러오는 중입니다.');
-        }
-    }
-
-    function adjustMapAspectRatio() {
-        const img = UI.placeImg;
-        const box = UI.mapAspectBox;
-        if (!img || !box || !img.naturalWidth || !img.naturalHeight) return;
-        box.style.aspectRatio = `${img.naturalWidth} / ${img.naturalHeight}`;
-    }
-    
-    function cacheElements() {
-        Object.keys(SELECTORS).forEach(key => {
-            const sel = SELECTORS[key];
-            UI[key] = sel.startsWith('#') 
-                ? document.getElementById(sel.slice(1)) 
-                : document.querySelector(sel);
-        });
-        UI.autoFitTexts = document.querySelectorAll('.auto-fit-text');
-    }
-
-    function bindEvents() {
-        window.addEventListener('resize', scheduleLayout);
-        window.addEventListener('load', scheduleLayout);
-
-        if (UI.logoImg) UI.logoImg.addEventListener('load', scheduleLayout);
-        if (UI.placeImg) {
-            UI.placeImg.addEventListener('load', () => {
-                AppState.imageLoadFailed = false;
-                DOM.show(UI.placeImg);
-                DOM.hide(UI.mapPlaceholder);
-                adjustMapAspectRatio();
-                renderMarker();
-                scheduleLayout();
-            });
-            UI.placeImg.onerror = handleImageError;
-        }
-        if (UI.btnOpenMap) UI.btnOpenMap.addEventListener('click', openMapNewWindow);
-    }
-
-    function loadPlaceData() {
-        const urlParams = new URLSearchParams(window.location.search);
-        AppState.placeId = urlParams.get('id');
-
-        if (typeof placeData === 'undefined') {
-            console.error('placeData is undefined.');
-            return;
+            if (hasNotice) {
+                DOM.show(UI.noticeBox);
+            }
         }
 
-        const hasPlace = AppState.placeId && Object.prototype.hasOwnProperty.call(placeData, AppState.placeId);
-        if (hasPlace) {
-            AppState.currentPlace = placeData[AppState.placeId];
-        }
-    }
-
-    function render() {
-        if (!AppState.currentPlace) {
-            DOM.hide(UI.placeDescBox);
-            DOM.hide(UI.mapBox);
-            DOM.hide(UI.aedBox);
-            DOM.hide(UI.routeSection);
-            DOM.show(UI.errorNoticeBox);
-            DOM.disableLink(UI.stationInfoLink);
-            return;
-        }
-
-        DOM.hide(UI.errorNoticeBox);
-        DOM.show(UI.aedBox);
-        renderPlace();
-        renderMap();
-        renderNotice();
-        renderPhone();
-        renderStationInfoLink();
-        renderRouteSection();
-    }
-
-    function renderPlace() {
-        const place = AppState.currentPlace;
-        if (place.station) {
-            DOM.setText(UI.stationName, place.station);
-        }
-        DOM.setText(UI.placeDesc, place.title || '');
-    }
-
-    function renderMap() {
-        const place = AppState.currentPlace;
-        if (UI.placeImg) {
-            UI.placeImg.src = CONFIG.PATH_IMAGE + place.image_name;
-        }
-    }
-
-    function renderMarker() {
-        const place = AppState.currentPlace;
-        const markerEl = UI.mapMarker;
-
-        if (!markerEl) return;
-
-        if (place && place.x_percent !== undefined && place.y_percent !== undefined && place.x_percent !== null && place.y_percent !== null) {
-            markerEl.style.left = `${place.x_percent}%`;
-            markerEl.style.top = `${place.y_percent}%`;
-
-            const type = place.marker_type || 'pin';
-            const color = place.marker_color || 'red';
-
-            if (type === 'beacon' || type === 'dot') {
-                markerEl.className = 'absolute pointer-events-none transition-all duration-300 z-20 -translate-x-1/2 -translate-y-1/2';
+        function renderPhone() {
+            const place = AppState.currentPlace;
+            if (place.phone) {
+                DOM.enableLink(UI.contactLink, `tel:${place.phone}`);
             } else {
-                markerEl.className = 'absolute pointer-events-none transition-all duration-300 z-20 -translate-x-1/2 -translate-y-full';
+                DOM.disableLink(UI.contactLink);
+            }
+        }
+
+        function renderStationInfoLink() {
+            if (!AppState.placeId || !UI.stationInfoLink) return;
+
+            const stationNo = String(AppState.placeId).slice(0, 3);
+
+            if (/^\d{3}$/.test(stationNo)) {
+                let lineNo = stationNo.charAt(0);
+
+                if (lineNo === '7') {
+                    lineNo = '807';
+                }
+
+                const targetUrl = `https://www.ictr.or.kr/main/subway/subwayStation.do?line_no=${lineNo}&station_no=${stationNo}`;
+                DOM.enableLink(UI.stationInfoLink, targetUrl);
+            } else {
+                DOM.disableLink(UI.stationInfoLink);
+            }
+        }
+
+        /* ---------- 경로 안내 (routes.js) ---------- */
+        // 표시 순서: 출구 → 역무실 → 화장실
+        // 분류는 역무실 → 화장실 → 출구 순으로 하나에만 넣음 ('5번 출구 방면 화장실'은 화장실, '2, 3, 4, 5번 출구 방면' 대합실은 제외)
+        const ROUTE_CATEGORIES = [
+            { key: 'exit', title: '출구', icon: 'door_open', match: (id, name) => id.includes('EXIT') || /^\d+번\s*출(입)?구/.test(name) },
+            { key: 'office', title: '역무실', icon: 'support_agent', match: (id, name) => id.includes('OFFICE') || name.includes('역무실') },
+            { key: 'toilet', title: '화장실', icon: 'wc', match: (id, name) => id.includes('TOILET') || name.includes('화장실') }
+        ];
+        const ROUTE_CATEGORY_PRIORITY = ['office', 'toilet', 'exit'];
+
+        function getRouteCategory(id, name) {
+            const key = ROUTE_CATEGORY_PRIORITY.find(k => ROUTE_CATEGORIES.find(c => c.key === k).match(id, name));
+            return key || null;
+        }
+
+        // '1번 출구 (ES 13,14호기 인근)' → { main: '1번 출구', sub: 'ES 13,14호기 인근' }
+        function splitRouteName(name) {
+            const match = name.match(/^(.*?)\s*\((.+)\)\s*$/);
+            return match ? { main: match[1], sub: match[2] } : { main: name, sub: '' };
+        }
+
+        const RouteState = { startId: null, targetId: null };
+
+        function getRouteNodeName(node, id) {
+            return typeof node === 'string' ? node : (node?.name || id);
+        }
+
+        // data.js의 현재 위치 ID → routes.js 노드 ID (idAliases 적용)
+        function resolveRouteNodeId(placeId) {
+            return (typeof idAliases !== 'undefined' && idAliases[placeId]) || placeId;
+        }
+
+        function renderRouteSection() {
+            const place = AppState.currentPlace;
+            const stationName = place?.station;
+            const routeData = (CONFIG.ENABLE_ROUTE_GUIDE && typeof stationRoutes !== 'undefined') ? stationRoutes[stationName] : null;
+            const startId = resolveRouteNodeId(AppState.placeId);
+
+            // 이 역의 동선 데이터가 없거나, 현재 위치가 동선에 연결되어 있지 않으면 카드를 숨김
+            if (!routeData || !routeData.nodes[startId] || typeof findPath === 'undefined') {
+                DOM.hide(UI.routeSection);
+                return;
+            }
+            RouteState.startId = startId;
+
+            const groups = ROUTE_CATEGORIES.map(cat => {
+                const items = Object.entries(routeData.nodes)
+                    .filter(([id, node]) => id !== startId && getRouteCategory(id, getRouteNodeName(node, id)) === cat.key)
+                    .filter(([id, node], index, list) => {
+                        // 같은 이름의 노드는 한 번만 (먼저 나온 것 사용)
+                        const name = getRouteNodeName(node, id);
+                        return list.findIndex(([otherId, other]) => getRouteNodeName(other, otherId) === name) === index;
+                    })
+                    .sort(([aId, a], [bId, b]) => getRouteNodeName(a, aId).localeCompare(getRouteNodeName(b, bId), 'ko', { numeric: true }));
+                return { ...cat, items };
+            }).filter(g => g.items.length > 0);
+
+            if (groups.length === 0) {
+                DOM.hide(UI.routeSection);
+                return;
             }
 
-            markerEl.innerHTML = getMarkerTemplate(type, color);
-            DOM.show(markerEl);
-        } else {
-            DOM.hide(markerEl);
+            UI.routeGroups.innerHTML = '';
+            groups.forEach(group => {
+                const wrap = document.createElement('div');
+                wrap.className = 'flex flex-col gap-2';
+                wrap.innerHTML = `
+                    <h3 class="text-xs font-bold text-slate-600 flex items-center gap-1">
+                        <span class="material-symbols-outlined text-base" aria-hidden="true">${group.icon}</span>${group.title}
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2"></div>`;
+                const grid = wrap.querySelector('.grid');
+
+                group.items.forEach(([id, node]) => {
+                    // 큰 글씨: '1번 출구', 작은 글씨: 'ES 13,14호기 인근'
+                    const { main, sub } = splitRouteName(getRouteNodeName(node, id));
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.dataset.routeTarget = id;
+                    btn.setAttribute('aria-pressed', 'false');
+                    btn.className = 'route-target min-h-[48px] px-3 py-2 rounded-2xl border border-white/80 bg-white/70 text-left text-slate-900 shadow-sm active:scale-[0.98] transition-all flex flex-col justify-center aria-pressed:bg-indigo-600 aria-pressed:border-indigo-600 aria-pressed:text-white';
+                    btn.innerHTML = '<span class="text-sm font-extrabold leading-tight"></span>' + (sub ? '<span class="text-[11px] font-medium leading-tight opacity-75 mt-0.5"></span>' : '');
+                    btn.children[0].textContent = main;
+                    if (sub) btn.children[1].textContent = sub;
+                    btn.addEventListener('click', () => {
+                        if (RouteState.targetId === id) clearRoute();
+                        else showRoute(id);
+                    });
+                    grid.appendChild(btn);
+                });
+
+                UI.routeGroups.appendChild(wrap);
+            });
+
+            clearRoute();
+            DOM.show(UI.routeSection);
         }
-    }
 
-    function renderNotice() {
-        if (typeof noticeData === 'undefined') return;
-        renderGlobalNotice();
-        renderLocalNotice();
-    }
+        function showRoute(targetId) {
+            const stationName = AppState.currentPlace?.station;
+            const routeData = stationRoutes[stationName];
+            const result = findPath(stationName, AppState.placeId, targetId);
+            const targetName = splitRouteName(getRouteNodeName(routeData.nodes[targetId], targetId)).main;
 
-    function renderGlobalNotice() {
-        if (noticeData.global && noticeData.global.trim() !== "") {
-            DOM.setText(UI.globalNoticeText, noticeData.global);
-            DOM.show(UI.globalNoticeBox);
-        }
-    }
+            RouteState.targetId = targetId;
+            UI.routeGroups.querySelectorAll('.route-target').forEach(btn => {
+                btn.setAttribute('aria-pressed', String(btn.dataset.routeTarget === targetId));
+            });
 
-    function renderLocalNotice() {
-        if (!AppState.currentPlace || !AppState.placeId) return;
-
-        DOM.hide(UI.stationNoticeText);
-        DOM.hide(UI.additionalText);
-        DOM.hide(UI.localNoticeBox);
-
-        const stationNotice = noticeData.stations?.[AppState.currentPlace.station];
-        const placeNotice = noticeData.places?.[AppState.placeId];
-        let hasLocalNotice = false;
-
-        if (stationNotice) {
-            DOM.setText(UI.stationNoticeText, stationNotice);
-            DOM.show(UI.stationNoticeText);
-            hasLocalNotice = true;
-        }
-        if (placeNotice) {
-            DOM.setText(UI.additionalText, placeNotice);
-            DOM.show(UI.additionalText);
-            hasLocalNotice = true;
-        }
-        if (hasLocalNotice) {
-            DOM.show(UI.localNoticeBox);
-        }
-    }
-
-    function renderPhone() {
-        const place = AppState.currentPlace;
-        if (place.phone) {
-            DOM.enableLink(UI.contactLink, `tel:${place.phone}`);
-        } else {
-            DOM.disableLink(UI.contactLink);
-        }
-    }
-
-    function renderStationInfoLink() {
-        if (!AppState.placeId || !UI.stationInfoLink) return;
-
-        const stationNo = String(AppState.placeId).slice(0, 3);
-
-        if (/^\d{3}$/.test(stationNo)) {
-            let lineNo = stationNo.charAt(0);
-            
-            // 700번대(7호선)의 경우 인천교통공사 시스템 규격인 807로 매핑
-            if (lineNo === '7') {
-                lineNo = '807';
+            UI.routeSteps.innerHTML = '';
+            if (!result || result.steps.length === 0) {
+                // 경로를 못 찾으면 alert 대신 카드 안에서 역무실 연결을 안내
+                UI.routeResultTitle.textContent = `${targetName}까지의 경로를 찾지 못했습니다.`;
+                const li = document.createElement('li');
+                li.className = 'text-sm text-slate-700 leading-relaxed';
+                li.textContent = '하단의 [역무실 전화연결]로 문의해 주세요.';
+                UI.routeSteps.appendChild(li);
+            } else {
+                UI.routeResultTitle.textContent = `${targetName}까지 이렇게 이동하세요`;
+                result.steps.forEach((step, idx) => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start gap-2.5';
+                    li.innerHTML = `
+                        <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0" aria-hidden="true">${idx + 1}</span>
+                        <span class="text-sm text-slate-800 font-semibold leading-relaxed pt-0.5"></span>`;
+                    li.lastElementChild.textContent = step;
+                    UI.routeSteps.appendChild(li);
+                });
             }
 
-            const targetUrl = `https://www.ictr.or.kr/main/subway/subwayStation.do?line_no=${lineNo}&station_no=${stationNo}`;
-            DOM.enableLink(UI.stationInfoLink, targetUrl);
-        } else {
-            DOM.disableLink(UI.stationInfoLink);
-        }
-    }
-
-    // 동선 길안내 카드 섹션 렌더링
-    function renderRouteSection() {
-        const stationName = AppState.currentPlace ? AppState.currentPlace.station : '';
-        if (!CONFIG.ENABLE_ROUTE_GUIDE || !stationName || typeof stationRoutes === 'undefined' || !stationRoutes[stationName]) {
-            DOM.hide(UI.routeSection);
-            return;
+            DOM.show(UI.routeResult);
+            UI.routeResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
 
-        renderRouteButtons(stationName);
-        DOM.show(UI.routeSection);
-    }
+        function clearRoute() {
+            RouteState.targetId = null;
+            UI.routeGroups?.querySelectorAll('.route-target').forEach(btn => btn.setAttribute('aria-pressed', 'false'));
+            DOM.hide(UI.routeResult);
+        }
 
-    function renderRouteButtons(stationName) {
-        const buttonsContainer = document.getElementById('route-buttons');
-        if (!buttonsContainer || !stationRoutes[stationName]) return;
+        function init() {
+            cacheElements();
+            bindEvents();
+            loadPlaceData();
+            render();
 
-        const routeData = stationRoutes[stationName];
-        const nodes = routeData.nodes;
-        
-        const targetNodes = Object.entries(nodes).filter(([id, name]) => {
-            const label = typeof name === 'string' ? name : (name.name || '');
-            return id.includes('EXIT') || id.includes('OFFICE') || id.includes('TOILET') || label.includes('출구') || label.includes('역무실') || label.includes('화장실');
-        });
-
-        if (targetNodes.length === 0) return;
-
-        buttonsContainer.innerHTML = targetNodes.map(([id, name]) => {
-            const label = typeof name === 'string' ? name : (name.name || id);
-            let icon = '🚪';
-            let bgClass = 'bg-white hover:bg-indigo-50 text-slate-700 border-slate-200';
-
-            if (id.includes('OFFICE') || label.includes('역무실')) {
-                icon = '📞';
-                bgClass = 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border-indigo-200';
-            } else if (id.includes('TOILET') || label.includes('화장실')) {
-                icon = '🚻';
-                bgClass = 'bg-amber-50 hover:bg-amber-100 text-amber-800 border-amber-200';
-            } else if (label.includes('5번 출구') || label.includes('6번 출구')) {
-                icon = '🚌';
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(scheduleLayout);
+            } else {
+                setTimeout(scheduleLayout, 50);
             }
-
-            return `<button onclick="navigateRoute('${id}')" class="px-2 py-2 ${bgClass} text-xs font-bold rounded-xl border shadow-sm transition-all cursor-pointer text-center truncate">${icon} ${label}</button>`;
-        }).join('');
-    }
-
-    function navigateRoute(targetId) {
-        if (!AppState.currentPlace || typeof findPath === 'undefined') return;
-
-        const stationName = AppState.currentPlace.station;
-        const startId = AppState.placeId;
-
-        const result = findPath(stationName, startId, targetId);
-        const box = document.getElementById('route-result-box');
-        const stepsEl = document.getElementById('route-steps');
-
-        if (!result || !box || !stepsEl) {
-            alert('선택하신 목적지의 경로를 산출할 수 없습니다.');
-            return;
         }
 
-        stepsEl.innerHTML = result.steps.map((s, idx) => `
-            <div class="flex items-start gap-2">
-                <span class="w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${idx + 1}</span>
-                <span>${s}</span>
-            </div>
-        `).join('');
-
-        box.classList.remove('hidden');
-    }
-
-    function init() {
-        cacheElements();
-        bindEvents();
-        loadPlaceData();
-        render();
-        
-        if (document.fonts && document.fonts.ready) {
-            document.fonts.ready.then(scheduleLayout);
-        } else {
-            setTimeout(scheduleLayout, 50);
-        }
-    }
-
-    window.addEventListener('DOMContentLoaded', init);
-</script>
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
 </body>
+
 </html>
