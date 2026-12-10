@@ -1218,18 +1218,20 @@
 
             if (images.length && UI.noticeImageBox) {
                 UI.noticeImageBox.innerHTML = '';
-                images.forEach(img => {
+                images.forEach(source => {
                     const card = document.createElement('figure');
                     card.className = 'glass-card rounded-3xl overflow-hidden p-1.5 m-0';
-                    img.removeAttribute('class');
+                    // 해석용 template에서 꺼낸 img를 그대로 옮기면 Safari(iPhone)가 이미지를 불러오지 않는 경우가 있어
+                    // 주소만 읽어 화면에서 새로 만듦
+                    const img = document.createElement('img');
                     img.className = 'block w-full h-auto rounded-[20px]';
-                    img.loading = 'lazy';
-                    if (!img.getAttribute('alt')) img.alt = '공지 이미지';
+                    img.alt = source.getAttribute('alt') || '공지 이미지';
                     // 이미지를 못 불러오면 빈 카드를 남기지 않음
                     img.addEventListener('error', () => {
                         card.remove();
                         if (!UI.noticeImageBox.children.length) DOM.hide(UI.noticeImageBox);
                     });
+                    img.src = source.getAttribute('src') || '';
                     card.appendChild(img);
                     UI.noticeImageBox.appendChild(card);
                 });

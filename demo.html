@@ -3320,18 +3320,20 @@
             [data.global, data.stations?.[place.station], data.places?.[id]].forEach(html => {
                 if (!html || !html.trim()) return;
                 const frag = sanitizePreviewHtml(html);
-                frag.querySelectorAll('img').forEach(img => {
-                    img.remove();
-                    img.removeAttribute('class');
+                frag.querySelectorAll('img').forEach(source => {
+                    source.remove();
+                    // template에서 꺼낸 img를 그대로 옮기면 Safari(iPhone)가 불러오지 않는 경우가 있어 새로 만듦
+                    const img = document.createElement('img');
                     img.className = 'block w-full h-auto rounded-xl border border-white';
-                    img.alt = img.alt || '공지 이미지';
-                    const src = img.getAttribute('src') || '';
+                    img.alt = source.getAttribute('alt') || '공지 이미지';
+                    const src = source.getAttribute('src') || '';
                     img.addEventListener('error', () => {
                         const msg = document.createElement('p');
                         msg.className = 'rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[11px] font-semibold px-3 py-2 break-all';
                         msg.textContent = `이미지를 불러올 수 없습니다: ${src}`;
                         img.replaceWith(msg);
                     });
+                    img.src = src;
                     imagesBox.appendChild(img);
                 });
                 const line = document.createElement('p');
