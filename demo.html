@@ -560,86 +560,145 @@
 
         <!-- 지도 좌표 매퍼 & GitHub 업로드 -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+            <!-- 장소 편집기: 한 건씩 추가·수정·삭제 + 도면 클릭으로 좌표 지정 (대량 입력은 위의 엑셀 붙여넣기) -->
+            <section aria-labelledby="place-editor-title" class="lg:col-span-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div>
-                        <h3 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                            <span class="material-symbols-outlined text-emerald-600">location_on</span>
-                            시각적 위치 좌표(x%, y%) 매퍼
+                        <h3 id="place-editor-title" class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-emerald-600" aria-hidden="true">edit_location_alt</span>
+                            장소 편집기 · 위치 좌표(x%, y%) 지정
                         </h3>
-                        <p class="text-xs text-slate-500">목록에서 대상을 선택 후 도면 위를 클릭하여 마커 위치와 아이콘 옵션을 지정합니다.</p>
+                        <p class="text-xs text-slate-500">목록에서 장소를 골라 정보를 고치고, 도면을 클릭해 마커 위치를 지정합니다. 여러 건을 한꺼번에 넣을 때는 위의 엑셀 붙여넣기를 쓰세요.</p>
                     </div>
-
-                    <div class="w-full sm:w-auto min-w-[240px]">
-                        <label for="parsed-items-select" class="sr-only">좌표를 설정할 대상</label>
-                        <select id="parsed-items-select" onchange="selectActiveMapperItem(this.value)" disabled
-                            class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl p-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                            <option value="">먼저 상단 데이터를 변환해 주세요</option>
-                        </select>
-                    </div>
+                    <button type="button" id="btn-place-new" onclick="addNewPlace()" disabled
+                        class="min-h-[40px] px-4 py-2 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl flex items-center gap-1.5 shadow-sm transition cursor-pointer">
+                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add_location_alt</span>
+                        새 장소 추가
+                    </button>
                 </div>
 
-                <div
-                    class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="font-bold text-slate-700">현재 대상: <span id="current-target-id"
-                                class="text-emerald-700 font-mono text-sm ml-1">-</span></div>
-                        <div id="coord-display"
-                            class="text-slate-500 font-mono bg-white px-2 py-1 rounded border border-slate-200">x: -, y:
-                            -</div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="flex items-center gap-1 whitespace-nowrap">
-                            <label for="marker-type-select" class="text-slate-600 font-medium">아이콘:</label>
-                            <select id="marker-type-select" onchange="changeMarkerOption()"
-                                class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2 py-1 focus:ring-1 focus:ring-emerald-500">
-                                <option value="pin">핀 (Pin)</option>
-                                <option value="beacon">비콘 (Beacon)</option>
-                                <option value="dot">원형 점 (Dot)</option>
-                                <option value="star">별 (Star)</option>
+                <div class="grid grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] gap-5">
+                    <!-- 왼쪽: 검색 · 역 필터 · 목록 -->
+                    <div class="flex flex-col gap-2 min-w-0">
+                        <label for="place-search" class="sr-only">장소 검색</label>
+                        <div class="relative">
+                            <span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-400" aria-hidden="true">search</span>
+                            <input id="place-search" type="search" placeholder="검색 (예: 가정 ES 3, 1번 출구)" oninput="renderPlaceList()"
+                                class="w-full min-h-[40px] pl-8 pr-3 bg-slate-50 border border-slate-300 text-xs text-slate-800 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <label for="place-station-filter" class="sr-only">역 필터</label>
+                            <select id="place-station-filter" onchange="renderPlaceList()"
+                                class="flex-1 min-h-[36px] bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl px-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <option value="">전체 역</option>
                             </select>
+                            <label class="flex items-center gap-1 text-[11px] font-semibold text-slate-600 whitespace-nowrap cursor-pointer">
+                                <input id="place-unmapped-only" type="checkbox" onchange="renderPlaceList()" class="accent-emerald-700"> 좌표 없음만
+                            </label>
+                        </div>
+                        <p id="place-list-count" class="text-[11px] text-slate-500" aria-live="polite"></p>
+                        <div id="place-list" role="listbox" aria-label="장소 목록" tabindex="-1"
+                            class="flex flex-col gap-1 max-h-[280px] lg:max-h-[640px] overflow-y-auto pr-1 scrollbar-custom">
+                            <p class="text-xs text-slate-500 p-3">먼저 상단 데이터를 변환하거나 불러와 주세요.</p>
+                        </div>
+                    </div>
+
+                    <!-- 오른쪽: 선택한 장소 정보 · 마커 · 도면 -->
+                    <div class="flex flex-col gap-4 min-w-0">
+                        <fieldset id="place-form" disabled class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-6 gap-3 disabled:opacity-50">
+                            <legend class="sr-only">선택한 장소 정보</legend>
+                            <div class="xl:col-span-2 flex flex-col gap-1">
+                                <label for="pf-station" class="text-[11px] font-bold text-slate-600">역명</label>
+                                <input id="pf-station" list="pf-station-options" autocomplete="off" class="min-h-[38px] bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 rounded-lg px-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div class="xl:col-span-2 flex flex-col gap-1">
+                                <label for="pf-id" class="text-[11px] font-bold text-slate-600">위치 ID</label>
+                                <input id="pf-id" autocomplete="off" spellcheck="false" class="min-h-[38px] bg-slate-50 border border-slate-300 text-xs font-mono font-semibold text-slate-800 rounded-lg px-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div class="xl:col-span-2 flex flex-col gap-1">
+                                <label for="pf-phone" class="text-[11px] font-bold text-slate-600">역무실 전화번호</label>
+                                <input id="pf-phone" inputmode="tel" autocomplete="off" placeholder="032-451-4311" class="min-h-[38px] bg-slate-50 border border-slate-300 text-xs font-mono text-slate-800 rounded-lg px-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-2 xl:col-span-4 flex flex-col gap-1">
+                                <label for="pf-title" class="text-[11px] font-bold text-slate-600">위치명 <span class="font-normal text-slate-500">(역명이 없으면 앞에 자동으로 붙음)</span></label>
+                                <input id="pf-title" autocomplete="off" class="min-h-[38px] bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 rounded-lg px-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-2 xl:col-span-2 flex flex-col gap-1">
+                                <label for="pf-image" class="text-[11px] font-bold text-slate-600">도면 파일 <span class="font-normal text-slate-500">(images/)</span></label>
+                                <input id="pf-image" list="pf-image-options" autocomplete="off" spellcheck="false" placeholder="211.jpg" class="min-h-[38px] bg-slate-50 border border-slate-300 text-xs font-mono text-slate-800 rounded-lg px-2.5 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                            </div>
+                            <datalist id="pf-station-options"></datalist>
+                            <datalist id="pf-image-options"></datalist>
+                            <div class="sm:col-span-2 xl:col-span-6 flex flex-wrap items-center justify-between gap-2">
+                                <p id="place-form-msg" role="status" class="text-[11px] font-semibold text-slate-500 min-h-[16px]"></p>
+                                <button type="button" id="btn-place-delete" onclick="deleteActivePlace()"
+                                    class="min-h-[36px] px-3 text-xs font-bold text-rose-700 hover:text-white hover:bg-rose-600 border border-rose-200 rounded-lg flex items-center gap-1 transition cursor-pointer">
+                                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">delete</span> 이 장소 삭제
+                                </button>
+                            </div>
+                        </fieldset>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="font-bold text-slate-700">현재 대상: <span id="current-target-id"
+                                        class="text-emerald-700 font-mono text-sm ml-1">-</span></div>
+                                <div id="coord-display"
+                                    class="text-slate-600 font-mono bg-white px-2 py-1 rounded border border-slate-200">x: -, y: -</div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-3">
+                                <div class="flex items-center gap-1 whitespace-nowrap">
+                                    <label for="marker-type-select" class="text-slate-600 font-medium">아이콘:</label>
+                                    <select id="marker-type-select" onchange="changeMarkerOption()"
+                                        class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2 py-1 focus:ring-1 focus:ring-emerald-500">
+                                        <option value="pin">핀 (Pin)</option>
+                                        <option value="beacon">비콘 (Beacon)</option>
+                                        <option value="dot">원형 점 (Dot)</option>
+                                        <option value="star">별 (Star)</option>
+                                    </select>
+                                </div>
+
+                                <div class="flex items-center gap-1 whitespace-nowrap">
+                                    <label for="marker-color-select" class="text-slate-600 font-medium">색상:</label>
+                                    <select id="marker-color-select" onchange="changeMarkerOption()"
+                                        class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2 py-1 focus:ring-1 focus:ring-emerald-500">
+                                        <option value="red">Red (빨강)</option>
+                                        <option value="blue">Blue (파랑)</option>
+                                        <option value="green">Green (초록)</option>
+                                        <option value="purple">Purple (보라)</option>
+                                        <option value="amber">Amber (주황)</option>
+                                        <option value="line7">7호선 (#747F00)</option>
+                                    </select>
+                                </div>
+                            </div>
                         </div>
 
-                        <div class="flex items-center gap-1 whitespace-nowrap">
-                            <label for="marker-color-select" class="text-slate-600 font-medium">색상:</label>
-                            <select id="marker-color-select" onchange="changeMarkerOption()"
-                                class="bg-white border border-slate-300 text-slate-700 text-xs rounded-lg px-2 py-1 focus:ring-1 focus:ring-emerald-500">
-                                <option value="red">Red (빨강)</option>
-                                <option value="blue">Blue (파랑)</option>
-                                <option value="green">Green (초록)</option>
-                                <option value="purple">Purple (보라)</option>
-                                <option value="amber">Amber (주황)</option>
-                                <option value="line7">7호선 (#747F00)</option>
-                            </select>
+                        <div
+                            class="relative w-full bg-slate-900 rounded-xl overflow-hidden min-h-[360px] flex items-center justify-center border border-slate-800">
+                            <div id="map-placeholder" class="text-center p-6 text-slate-300 space-y-2">
+                                <span class="material-symbols-outlined text-4xl text-slate-500" aria-hidden="true">map</span>
+                                <p id="map-placeholder-text" class="text-xs">목록에서 장소를 선택하면 도면이 자동으로 표시됩니다.</p>
+                                <label
+                                    class="inline-block mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer border border-slate-700 transition">
+                                    수동 지도 파일 선택
+                                    <input type="file" accept="image/*" class="sr-only" onchange="loadMapImageManual(event)">
+                                </label>
+                            </div>
+
+                            <div id="map-wrapper" class="relative hidden inline-block cursor-crosshair select-none">
+                                <img id="map-img-element" src="" alt="도면 지도" onclick="handleMapClick(event)"
+                                    class="max-w-full h-auto block max-h-[600px] object-contain">
+                                <div id="map-marker"
+                                    class="absolute hidden pointer-events-none transition-all duration-150 z-20 -translate-x-1/2 -translate-y-full">
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
+            </section>
 
-                <div
-                    class="relative w-full bg-slate-900 rounded-xl overflow-hidden min-h-[360px] flex items-center justify-center border border-slate-800">
-                    <div id="map-placeholder" class="text-center p-6 text-slate-300 space-y-2">
-                        <span class="material-symbols-outlined text-4xl text-slate-500" aria-hidden="true">map</span>
-                        <p id="map-placeholder-text" class="text-xs">위치 코드를 선택하면 지도가 자동으로 표시됩니다.</p>
-                        <label
-                            class="inline-block mt-2 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg text-xs font-medium cursor-pointer border border-slate-700 transition">
-                            수동 지도 파일 선택
-                            <input type="file" accept="image/*" class="sr-only" onchange="loadMapImageManual(event)">
-                        </label>
-                    </div>
-
-                    <div id="map-wrapper" class="relative hidden inline-block cursor-crosshair select-none">
-                        <img id="map-img-element" src="" alt="도면 지도" onclick="handleMapClick(event)"
-                            class="max-w-full h-auto block max-h-[600px] object-contain">
-                        <div id="map-marker"
-                            class="absolute hidden pointer-events-none transition-all duration-150 z-20 -translate-x-1/2 -translate-y-full">
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- GitHub 커밋 & 소스코드 미리보기 -->
-            <div class="lg:col-span-4 space-y-4">
+            <!-- GitHub 커밋 & 소스코드 미리보기 (편집기 아래, 나란히) -->
+            <div class="lg:col-span-12 grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
                 <div class="bg-slate-900 text-white rounded-2xl shadow-md border border-slate-800 p-5 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                         <h3 class="text-sm font-bold flex items-center gap-2">
@@ -2060,31 +2119,314 @@
             document.getElementById('station-count').innerText = `${stations.size} 개`;
         }
 
+        // ==========================================
+        // 장소 편집기 (한 건씩 추가·수정·삭제, 대량 입력은 엑셀 붙여넣기)
+        // ==========================================
+
         function populateDataSelectBox() {
-            const selectBox = document.getElementById('parsed-items-select');
-            const ids = Object.keys(AppState.parsedData);
-            if (ids.length > 0) {
-                selectBox.innerHTML = '<option value="">좌표를 설정할 대상을 선택해 주세요</option>' +
-                    ids.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(id)} (${escapeHtml(AppState.parsedData[id].title)})</option>`).join('');
-                selectBox.disabled = false;
-            } else {
-                selectBox.innerHTML = '<option value="">먼저 상단 데이터를 변환해 주세요</option>';
-                selectBox.disabled = true;
+            renderPlaceStationFilter();
+            renderPlaceFormOptions();
+            renderPlaceList();
+            document.getElementById('btn-place-new').disabled = false;
+            if (AppState.converterActiveId && !AppState.parsedData[AppState.converterActiveId]) {
+                selectActiveMapperItem('');
             }
         }
 
-        function selectActiveMapperItem(id) {
+        function renderPlaceStationFilter() {
+            const select = document.getElementById('place-station-filter');
+            const current = select.value;
+            const stations = [...new Set(Object.values(AppState.parsedData).map(p => p.station).filter(Boolean))];
+            select.innerHTML = '<option value="">전체 역</option>' + stations.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
+            if (stations.includes(current)) select.value = current;
+        }
+
+        // 역명·도면 파일 자동완성 후보
+        function renderPlaceFormOptions() {
+            const items = Object.values(AppState.parsedData);
+            document.getElementById('pf-station-options').innerHTML = [...new Set(items.map(p => p.station).filter(Boolean))].map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+            document.getElementById('pf-image-options').innerHTML = [...new Set(items.map(p => p.image_name).filter(Boolean))].map(v => `<option value="${escapeHtml(v)}"></option>`).join('');
+        }
+
+        function getVisiblePlaceIds() {
+            const words = document.getElementById('place-search').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+            const station = document.getElementById('place-station-filter').value;
+            const unmappedOnly = document.getElementById('place-unmapped-only').checked;
+            return Object.keys(AppState.parsedData).filter(id => {
+                const p = AppState.parsedData[id];
+                if (station && p.station !== station) return false;
+                if (unmappedOnly && AppState.coordinates[id]) return false;
+                const hay = `${id} ${p.title} ${p.station}`.toLowerCase();
+                return words.every(w => hay.includes(w));
+            });
+        }
+
+        function renderPlaceList() {
+            const listEl = document.getElementById('place-list');
+            const total = Object.keys(AppState.parsedData).length;
+            const ids = getVisiblePlaceIds();
+            const activeId = AppState.converterActiveId;
+
+            document.getElementById('place-list-count').textContent = total ? `${ids.length}건 표시 / 전체 ${total}건` : '';
+
+            if (!total) {
+                listEl.innerHTML = '<p class="text-xs text-slate-500 p-3">먼저 상단 데이터를 변환하거나 불러와 주세요.</p>';
+                return;
+            }
+            if (!ids.length) {
+                listEl.innerHTML = '<p class="text-xs text-slate-500 p-3">조건에 맞는 장소가 없습니다.</p>';
+                return;
+            }
+
+            const focusIndex = Math.max(0, ids.indexOf(activeId));
+            listEl.innerHTML = ids.map((id, i) => {
+                const p = AppState.parsedData[id];
+                const selected = id === activeId;
+                const mapped = !!AppState.coordinates[id];
+                return `
+                    <button type="button" role="option" aria-selected="${selected}" tabindex="${i === focusIndex ? 0 : -1}" data-place-id="${escapeHtml(id)}"
+                        class="w-full text-left px-3 py-2 rounded-xl border transition-colors cursor-pointer ${selected ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-slate-200 hover:border-slate-400'}">
+                        <span class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.title || '(위치명 없음)')}</span>
+                            ${mapped ? '' : '<span class="shrink-0 text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">좌표 없음</span>'}
+                        </span>
+                        <span class="block text-[11px] font-mono text-slate-500">${escapeHtml(id)}</span>
+                    </button>`;
+            }).join('');
+            listEl.querySelectorAll('[data-place-id]').forEach(btn => {
+                btn.addEventListener('click', () => selectActiveMapperItem(btn.dataset.placeId, { focusList: true }));
+            });
+        }
+
+        function bindPlaceEditor() {
+            // 목록: ↑↓ 로 이동하며 선택
+            document.getElementById('place-list').addEventListener('keydown', (e) => {
+                if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+                const buttons = [...document.querySelectorAll('#place-list [data-place-id]')];
+                const current = buttons.indexOf(document.activeElement);
+                if (current < 0) return;
+                e.preventDefault();
+                let next = current;
+                if (e.key === 'ArrowUp') next = Math.max(0, current - 1);
+                if (e.key === 'ArrowDown') next = Math.min(buttons.length - 1, current + 1);
+                if (e.key === 'Home') next = 0;
+                if (e.key === 'End') next = buttons.length - 1;
+                selectActiveMapperItem(buttons[next].dataset.placeId, { focusList: true });
+            });
+
+            document.getElementById('pf-station').addEventListener('change', (e) => updatePlaceField('station', e.target));
+            document.getElementById('pf-title').addEventListener('change', (e) => updatePlaceField('title', e.target));
+            document.getElementById('pf-phone').addEventListener('change', (e) => updatePlaceField('phone', e.target));
+            document.getElementById('pf-image').addEventListener('change', (e) => updatePlaceField('image_name', e.target));
+            document.getElementById('pf-id').addEventListener('change', (e) => renameActivePlace(e.target));
+        }
+
+        function setPlaceFormMessage(text, tone = 'info') {
+            const el = document.getElementById('place-form-msg');
+            el.textContent = text || '';
+            el.className = `text-[11px] font-semibold min-h-[16px] ${tone === 'error' ? 'text-rose-700' : tone === 'warn' ? 'text-amber-800' : 'text-slate-500'}`;
+        }
+
+        function markPlaceField(input, ok) {
+            input.setAttribute('aria-invalid', String(!ok));
+            input.classList.toggle('!border-rose-500', !ok);
+            input.classList.toggle('!bg-rose-50', !ok);
+        }
+
+        function fillPlaceForm(id) {
+            const form = document.getElementById('place-form');
+            const p = id ? AppState.parsedData[id] : null;
+            form.disabled = !p;
+            const values = { 'pf-station': p?.station, 'pf-id': id, 'pf-title': p?.title, 'pf-phone': p?.phone, 'pf-image': p?.image_name };
+            Object.entries(values).forEach(([fieldId, v]) => {
+                const input = document.getElementById(fieldId);
+                input.value = v || '';
+                markPlaceField(input, true);
+            });
+            setPlaceFormMessage(p ? '' : '목록에서 장소를 선택하거나 [새 장소 추가]를 누르세요.');
+        }
+
+        // 위치명 규칙: 역명이 들어 있으면 그대로, 없으면 앞에 붙임 (엑셀 변환과 같은 규칙)
+        function withStationPrefix(title, station) {
+            const t = (title || '').trim();
+            if (!station || !t) return t;
+            return t.includes(station) ? t : `${station} ${t}`;
+        }
+
+        function updatePlaceField(field, input) {
+            const id = AppState.converterActiveId;
+            const p = AppState.parsedData[id];
+            if (!p) return;
+            let value = input.value.trim();
+
+            if ((field === 'station' || field === 'title') && !value) {
+                markPlaceField(input, false);
+                setPlaceFormMessage(field === 'station' ? '역명은 비워 둘 수 없습니다.' : '위치명은 비워 둘 수 없습니다.', 'error');
+                input.focus();
+                return;
+            }
+
+            if (field === 'station') {
+                // 위치명 앞의 옛 역명을 새 역명으로 바꾸고, 없으면 붙임
+                const oldStation = p.station;
+                p.station = value;
+                const title = oldStation && p.title.startsWith(oldStation) ? value + p.title.slice(oldStation.length) : p.title;
+                p.title = withStationPrefix(title, value);
+                document.getElementById('pf-title').value = p.title;
+            } else if (field === 'title') {
+                p.title = withStationPrefix(value, p.station);
+                input.value = p.title;
+            } else if (field === 'phone') {
+                p.phone = value;
+            } else if (field === 'image_name') {
+                if (value && !/\.(jpe?g|png|webp|gif)$/i.test(value)) value += '.jpg';
+                p.image_name = value;
+                input.value = value;
+                AppState.manualDataUrl = null;
+                if (value) loadMapImageAuto(value);
+            }
+
+            markPlaceField(input, true);
+            if (field === 'phone' && value && !/^\d{2,4}-\d{3,4}-\d{4}$/.test(value)) {
+                setPlaceFormMessage('전화번호 형식을 확인해 주세요. (예: 032-451-4311)', 'warn');
+            } else if (field !== 'image_name') {
+                setPlaceFormMessage('변경 사항이 아래 코드에 반영되었습니다. GitHub에 푸시해야 저장됩니다.');
+            }
+            commitPlaceEdit();
+        }
+
+        function renameActivePlace(input) {
+            const oldId = AppState.converterActiveId;
+            const newId = input.value.trim();
+            if (!oldId || newId === oldId) return;
+
+            if (!/^[A-Za-z0-9_-]+$/.test(newId)) {
+                markPlaceField(input, false);
+                setPlaceFormMessage('위치 ID는 영문·숫자·_·- 만 쓸 수 있습니다.', 'error');
+                return;
+            }
+            if (AppState.parsedData[newId]) {
+                markPlaceField(input, false);
+                setPlaceFormMessage(`'${newId}'는 이미 있는 위치 ID입니다.`, 'error');
+                return;
+            }
+
+            // 순서를 유지하며 키만 바꿈
+            AppState.parsedData = Object.fromEntries(Object.entries(AppState.parsedData).map(([k, v]) => [k === oldId ? newId : k, v]));
+            if (AppState.coordinates[oldId]) {
+                AppState.coordinates[newId] = AppState.coordinates[oldId];
+                delete AppState.coordinates[oldId];
+            }
+            AppState.converterActiveId = newId;
+            markPlaceField(input, true);
+            setPlaceFormMessage(`위치 ID를 ${oldId} → ${newId}로 바꿨습니다. 이미 붙어 있는 QR 코드는 옛 ID를 가리키니 주의하세요.`, 'warn');
+            commitPlaceEdit();
+            document.getElementById('current-target-id').innerText = newId;
+        }
+
+        // 편집 내용을 코드 미리보기·엑셀 입력란·요약·목록에 반영
+        function commitPlaceEdit() {
+            generateDataOutput();
+            updateDataSummary();
+            syncExcelFromParsed();
+            renderPlaceStationFilter();
+            renderPlaceFormOptions();
+            renderPlaceList();
+            if (typeof renderNoticeKeyOptions === 'function') { renderNoticeKeyOptions(); validateNoticeKeys(); }
+        }
+
+        function syncExcelFromParsed() {
+            document.getElementById('excel-input').value = Object.entries(AppState.parsedData).map(([id, p]) =>
+                `${p.station}\t${id}\t${p.title}\t${p.phone}\t${(p.image_name || '').replace(/\.jpg$/i, '')}`
+            ).join('\n');
+        }
+
+        // 같은 접두어의 다음 번호 제안 (211ES018 → 211ES019, 빈 번호는 건너뜀)
+        function suggestNextPlaceId(refId) {
+            const m = String(refId || '').match(/^(.*?)(\d+)$/);
+            if (!m) return '';
+            const [, prefix, digits] = m;
+            const nums = Object.keys(AppState.parsedData)
+                .map(id => id.match(/^(.*?)(\d+)$/))
+                .filter(x => x && x[1] === prefix)
+                .map(x => Number(x[2]));
+            let next = Math.max(...nums, Number(digits)) + 1;
+            let candidate = prefix + String(next).padStart(digits.length, '0');
+            while (AppState.parsedData[candidate]) candidate = prefix + String(++next).padStart(digits.length, '0');
+            return candidate;
+        }
+
+        function addNewPlace() {
+            const activeId = AppState.converterActiveId;
+            const filterStation = document.getElementById('place-station-filter').value;
+            const refId = activeId || Object.keys(AppState.parsedData).find(id => !filterStation || AppState.parsedData[id].station === filterStation) || '';
+            const base = AppState.parsedData[refId] || {};
+
+            let newId = suggestNextPlaceId(refId);
+            if (!newId) {
+                newId = prompt('새 장소의 위치 ID를 입력하세요 (예: 211ES019):', '');
+                if (newId === null) return;
+                newId = newId.trim();
+            }
+            if (!/^[A-Za-z0-9_-]+$/.test(newId) || AppState.parsedData[newId]) {
+                alert(newId && AppState.parsedData[newId] ? `'${newId}'는 이미 있는 위치 ID입니다.` : '위치 ID는 영문·숫자·_·- 만 쓸 수 있습니다.');
+                return;
+            }
+
+            const item = { station: base.station || filterStation || '', title: '', phone: base.phone || '', image_name: base.image_name || '' };
+
+            // 같은 접두어 묶음의 맨 뒤에 넣어 목록·코드에서 비슷한 장소끼리 모이게
+            const prefix = (newId.match(/^(.*?)\d+$/) || [, newId])[1];
+            const entries = Object.entries(AppState.parsedData);
+            let insertAt = entries.length;
+            entries.forEach(([id], i) => { if (prefix && id.startsWith(prefix)) insertAt = i + 1; });
+            entries.splice(insertAt, 0, [newId, item]);
+            AppState.parsedData = Object.fromEntries(entries);
+
+            // 새 장소가 목록에 보이도록 검색·필터 정리
+            document.getElementById('place-search').value = '';
+            document.getElementById('place-unmapped-only').checked = false;
+            commitPlaceEdit();
+            if (item.station) document.getElementById('place-station-filter').value = item.station;
+            selectActiveMapperItem(newId);
+
+            setPlaceFormMessage(`새 장소 ${newId}를 만들었습니다. 위치명을 입력하고 도면을 클릭해 위치를 지정하세요.`, 'warn');
+            markPlaceField(document.getElementById('pf-title'), false);
+            document.getElementById('pf-title').focus();
+        }
+
+        function deleteActivePlace() {
+            const id = AppState.converterActiveId;
+            const p = AppState.parsedData[id];
+            if (!p) return;
+            if (!confirm(`${id} (${p.title || '위치명 없음'})을(를) 삭제할까요?\n좌표도 함께 삭제됩니다. GitHub에 푸시하기 전까지는 '현재 메모리 data.js 불러오기'로 되돌릴 수 있습니다.`)) return;
+
+            const visible = getVisiblePlaceIds();
+            const idx = visible.indexOf(id);
+            const nextId = visible[idx + 1] || visible[idx - 1] || '';
+
+            delete AppState.parsedData[id];
+            delete AppState.coordinates[id];
+            commitPlaceEdit();
+            selectActiveMapperItem(nextId);
+            setPlaceFormMessage(`${id}를 삭제했습니다.`, 'warn');
+        }
+
+        function selectActiveMapperItem(id, options = {}) {
             AppState.converterActiveId = id || null;
 
             const targetLabel = document.getElementById('current-target-id');
             const coordDisplay = document.getElementById('coord-display');
             const marker = document.getElementById('map-marker');
-            const selectBox = document.getElementById('parsed-items-select');
             const typeSelect = document.getElementById('marker-type-select');
             const colorSelect = document.getElementById('marker-color-select');
 
-            if (selectBox && selectBox.value !== (id || "")) {
-                selectBox.value = id || "";
+            renderPlaceList();
+            fillPlaceForm(AppState.converterActiveId);
+            const btn = AppState.converterActiveId && document.querySelector(`#place-list [data-place-id="${CSS.escape(AppState.converterActiveId)}"]`);
+            if (btn) {
+                btn.scrollIntoView({ block: 'nearest' });
+                if (options.focusList) btn.focus({ preventScroll: true });
             }
 
             if (!AppState.converterActiveId) {
@@ -2123,9 +2465,11 @@
             const placeholderText = document.getElementById("map-placeholder-text");
             const wrapper = document.getElementById("map-wrapper");
 
+            const imageField = document.getElementById('pf-image');
             imgEl.onload = function () {
                 placeholder.classList.add("hidden");
                 wrapper.classList.remove("hidden");
+                if (imageField) markPlaceField(imageField, true);
             };
 
             imgEl.onerror = function () {
@@ -2133,6 +2477,10 @@
                 placeholder.classList.remove("hidden");
                 if (placeholderText) {
                     placeholderText.innerText = `'${imgPath}' 파일이 없습니다. 수동으로 이미지를 등록해 주세요.`;
+                }
+                if (imageField) {
+                    markPlaceField(imageField, false);
+                    setPlaceFormMessage(`'${imgPath}' 파일이 없습니다. 파일 이름을 확인하거나 images/ 에 도면을 올려 주세요.`, 'warn');
                 }
             };
 
@@ -2231,7 +2579,7 @@
 
         function handleMapClick(event) {
             if (!AppState.converterActiveId) {
-                alert("좌표를 지정할 대상을 상단 드롭다운에서 먼저 선택해 주세요.");
+                alert("좌표를 지정할 장소를 왼쪽 목록에서 먼저 선택해 주세요.");
                 return;
             }
 
@@ -2264,6 +2612,7 @@
             document.getElementById("coord-display").innerText = `x: ${xPercent}%, y: ${yPercent}% (${selectedType}/${selectedColor})`;
             generateDataOutput();
             updateDataSummary();
+            renderPlaceList();
         }
 
         function generateDataOutput() {
@@ -2311,6 +2660,11 @@
             const pushBtn = document.getElementById('btn-push-data');
             const commitMsg = document.getElementById('commit-msg-data').value.trim() || 'Update data.js';
             const codeContent = generateDataOutput();
+
+            const incomplete = Object.entries(AppState.parsedData).filter(([, p]) => !p.station || !p.title || !p.image_name).map(([id]) => id);
+            if (incomplete.length && !confirm(`역명·위치명·도면 파일이 비어 있는 장소가 있습니다:\n${incomplete.join(', ')}\n\n그래도 푸시할까요?`)) {
+                return;
+            }
 
             try {
                 pushBtn.disabled = true;
@@ -2706,6 +3060,7 @@
                 }
                 buildPrintSelects();
                 bindSignPlaceEditing();
+                bindPlaceEditor();
                 bindArrowNavigation();
 
                 parseAndApplyPlaceDataObject(placeData);
