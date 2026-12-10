@@ -283,13 +283,16 @@
                             (OFF)</span>
                     </div>
                     <label class="relative inline-flex items-center cursor-pointer select-none min-h-[32px]">
-                        <input type="checkbox" id="route-preview-toggle" aria-label="경로 안내 미리보기 (route.html로 미리보기)" onchange="toggleRoutePreview(this.checked)"
+                        <input type="checkbox" id="route-preview-toggle" aria-label="경로 안내 테스트 (미리보기·QR을 route.html로)" onchange="toggleRoutePreview(this.checked)"
                             class="sr-only peer">
                         <div
                             class="w-9 h-5 bg-slate-300 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-indigo-600 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500">
                         </div>
                     </label>
                 </div>
+                <p id="route-test-note" class="hidden w-full text-left text-[11px] font-semibold text-amber-800 bg-amber-100 rounded-lg px-2 py-1.5 leading-snug">
+                    켜져 있는 동안 QR 코드·표지판도 route.html로 연결됩니다.
+                </p>
             </div>
         </section>
 
@@ -346,6 +349,13 @@
                     <span class="text-xs text-slate-300 font-medium">원하는 역과 위치를 선택 후 바로 인쇄할 수 있습니다. (A4 가로 1페이지
                         맞춤)</span>
                 </div>
+            </div>
+
+            <!-- 경로 안내 테스트 중 경고 (인쇄되지 않음) -->
+            <div id="route-test-warning" role="status"
+                class="hidden flex items-start gap-2 px-3 py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-bold leading-snug">
+                <span class="material-symbols-outlined !text-[18px] shrink-0" aria-hidden="true">warning</span>
+                <span>'경로 안내' 토글이 켜져 있어 이 표지판의 QR은 <code class="font-mono">route.html</code>(테스트 페이지)로 연결됩니다. 실제 부착용은 데이터 현황 탭에서 토글을 끄고 인쇄하세요.</span>
             </div>
 
             <!-- 2행: 선택 드롭다운 및 버튼 요소 (아랫줄 고정 배치) -->
@@ -902,9 +912,9 @@
     <!-- 스크립트 애플리케이션 로직 -->
     <script>
         const CONFIG = {
-            // 휴대폰 미리보기·'이동' 링크에 여는 페이지 (경로 안내 미리보기 토글로 route.html 전환)
+            // 휴대폰 미리보기·'이동' 링크·QR 코드·표지판이 여는 페이지
+            // ('경로 안내' 토글을 켜면 route.html — QR로 실제 휴대폰에서 시험하기 위함. 켜져 있을 때는 화면·표지판에 표시)
             PREVIEW_FILE: 'index.html',
-            // QR 코드·표지판이 가리키는 페이지: 실제로 부착되므로 토글과 무관하게 항상 운영 페이지
             QR_FILE: 'index.html',
             IMAGE_PATH: 'images/'
         };
@@ -1212,6 +1222,10 @@
                 return;
             }
 
+            if (AppState.isRoutePreview && !confirm(`'경로 안내' 토글이 켜져 있어 모든 QR이 ${CONFIG.QR_FILE}(테스트 페이지)로 연결됩니다.\n\n실제 부착용이면 토글을 끄고 다시 받아 주세요. 테스트용으로 계속 받을까요?`)) {
+                return;
+            }
+
             const btn = btnElement || document.querySelector('button[onclick="downloadAllQR(this)"]');
             const originalHTML = btn ? btn.innerHTML : `<span class="material-symbols-outlined text-[15px]">download</span><span>QR 전체 다운로드</span>`;
 
@@ -1235,7 +1249,7 @@
                 const blob = await zip.generateAsync({ type: "blob" });
                 const a = document.createElement("a");
                 a.href = URL.createObjectURL(blob);
-                a.download = "QR코드.zip";
+                a.download = CONFIG.QR_FILE === 'index.html' ? 'QR코드.zip' : `QR코드_${CONFIG.QR_FILE.replace(/\.html$/, '')}.zip`;
                 a.click();
                 URL.revokeObjectURL(a.href);
             } catch (e) {
@@ -1547,11 +1561,15 @@
             if (label) label.innerText = url;
         }
 
-        // 휴대폰 미리보기를 경로 안내 포함 페이지(route.html)로 전환 — QR 코드에는 영향 없음
+        // 휴대폰 미리보기·QR·표지판을 경로 안내 포함 페이지(route.html)로 전환 (QR로 실제 휴대폰에서 시험)
         function toggleRoutePreview(enabled) {
             AppState.isRoutePreview = enabled;
             try { localStorage.setItem('route_preview_2line', enabled ? 'true' : 'false'); } catch (e) { /* 저장 불가 환경 무시 */ }
             CONFIG.PREVIEW_FILE = enabled ? 'route.html' : 'index.html';
+            CONFIG.QR_FILE = CONFIG.PREVIEW_FILE;
+            document.getElementById('route-test-warning')?.classList.toggle('hidden', !enabled);
+            document.getElementById('route-test-note')?.classList.toggle('hidden', !enabled);
+            if (AppState.activeTab === 'print' && AppState.activeId) updateSignage(AppState.activeId);
 
             const toggleInput = document.getElementById('route-preview-toggle');
             const badgeEl = document.getElementById('route-preview-badge');
@@ -1725,7 +1743,8 @@
             let formattedPhone = rawPhone.replace(/^(\d{3})-(\d{3,4})-(\d{4})$/, '$1) $2-$3');
             if (phoneEl) phoneEl.innerText = formattedPhone || rawPhone;
 
-            if (badgeEl) badgeEl.innerText = `ID: ${id}`;
+            // 테스트 페이지로 연결되는 QR이면 인쇄된 표지판에서도 알아볼 수 있게 표시
+            if (badgeEl) badgeEl.innerText = CONFIG.QR_FILE === 'index.html' ? `ID: ${id}` : `ID: ${id} · ${CONFIG.QR_FILE.replace(/\.html$/, '')}`;
 
             const targetMobileUrl = new URL(`${CONFIG.PREVIEW_FILE}?id=${id}`, window.location.href).href;
             const targetQrUrl = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
