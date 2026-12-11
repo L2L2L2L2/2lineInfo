@@ -209,6 +209,10 @@
 
         /* 움직임 줄이기 설정 존중 */
         /* 움직임 줄이기 설정: 반복·이동 애니메이션만 끄고 상태 변화(열림/닫힘)는 페이드로 유지 */
+        /* 공지 이미지 회전목마: 스크롤바 숨김 */
+        .notice-track { scrollbar-width: none; overscroll-behavior-x: contain; }
+        .notice-track::-webkit-scrollbar { display: none; }
+
         @media (prefers-reduced-motion: reduce) {
             body {
                 animation: none;
@@ -1372,28 +1376,170 @@
                 DOM.show(UI.noticeBox);
             }
 
-            if (images.length && UI.noticeImageBox) {
-                UI.noticeImageBox.innerHTML = '';
-                images.forEach(source => {
-                    const card = document.createElement('figure');
-                    card.className = 'glass-card rounded-3xl overflow-hidden p-1.5 m-0';
-                    // 해석용 template에서 꺼낸 img를 그대로 옮기면 Safari(iPhone)가 이미지를 불러오지 않는 경우가 있어
-                    // 주소만 읽어 화면에서 새로 만듦
-                    const img = document.createElement('img');
-                    img.className = 'block w-full h-auto rounded-[20px]';
-                    img.alt = source.getAttribute('alt') || '공지 이미지';
-                    // 이미지를 못 불러오면 빈 카드를 남기지 않음
-                    img.addEventListener('error', () => {
-                        card.remove();
-                        if (!UI.noticeImageBox.children.length) DOM.hide(UI.noticeImageBox);
-                    });
-                    img.src = source.getAttribute('src') || '';
-                    card.appendChild(img);
-                    UI.noticeImageBox.appendChild(card);
-                });
-                DOM.show(UI.noticeImageBox);
-            }
+            // 해석용 template에서 꺼낸 img를 그대로 옮기면 Safari(iPhone)가 이미지를 불러오지 않는 경우가 있어
+            // 주소만 읽어 화면에서 새로 만듦
+            NoticeCarousel.failed.clear();
+            renderNoticeImages(images.map(source => ({
+                src: source.getAttribute('src') || '',
+                alt: source.getAttribute('alt') || '공지 이미지'
+            })).filter(item => item.src));
         }
+
+        // ---------- 공지 이미지: 1장은 그대로, 2장 이상은 옆으로 넘어가는 회전목마 ----------
+        const NoticeCarousel = {
+            INTERVAL: 5000,       // 자동으로 넘어가는 간격
+            RESUME_DELAY: 8000,   // 손으로 넘긴 뒤 자동 넘김을 다시 시작하기까지
+            items: [], failed: new Set(), index: 0,
+            timer: null, resumeTimer: null,
+            userPaused: false, hover: false,
+            track: null, dots: [], pauseBtn: null
+        };
+
+        function stopNoticeCarousel() {
+            clearInterval(NoticeCarousel.timer);
+            clearTimeout(NoticeCarousel.resumeTimer);
+            NoticeCarousel.timer = null;
+        }
+
+        function prefersReducedMotion() {
+            return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        }
+
+        function startNoticeCarousel() {
+            stopNoticeCarousel();
+            const c = NoticeCarousel;
+            if (c.items.length < 2 || c.userPaused || c.hover || document.hidden) return;
+            c.timer = setInterval(() => goToNoticeSlide(c.index + 1), c.INTERVAL);
+        }
+
+        // 손으로 넘기거나 점을 누르면 잠시 멈췄다가 다시 자동 넘김
+        function holdNoticeCarousel() {
+            stopNoticeCarousel();
+            NoticeCarousel.resumeTimer = setTimeout(startNoticeCarousel, NoticeCarousel.RESUME_DELAY);
+        }
+
+        function goToNoticeSlide(i) {
+            const c = NoticeCarousel;
+            if (!c.track || !c.items.length) return;
+            c.index = (i + c.items.length) % c.items.length;
+            const slide = c.track.children[c.index];
+            if (slide) c.track.scrollTo({ left: slide.offsetLeft, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+            updateNoticeDots();
+        }
+
+        function updateNoticeDots() {
+            const c = NoticeCarousel;
+            c.dots.forEach((dot, i) => {
+                const active = i === c.index;
+                dot.setAttribute('aria-current', active ? 'true' : 'false');
+                dot.firstElementChild.className = `block h-2 rounded-full transition-all ${active ? 'w-5 bg-slate-700' : 'w-2 bg-slate-300'}`;
+            });
+            if (c.track) [...c.track.children].forEach((slide, i) => slide.setAttribute('aria-hidden', String(i !== c.index)));
+        }
+
+        function updateNoticePauseButton() {
+            const c = NoticeCarousel;
+            if (!c.pauseBtn) return;
+            c.pauseBtn.setAttribute('aria-label', c.userPaused ? '공지 이미지 자동 넘김 시작' : '공지 이미지 자동 넘김 멈춤');
+            c.pauseBtn.innerHTML = `<span class="material-symbols-outlined text-[18px]" aria-hidden="true">${c.userPaused ? 'play_arrow' : 'pause'}</span>`;
+        }
+
+        function renderNoticeImages(items) {
+            const c = NoticeCarousel;
+            const box = UI.noticeImageBox;
+            stopNoticeCarousel();
+            if (!box) return;
+            box.innerHTML = '';
+            c.items = items.filter(item => !c.failed.has(item.src));
+            c.track = null; c.dots = []; c.pauseBtn = null;
+            if (!c.items.length) { DOM.hide(box); return; }
+
+            const multi = c.items.length > 1;
+            const track = document.createElement('div');
+            track.className = multi
+                ? 'notice-track relative flex items-center gap-3 overflow-x-auto snap-x snap-mandatory'
+                : 'flex flex-col gap-3';
+            c.items.forEach((item, i) => {
+                const card = document.createElement('figure');
+                card.className = `glass-card rounded-3xl overflow-hidden p-1.5 m-0 ${multi ? 'w-full shrink-0 snap-center' : ''}`;
+                if (multi) {
+                    card.setAttribute('role', 'group');
+                    card.setAttribute('aria-roledescription', '슬라이드');
+                    card.setAttribute('aria-label', `${i + 1} / ${c.items.length}`);
+                }
+                const img = document.createElement('img');
+                img.className = 'block w-full h-auto rounded-[20px]';
+                img.alt = item.alt;
+                // 이미지를 못 불러오면 빼고 다시 그림 (빈 카드·빈 점을 남기지 않음)
+                img.addEventListener('error', () => {
+                    c.failed.add(item.src);
+                    renderNoticeImages(items);
+                });
+                img.src = item.src;
+                card.appendChild(img);
+                track.appendChild(card);
+            });
+            box.appendChild(track);
+            c.track = track;
+
+            if (multi) {
+                box.setAttribute('aria-roledescription', '회전 공지 이미지');
+                const controls = document.createElement('div');
+                controls.className = 'flex items-center justify-center gap-1 -mt-1';
+                const pauseBtn = document.createElement('button');
+                pauseBtn.type = 'button';
+                pauseBtn.className = 'w-8 h-8 flex items-center justify-center rounded-full text-slate-600 hover:bg-white/70 cursor-pointer';
+                pauseBtn.addEventListener('click', () => {
+                    c.userPaused = !c.userPaused;
+                    updateNoticePauseButton();
+                    c.userPaused ? stopNoticeCarousel() : startNoticeCarousel();
+                });
+                controls.appendChild(pauseBtn);
+                c.pauseBtn = pauseBtn;
+                c.items.forEach((_, i) => {
+                    const dot = document.createElement('button');
+                    dot.type = 'button';
+                    dot.className = 'w-7 h-8 flex items-center justify-center cursor-pointer';
+                    dot.setAttribute('aria-label', `공지 이미지 ${i + 1}번 보기`);
+                    dot.appendChild(document.createElement('span'));
+                    dot.addEventListener('click', () => { goToNoticeSlide(i); holdNoticeCarousel(); });
+                    controls.appendChild(dot);
+                    c.dots.push(dot);
+                });
+                box.appendChild(controls);
+
+                // 손가락으로 넘기면 현재 위치를 따라가고 잠시 자동 넘김을 멈춤
+                let scrollTimer = null;
+                track.addEventListener('scroll', () => {
+                    clearTimeout(scrollTimer);
+                    scrollTimer = setTimeout(() => {
+                        const slides = [...track.children];
+                        const nearest = slides.reduce((best, s, i) =>
+                            Math.abs(s.offsetLeft - track.scrollLeft) < Math.abs(slides[best].offsetLeft - track.scrollLeft) ? i : best, 0);
+                        if (nearest !== c.index) { c.index = nearest; updateNoticeDots(); }
+                    }, 80);
+                }, { passive: true });
+                track.addEventListener('pointerdown', holdNoticeCarousel, { passive: true });
+                box.addEventListener('mouseenter', () => { c.hover = true; stopNoticeCarousel(); });
+                box.addEventListener('mouseleave', () => { c.hover = false; startNoticeCarousel(); });
+                box.addEventListener('focusin', stopNoticeCarousel);
+                box.addEventListener('focusout', (e) => { if (!box.contains(e.relatedTarget)) startNoticeCarousel(); });
+
+                // 움직임 줄이기를 켠 사용자는 자동으로 넘기지 않음 (점·손으로는 넘길 수 있음)
+                if (prefersReducedMotion()) c.userPaused = true;
+                c.index = 0;
+                updateNoticeDots();
+                updateNoticePauseButton();
+            } else {
+                box.removeAttribute('aria-roledescription');
+            }
+            DOM.show(box);
+            startNoticeCarousel();
+        }
+
+        document.addEventListener('visibilitychange', () => {
+            document.hidden ? stopNoticeCarousel() : startNoticeCarousel();
+        });
 
         function renderPhone() {
             const place = AppState.currentPlace;
