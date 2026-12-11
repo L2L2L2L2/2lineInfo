@@ -21,6 +21,7 @@
     <!-- 외부 데이터 스크립트 로드 -->
     <script src="data.js"></script>
     <script src="notices.js"></script>
+    <script src="facilities.js"></script>
 
     <style>
         html {
@@ -603,6 +604,12 @@
                                 <span class="block text-xs font-bold text-slate-900">새 역에 추가</span>
                                 <span class="block text-[11px] text-slate-500 mt-0.5">빈칸에서 시작합니다. 이미 있는 역 이름을 쓰면 전화번호·도면은 자동으로 채웁니다.</span>
                             </button>
+                            <!-- 편의시설(물품보관함 등) 위치: 공사 현황표 기준 대수와 등록 수 -->
+                            <div class="mt-1.5 pt-2 border-t border-slate-200 px-1.5">
+                                <p id="place-new-fac-title" class="text-[11px] font-bold text-slate-700">편의시설 위치 등록</p>
+                                <p class="text-[10px] text-slate-500 mb-1.5">안내 페이지에서 버튼으로 위치를 보여 줍니다. QR·표지판은 만들지 않습니다.</p>
+                                <div id="place-new-facilities" class="flex flex-col gap-0.5"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1370,6 +1377,7 @@
                 const zip = new JSZip();
 
                 for (const id in placeData) {
+                    if (isFacilityId(id)) continue;   // 편의시설 위치는 QR을 붙이지 않음
                     const url = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
                     const qr = new QRious({ value: url, size: 1024 });
                     const dataURL = qr.toDataURL();
@@ -1454,6 +1462,7 @@
             const stationPrefixes = {};
 
             Object.keys(placeData).forEach(id => {
+                if (isFacilityId(id)) return;   // 편의시설 위치는 링크·표지판 목록에서 제외
                 const item = placeData[id];
                 const station = item.station || '미정역';
                 const prefix = id.slice(0, 3);
@@ -2344,7 +2353,10 @@
                         class="w-full text-left px-3 py-2 rounded-xl border transition-colors cursor-pointer ${selected ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-slate-200 hover:border-slate-400'}">
                         <span class="flex items-center justify-between gap-2">
                             <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.title || '(위치명 없음)')}</span>
-                            ${mapped ? '' : '<span class="shrink-0 text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">좌표 없음</span>'}
+                            <span class="shrink-0 flex items-center gap-1">
+                                ${isFacilityId(id) ? `<span class="text-[10px] font-bold text-sky-800 bg-sky-100 px-1.5 py-0.5 rounded">편의시설</span>` : ''}
+                                ${mapped ? '' : '<span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">좌표 없음</span>'}
+                            </span>
                         </span>
                         <span class="block text-[11px] font-mono text-slate-500">${escapeHtml(id)}</span>
                     </button>`;
@@ -2558,6 +2570,7 @@
                 const sameBtn = document.getElementById('place-new-same');
                 document.getElementById('place-new-same-label').textContent = refStation ? `${refStation}에 추가` : '같은 역에 추가 (선택된 역 없음)';
                 sameBtn.disabled = !refStation;
+                renderFacilityMenu(getNewPlaceReferenceId());
             }
             menu.classList.toggle('hidden', !open);
             btn.setAttribute('aria-expanded', String(open));
@@ -2624,6 +2637,86 @@
                 markPlaceField(document.getElementById('pf-title'), false);
                 document.getElementById('pf-title').focus();
             }
+        }
+
+        function isFacilityId(id) {
+            return typeof getFacilityType === 'function' && !!getFacilityType(id);
+        }
+
+        // '새 장소 추가' 메뉴의 편의시설 목록: 현황표 대수 대비 등록 수
+        function renderFacilityMenu(refId) {
+            const box = document.getElementById('place-new-facilities');
+            const titleEl = document.getElementById('place-new-fac-title');
+            if (!box || typeof FACILITY_TYPES === 'undefined') return;
+            const base = AppState.parsedData[refId];
+            const code = String(refId || '').match(/^\d{3}/)?.[0];
+            if (!base?.station || !code) {
+                titleEl.textContent = '편의시설 위치 등록';
+                box.innerHTML = '<p class="text-[11px] text-slate-500 py-1">먼저 목록에서 역의 장소를 하나 선택하세요.</p>';
+                return;
+            }
+            titleEl.textContent = `${base.station} 편의시설 위치 등록`;
+            const counts = getStationFacilityCounts(code, base.station);
+            const registered = type => Object.keys(AppState.parsedData).filter(id => id.startsWith(code + type) && getFacilityType(id) === type).length;
+            const types = counts ? Object.keys(counts) : Object.keys(FACILITY_TYPES);
+            if (!types.length) {
+                box.innerHTML = '<p class="text-[11px] text-slate-500 py-1">공사 현황표에 이 역의 편의시설이 없습니다.</p>';
+                return;
+            }
+            box.innerHTML = types.map(type => {
+                const info = FACILITY_TYPES[type];
+                const have = registered(type);
+                const total = counts ? counts[type] : null;
+                const done = total !== null && have >= total;
+                const status = total === null ? `${have}개 등록` : `${have}/${total} 등록`;
+                return `
+                    <button type="button" role="menuitem" onclick="addFacilityPlace('${type}')"
+                        class="text-left px-2 py-1.5 rounded-lg hover:bg-sky-50 focus:bg-sky-50 flex items-center gap-2 cursor-pointer">
+                        <span class="w-6 h-6 rounded-full flex items-center justify-center text-white shrink-0" style="background-color:${info.color}">
+                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">${info.icon}</span>
+                        </span>
+                        <span class="flex-1 text-xs font-bold text-slate-900">${escapeHtml(info.label)}</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${status}</span>
+                    </button>`;
+            }).join('') + (counts ? '' : '<p class="text-[10px] text-slate-500 pt-1">공사 현황표에 없는 역이라 모든 종류를 보여 줍니다.</p>');
+        }
+
+        // 편의시설 위치 추가: ID = 역번호 + 종류코드 + 3자리 번호 (예: 211ATM001)
+        function addFacilityPlace(type) {
+            setPlaceNewMenu(false);
+            const refId = getNewPlaceReferenceId();
+            const base = AppState.parsedData[refId] || {};
+            const code = String(refId || '').match(/^\d{3}/)?.[0];
+            const info = FACILITY_TYPES[type];
+            if (!code || !base.station || !info) {
+                alert('먼저 목록에서 편의시설을 추가할 역의 장소를 선택하세요.');
+                return;
+            }
+            const prefix = code + type;
+            const nums = Object.keys(AppState.parsedData)
+                .filter(id => getFacilityType(id) === type && id.startsWith(prefix))
+                .map(id => Number(id.slice(prefix.length)));
+            let n = Math.max(0, ...nums) + 1;
+            while (AppState.parsedData[prefix + String(n).padStart(3, '0')]) n++;
+            const newId = prefix + String(n).padStart(3, '0');
+
+            const total = getStationFacilityCounts(code, base.station)?.[type] || 0;
+            const title = `${base.station} ${info.label}${(total > 1 || n > 1) ? ' ' + n : ''}`;
+            const item = { station: base.station, title, phone: base.phone || '', image_name: base.image_name || '' };
+
+            // 같은 역 장소 묶음의 맨 뒤에 넣음
+            const entries = Object.entries(AppState.parsedData);
+            let insertAt = entries.length;
+            entries.forEach(([id], i) => { if (id.startsWith(code)) insertAt = i + 1; });
+            entries.splice(insertAt, 0, [newId, item]);
+            AppState.parsedData = Object.fromEntries(entries);
+
+            document.getElementById('place-search').value = '';
+            document.getElementById('place-unmapped-only').checked = false;
+            commitPlaceEdit();
+            document.getElementById('place-station-filter').value = item.station;
+            selectActiveMapperItem(newId);
+            setPlaceFormMessage(`${newId} (${title})를 만들었습니다. 도면에서 ${info.label} 위치를 클릭하세요. 필요하면 위치명에 '2번 출구 쪽'처럼 설명을 덧붙이세요.`, 'warn');
         }
 
         function deleteActivePlace() {

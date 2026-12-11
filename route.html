@@ -314,6 +314,9 @@
                     <div id="map-marker" class="hidden absolute pointer-events-none transition-all duration-300 z-20">
                     </div>
 
+                    <!-- 편의시설 위치 마커 (아래 편의시설 버튼을 누르면 표시) -->
+                    <div id="facility-markers" class="absolute inset-0 pointer-events-none z-[25]" aria-hidden="true"></div>
+
                     <!-- 지도 로딩 실패 대처 영역 -->
                     <div id="map-placeholder"
                         class="hidden absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-slate-50/80">
@@ -332,6 +335,19 @@
             </div>
 
             <!-- 공지 이미지: 공지에 넣은 이미지는 지도 아래에 표시 (위쪽 NOTICE 박스에는 글만 → 지도가 아래로 밀리지 않음) -->
+            <!-- 이 역의 편의시설: 위치가 등록된 기기만 버튼으로 표시, 누르면 지도에 위치 추가 -->
+            <section id="facility-box" aria-labelledby="facility-heading" class="hidden glass-card rounded-3xl px-4 py-3.5 flex flex-col gap-2.5 shadow-md">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 id="facility-heading" class="flex items-center gap-1.5 text-sm font-extrabold tracking-tight text-slate-800 m-0">
+                        <span class="material-symbols-outlined text-lg" aria-hidden="true">storefront</span>
+                        이 역의 편의시설
+                    </h2>
+                    <span class="text-[11px] font-semibold text-slate-500">누르면 지도에 위치 표시</span>
+                </div>
+                <div id="facility-chips" role="group" aria-labelledby="facility-heading" class="flex flex-wrap gap-2"></div>
+                <p id="facility-detail" class="hidden text-xs font-semibold text-slate-700 leading-snug m-0" aria-live="polite"></p>
+            </section>
+
             <section id="notice-image-box" aria-label="공지 이미지" class="hidden flex flex-col gap-3"></section>
 
             <!-- 경로 안내 카드 (routes.js에 이 역의 동선 데이터가 있을 때만 표시) -->
@@ -532,6 +548,7 @@
                         class="w-full h-full object-contain pointer-events-none">
                 </div>
                 <div id="map-modal-marker" class="hidden absolute pointer-events-none z-20"></div>
+                <div id="map-modal-facility-markers" class="absolute inset-0 pointer-events-none z-[25]" aria-hidden="true"></div>
             </div>
 
             <div class="map-modal-controls flex items-center gap-2 px-3.5 pt-3 pb-3.5">
@@ -556,6 +573,7 @@
     <!-- 스크립트 로드 및 애플리케이션 바인딩 -->
     <script src="data.js"></script>
     <script src="notices.js"></script>
+    <script src="facilities.js"></script>
     <script src="routes.js"></script>
     <script>
         const CONFIG = {
@@ -588,6 +606,11 @@
             errorNoticeBox: '#error-notice-box',
             aedBox: '#aed-box',
             noticeImageBox: '#notice-image-box',
+            facilityBox: '#facility-box',
+            facilityChips: '#facility-chips',
+            facilityDetail: '#facility-detail',
+            facilityMarkers: '#facility-markers',
+            modalFacilityMarkers: '#map-modal-facility-markers',
             routeSection: '#route-section',
             routeGroups: '#route-groups',
             routeResult: '#route-result',
@@ -730,6 +753,8 @@
                 marker.style.top = `${Viewer.y + h * Viewer.scale * place.y_percent / 100}px`;
             }
 
+            positionModalFacilityMarkers(animate);
+
             UI.btnMapZoomOut.disabled = Viewer.scale <= VIEWER_LIMIT.min + 0.01;
             UI.btnMapZoomIn.disabled = Viewer.scale >= VIEWER_LIMIT.max - 0.01;
         }
@@ -825,6 +850,7 @@
                 DOM.hide(UI.btnMapLocate);
             }
 
+            renderFacilityMarkers();
             DOM.show(UI.mapModal);
             document.body.style.overflow = 'hidden';
             Viewer.isOpen = true;
@@ -1131,6 +1157,7 @@
             DOM.show(UI.aedBox);
             renderPlace();
             renderMap();
+            renderFacilities();
             renderNotice();
             renderPhone();
             renderStationInfoLink();
@@ -1184,6 +1211,135 @@
             if (UI.placeImg) {
                 UI.placeImg.src = CONFIG.PATH_IMAGE + place.image_name;
             }
+        }
+
+        /* ---------- 역 편의시설 (물품보관함 등) 위치 보기 ---------- */
+        const FacilityState = { type: null, byType: {} };
+
+        // 같은 역 · 같은 도면에 좌표가 등록된 편의시설을 종류별로 모음
+        function collectStationFacilities() {
+            const place = AppState.currentPlace;
+            const byType = {};
+            if (!place || typeof placeData === 'undefined' || typeof getFacilityType !== 'function') return byType;
+            Object.entries(placeData).forEach(([id, p]) => {
+                const type = getFacilityType(id);
+                if (!type || id === AppState.placeId) return;
+                if (p.station !== place.station || p.image_name !== place.image_name || !hasMarkerPosition(p)) return;
+                (byType[type] = byType[type] || []).push({ id, ...p });
+            });
+            return byType;
+        }
+
+        function renderFacilities() {
+            if (!UI.facilityBox) return;
+            FacilityState.byType = collectStationFacilities();
+            FacilityState.type = null;
+            const types = Object.keys(FACILITY_TYPES_SAFE()).filter(t => FacilityState.byType[t]);
+            if (!types.length) {
+                DOM.hide(UI.facilityBox);
+                renderFacilityMarkers();
+                return;
+            }
+            UI.facilityChips.innerHTML = '';
+            types.forEach(type => {
+                const info = FACILITY_TYPES[type];
+                const count = FacilityState.byType[type].length;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.facility = type;
+                btn.setAttribute('aria-pressed', 'false');
+                btn.className = 'facility-chip min-h-[40px] inline-flex items-center gap-1.5 pl-2 pr-3 py-1.5 rounded-full bg-white/80 border border-white text-slate-800 text-[13px] font-bold shadow-sm active:scale-95 transition-all';
+                const dot = document.createElement('span');
+                dot.className = 'w-6 h-6 rounded-full flex items-center justify-center text-white shrink-0';
+                dot.style.backgroundColor = info.color;
+                dot.innerHTML = `<span class="material-symbols-outlined text-[15px]" aria-hidden="true">${info.icon}</span>`;
+                const label = document.createElement('span');
+                label.textContent = count > 1 ? `${info.label} ${count}` : info.label;
+                btn.append(dot, label);
+                btn.addEventListener('click', () => toggleFacility(type));
+                UI.facilityChips.appendChild(btn);
+            });
+            DOM.hide(UI.facilityDetail);
+            DOM.show(UI.facilityBox);
+            renderFacilityMarkers();
+        }
+
+        function FACILITY_TYPES_SAFE() {
+            return typeof FACILITY_TYPES !== 'undefined' ? FACILITY_TYPES : {};
+        }
+
+        function toggleFacility(type) {
+            FacilityState.type = FacilityState.type === type ? null : type;
+            UI.facilityChips.querySelectorAll('.facility-chip').forEach(btn => {
+                const on = btn.dataset.facility === FacilityState.type;
+                btn.setAttribute('aria-pressed', String(on));
+                btn.classList.toggle('!bg-slate-900', on);
+                btn.classList.toggle('!text-white', on);
+                btn.classList.toggle('!border-slate-900', on);
+            });
+
+            const items = FacilityState.byType[FacilityState.type] || [];
+            if (items.length) {
+                const info = FACILITY_TYPES[FacilityState.type];
+                // 위치명에 설명이 붙은 경우만 덧붙임 (예: '현금지급기 (B1 대합실)'), '위생용품자판기 2' 같은 이름은 생략
+                const plain = new RegExp(`^${info.label}\\s*\\d*$`);
+                const names = items.map(p => String(p.title || '').replace(p.station || '', '').trim()).filter(n => n && !plain.test(n));
+                UI.facilityDetail.textContent = `지도에 ${info.label} 위치 ${items.length}곳을 표시했습니다` + (names.length ? ` · ${names.join(', ')}` : '');
+                DOM.show(UI.facilityDetail);
+            } else {
+                DOM.hide(UI.facilityDetail);
+            }
+            renderFacilityMarkers();
+
+            // 지도가 화면 밖이면 지도 쪽으로 이동
+            if (items.length && UI.mapBox) {
+                const rect = UI.mapBox.getBoundingClientRect();
+                if (rect.top < 0 || rect.bottom > window.innerHeight) UI.mapBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        }
+
+        function facilityMarkerHtml(type, title) {
+            const info = FACILITY_TYPES[type];
+            return `
+                <div class="facility-marker absolute -translate-x-1/2 -translate-y-full flex flex-col items-center" title="${escapeAttr(title)}">
+                    <span class="w-8 h-8 rounded-full border-2 border-white shadow-lg flex items-center justify-center text-white" style="background-color:${info.color}">
+                        <span class="material-symbols-outlined text-[18px]">${info.icon}</span>
+                    </span>
+                    <span class="w-0 h-0 -mt-px border-x-[6px] border-x-transparent border-t-[8px]" style="border-top-color:${info.color}"></span>
+                </div>`;
+        }
+
+        function escapeAttr(value) {
+            return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        function renderFacilityMarkers() {
+            const items = FacilityState.byType[FacilityState.type] || [];
+            if (UI.facilityMarkers) {
+                UI.facilityMarkers.innerHTML = items.map(p => facilityMarkerHtml(FacilityState.type, p.title)).join('');
+                [...UI.facilityMarkers.children].forEach((el, i) => {
+                    el.style.left = `${items[i].x_percent}%`;
+                    el.style.top = `${items[i].y_percent}%`;
+                });
+            }
+            if (UI.modalFacilityMarkers) {
+                UI.modalFacilityMarkers.innerHTML = items.map(p => facilityMarkerHtml(FacilityState.type, p.title)).join('');
+                positionModalFacilityMarkers(false);
+            }
+        }
+
+        function positionModalFacilityMarkers(animate) {
+            const layer = UI.modalFacilityMarkers;
+            if (!layer || !Viewer.isOpen) return;
+            const items = FacilityState.byType[FacilityState.type] || [];
+            const { w, h } = viewerSize();
+            [...layer.children].forEach((el, i) => {
+                const p = items[i];
+                if (!p) return;
+                el.style.transition = animate ? `left ${VIEWER_EASE}, top ${VIEWER_EASE}` : 'none';
+                el.style.left = `${Viewer.x + w * Viewer.scale * p.x_percent / 100}px`;
+                el.style.top = `${Viewer.y + h * Viewer.scale * p.y_percent / 100}px`;
+            });
         }
 
         function renderMarker() {
