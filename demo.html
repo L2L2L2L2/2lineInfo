@@ -326,7 +326,9 @@
             </div>
 
             <div class="flex flex-col gap-2 mt-2">
-                <span id="station-tabs-label" class="text-xs font-bold text-slate-600">역명 선택</span>
+                <span id="line-filter-label" class="text-xs font-bold text-slate-600">호선 선택</span>
+                <div id="line-filter" role="group" aria-labelledby="line-filter-label" class="flex flex-wrap gap-2"></div>
+                <span id="station-tabs-label" class="text-xs font-bold text-slate-600 mt-2">역명 선택</span>
                 <div id="station-tabs" role="group" aria-labelledby="station-tabs-label" class="flex gap-2 overflow-x-auto pb-1 scrollbar-none shrink-0"></div>
             </div>
 
@@ -1164,7 +1166,10 @@
 
             stations: [],
             itemsByStation: {},
-            activeStation: null,
+            activeStation: null,      // 현황 화면에서 고른 '호선|역명'
+            activeLine: (() => { try { return localStorage.getItem('showcase_line_2line') || 'all'; } catch (e) { return 'all'; } })(),
+            showcaseGroups: {},
+            showcaseKeys: [],
             activeId: null,
 
             parsedData: {},
@@ -1530,6 +1535,8 @@
 
             AppState.stations = [];
             AppState.itemsByStation = {};
+            AppState.showcaseGroups = {};
+            AppState.showcaseKeys = [];
 
             const stationPrefixes = {};
 
@@ -1548,13 +1555,31 @@
                     AppState.stations.push(station);
                 }
 
-                AppState.itemsByStation[station].push({
+                const entry = {
                     id: id,
                     title: item.title || id,
                     type: detectType(id, item.title || ''),
-                    station: station
-                });
+                    station: station,
+                    line: lineOfId(id)
+                };
+                AppState.itemsByStation[station].push(entry);
+
+                // 현황 화면: 환승역(예: 2호선 석남역·7호선 석남역)을 따로 보이도록 '호선|역명'으로 묶음
+                const key = `${entry.line}|${station}`;
+                if (!AppState.showcaseGroups[key]) {
+                    AppState.showcaseGroups[key] = { key, line: entry.line, station, prefix, items: [] };
+                }
+                const group = AppState.showcaseGroups[key];
+                if (prefix < group.prefix) group.prefix = prefix;
+                group.items.push(entry);
             });
+
+            AppState.showcaseKeys = Object.values(AppState.showcaseGroups)
+                .sort((a, b) => a.line.localeCompare(b.line) || a.prefix.localeCompare(b.prefix))
+                .map(g => g.key);
+            if (AppState.activeLine !== 'all' && !AppState.showcaseKeys.some(k => k.startsWith(AppState.activeLine + '|'))) {
+                AppState.activeLine = 'all';
+            }
 
             AppState.stations.sort((a, b) => {
                 const prefixA = stationPrefixes[a] || '999';
@@ -1562,23 +1587,67 @@
                 return prefixA.localeCompare(prefixB);
             });
 
-            if (AppState.stations.length > 0) {
-                AppState.activeStation = AppState.stations[0];
-            }
+            AppState.activeStation = visibleShowcaseKeys()[0] || null;
+        }
+
+        // 위치 ID 첫 숫자 = 호선 (1xx: 1호선, 2xx: 2호선, 7xx: 7호선)
+        function lineOfId(id) {
+            const c = String(id).charAt(0);
+            return /\d/.test(c) ? c : '?';
+        }
+
+        function visibleShowcaseKeys() {
+            const line = AppState.activeLine;
+            return (AppState.showcaseKeys || []).filter(k => line === 'all' || k.startsWith(line + '|'));
+        }
+
+        function renderLineFilter() {
+            const el = document.getElementById('line-filter');
+            if (!el) return;
+            const counts = {};
+            (AppState.showcaseKeys || []).forEach(k => { const line = k.split('|')[0]; counts[line] = (counts[line] || 0) + 1; });
+            const lines = Object.keys(counts).sort();
+            const chips = [['all', '전체', AppState.showcaseKeys.length, null], ...lines.map(l => [l, `${l}호선`, counts[l], getLineTheme(l).color])];
+            el.innerHTML = chips.map(([line, label, n, color]) => {
+                const active = AppState.activeLine === line;
+                return `<button type="button" data-line="${line}" aria-pressed="${active}" tabindex="${active ? 0 : -1}" onclick="selectLine(this.dataset.line)"
+                    class="min-h-[36px] px-3 py-1.5 border rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${active ? 'bg-slate-800 text-white border-slate-800 shadow-sm' : 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300'}">
+                    ${color ? `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}" aria-hidden="true"></span>` : ''}
+                    <span>${label}</span>
+                    <span class="font-semibold ${active ? 'text-white/70' : 'text-slate-400'}">${n}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function selectLine(line, options = {}) {
+            if (AppState.activeLine === line) return;
+            AppState.activeLine = line;
+            try { localStorage.setItem('showcase_line_2line', line); } catch (e) { /* 저장 불가 환경 무시 */ }
+            renderLineFilter();
+            if (options.focus) document.querySelector(`#line-filter button[data-line="${CSS.escape(line)}"]`)?.focus();
+            // 지금 고른 역이 이 호선에 없으면 이 호선의 첫 역으로
+            const keys = visibleShowcaseKeys();
+            if (keys.includes(AppState.activeStation)) { renderTabs(); return; }
+            AppState.activeStation = null;
+            if (keys[0]) selectStation(keys[0]); else { renderTabs(); renderPlaces(); }
         }
 
         function renderTabs() {
             const tabsEl = document.getElementById('station-tabs');
             if (!tabsEl) return;
 
-            tabsEl.innerHTML = AppState.stations.map(station => {
-                const isActive = station === AppState.activeStation;
+            renderLineFilter();
+            tabsEl.innerHTML = visibleShowcaseKeys().map(key => {
+                const group = AppState.showcaseGroups[key];
+                const isActive = key === AppState.activeStation;
                 const activeClass = 'bg-indigo-600 text-white shadow-md border-indigo-600';
                 const inactiveClass = 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300';
+                const theme = getLineTheme(group.line);
 
                 return `
-                    <button type="button" data-station="${escapeHtml(station)}" aria-pressed="${isActive}" tabindex="${isActive ? 0 : -1}" onclick="selectStation(this.dataset.station)" class="min-h-[40px] px-4 py-2 border rounded-xl font-bold text-xs transition-all whitespace-nowrap cursor-pointer shrink-0 ${isActive ? activeClass : inactiveClass}">
-                        ${escapeHtml(station)}
+                    <button type="button" data-station="${escapeHtml(key)}" aria-pressed="${isActive}" tabindex="${isActive ? 0 : -1}" aria-label="${group.line}호선 ${escapeHtml(group.station)}" onclick="selectStation(this.dataset.station)" class="min-h-[40px] px-3 py-2 border rounded-xl font-bold text-xs transition-all whitespace-nowrap cursor-pointer shrink-0 flex items-center gap-1.5 ${isActive ? activeClass : inactiveClass}">
+                        <span class="w-5 h-5 rounded-full text-[11px] font-black text-white flex items-center justify-center shrink-0 ${isActive ? 'ring-2 ring-white/80' : ''}" style="background:${theme.color}" aria-hidden="true">${escapeHtml(group.line)}</span>
+                        <span>${escapeHtml(group.station)}</span>
                     </button>
                 `;
             }).join('');
@@ -1593,7 +1662,7 @@
                 document.querySelector(`#station-tabs button[data-station="${CSS.escape(station)}"]`)?.focus();
             }
 
-            const places = AppState.itemsByStation[station] || [];
+            const places = AppState.showcaseGroups[station]?.items || [];
             if (places.length > 0) {
                 selectItem(places[0].id, { focus: false });
             } else {
@@ -1606,7 +1675,7 @@
             const listEl = document.getElementById('link-list');
             if (!listEl || !AppState.activeStation) return;
 
-            const places = AppState.itemsByStation[AppState.activeStation] || [];
+            const places = AppState.showcaseGroups[AppState.activeStation]?.items || [];
             const hasActive = places.some(p => p.id === AppState.activeId);
 
             listEl.innerHTML = places.map((item, index) => {
@@ -1676,6 +1745,10 @@
             {
                 container: '#tab-bar', item: 'button[id^="tab-btn-"]', prev: 'ArrowLeft', next: 'ArrowRight',
                 activate: btn => { switchView(btn.id.replace('tab-btn-', '')); btn.focus(); }
+            },
+            {
+                container: '#line-filter', item: 'button[data-line]', prev: 'ArrowLeft', next: 'ArrowRight',
+                activate: btn => selectLine(btn.dataset.line, { focus: true })
             },
             {
                 container: '#station-tabs', item: 'button[data-station]', prev: 'ArrowLeft', next: 'ArrowRight',
@@ -3911,11 +3984,9 @@
                 updateMockupTime();
                 setInterval(updateMockupTime, 30000);
 
-                if (AppState.stations.length > 0) {
-                    const firstStationPlaces = AppState.itemsByStation[AppState.stations[0]];
-                    if (firstStationPlaces.length > 0) {
-                        selectItem(firstStationPlaces[0].id);
-                    }
+                const firstStationPlaces = AppState.showcaseGroups[AppState.activeStation]?.items || [];
+                if (firstStationPlaces.length > 0) {
+                    selectItem(firstStationPlaces[0].id);
                 }
                 buildPrintSelects();
                 bindSignPlaceEditing();
