@@ -877,14 +877,23 @@
             <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-6">
                 <!-- 1. 전체 공지 -->
                 <div class="space-y-2 pb-5 border-b border-slate-100">
-                    <label for="notice-input-global" class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                        1. 전체 공지 (모든 페이지 공통 팝업/배너)
-                    </label>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label for="notice-input-global" class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+                            1. 전체 공지 (모든 페이지 공통 팝업/배너)
+                        </label>
+                        <button type="button" onclick="addGlobalImageNotice()"
+                            class="min-h-[32px] whitespace-nowrap bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1 transition cursor-pointer"
+                            title="모든 페이지 지도 아래에 보일 이미지 링크(URL)를 추가합니다">
+                            <span class="material-symbols-outlined text-[14px]">image</span>
+                            <span>이미지 공지</span>
+                        </button>
+                    </div>
                     <input type="text" id="notice-input-global" placeholder="예: 위치 안내 시범 서비스 중입니다."
                         oninput="syncNoticeFromUI()"
                         class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs font-medium rounded-xl p-3 focus:ring-2 focus:ring-sky-500 focus:outline-none">
-                    <p class="text-[11px] text-slate-500">공지가 없을 경우 비워두거나 빈 문자열("")로 설정합니다.</p>
+                    <div id="notice-global-images" role="group" aria-label="전체 이미지 공지" class="space-y-2 empty:hidden"></div>
+                    <p class="text-[11px] text-slate-500">글은 위쪽 NOTICE에, 이미지는 모든 안내 페이지의 지도 아래에 나옵니다. 공지가 없으면 비워 두세요.</p>
                 </div>
 
                 <!-- 2. 역별 공지 -->
@@ -3432,7 +3441,11 @@
         function renderNoticeFormUI() {
             const data = AppState.noticeDataObj || {};
 
-            document.getElementById('notice-input-global').value = data.global || "";
+            const globalParts = splitGlobalNotice(data.global);
+            document.getElementById('notice-input-global').value = globalParts.text;
+            const globalImages = document.getElementById('notice-global-images');
+            globalImages.innerHTML = '';
+            globalParts.images.forEach(createGlobalImageRow);
 
             const stationContainer = document.getElementById('notice-stations-container');
             stationContainer.innerHTML = '';
@@ -3634,6 +3647,50 @@
             valInput.after(box);
         }
 
+        // 전체 공지 = 글 입력칸 + 이미지 줄들. 저장할 때는 "글<br><img…>" 한 문자열로 합친다
+        function splitGlobalNotice(value) {
+            const html = String(value || '');
+            const images = html.match(/<img\b[^>]*>/gi) || [];
+            const text = html.replace(/<img\b[^>]*>/gi, '')
+                .replace(/^(\s|<br\s*\/?>)+|(\s|<br\s*\/?>)+$/gi, '');
+            return { text, images };
+        }
+
+        function joinGlobalNotice() {
+            const text = document.getElementById('notice-input-global').value.trim();
+            const images = [...document.querySelectorAll('#notice-global-images input[type="hidden"]')]
+                .map(input => input.value).filter(Boolean);
+            return [text, ...images].filter(Boolean).join('<br>');
+        }
+
+        function createGlobalImageRow(imgHtml) {
+            const container = document.getElementById('notice-global-images');
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200';
+            const valInput = document.createElement('input');
+            valInput.type = 'text';
+            valInput.value = imgHtml;
+            valInput.setAttribute('aria-label', '전체 이미지 공지');
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.setAttribute('aria-label', '이 이미지 공지 삭제');
+            delBtn.className = 'w-10 h-10 shrink-0 flex items-center justify-center rounded-lg text-rose-600 hover:text-rose-800 hover:bg-rose-50 cursor-pointer';
+            delBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>';
+            delBtn.onclick = () => { row.remove(); syncNoticeFromUI(); };
+            row.append(valInput, delBtn);
+            container.appendChild(row);
+            decorateImageNoticeRow(row, valInput);
+        }
+
+        function addGlobalImageNotice() {
+            const imageUrl = prompt("모든 안내 페이지 지도 아래에 보일 이미지 URL 링크를 입력하세요:\n(예: https://domain.com/notice_image.png)");
+            if (imageUrl === null) return;
+            const value = buildImageNotice(imageUrl);
+            if (value === null) return;
+            createGlobalImageRow(value);
+            syncNoticeFromUI();
+        }
+
         function addStationNoticeRow() {
             createStationNoticeRowHtml('', '');
             renderNoticeKeyOptions();
@@ -3663,7 +3720,7 @@
         }
 
         function syncNoticeFromUI() {
-            const globalText = document.getElementById('notice-input-global').value.trim();
+            const globalText = joinGlobalNotice();
 
             const stationsObj = {};
             const stationRows = document.querySelectorAll('#notice-stations-container > div');
