@@ -1,4 +1,4 @@
-// [장소 데이터] 총 102건
+// [장소 데이터] 총 107건
 const placeData = {
     "114EXIT001": {
         "station": "계산역",
@@ -497,6 +497,56 @@ const placeData = {
         "image_name": "211.jpg",
         "x_percent": 41.09,
         "y_percent": 37.09,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "211ATM001": {
+        "station": "가정역",
+        "title": "가정역 현금지급기",
+        "phone": "032-451-4311",
+        "image_name": "211.jpg",
+        "x_percent": 61.47,
+        "y_percent": 34.54,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "211CIVIL001": {
+        "station": "가정역",
+        "title": "가정역 무인민원발급기",
+        "phone": "032-451-4311",
+        "image_name": "211.jpg",
+        "x_percent": 61.33,
+        "y_percent": 34.54,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "211LIBRARY001": {
+        "station": "가정역",
+        "title": "가정역 스마트도서관",
+        "phone": "032-451-4311",
+        "image_name": "211.jpg",
+        "x_percent": 52.04,
+        "y_percent": 50.54,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "211HYGIENE001": {
+        "station": "가정역",
+        "title": "가정역 위생용품자판기 1",
+        "phone": "032-451-4311",
+        "image_name": "211.jpg",
+        "x_percent": 43.88,
+        "y_percent": 38.79,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "211HYGIENE002": {
+        "station": "가정역",
+        "title": "가정역 위생용품자판기 2",
+        "phone": "032-451-4311",
+        "image_name": "211.jpg",
+        "x_percent": 69.91,
+        "y_percent": 34.46,
         "marker_type": "beacon",
         "marker_color": "red"
     },
