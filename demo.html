@@ -365,6 +365,13 @@
 
             <!-- 2행: 선택 드롭다운 및 버튼 요소 (아랫줄 고정 배치) -->
             <div class="flex flex-wrap items-center gap-2.5 pt-0.5">
+                <!-- 호선 선택 드롭다운 (환승역을 호선별로 구분) -->
+                <label for="select-line" class="sr-only">호선 선택</label>
+                <select id="select-line"
+                    class="min-h-[40px] bg-slate-50 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+                    <option value="all">전체 호선</option>
+                </select>
+
                 <!-- 역 선택 드롭다운 -->
                 <label for="select-station" class="sr-only">역 선택</label>
                 <select id="select-station"
@@ -534,11 +541,31 @@
                             <span class="material-symbols-outlined text-[14px]">delete</span>
                             모두 지우기
                         </button>
-                        <button type="button" onclick="convertExcelData()"
-                            class="min-h-[40px] bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1 cursor-pointer">
-                            <span class="material-symbols-outlined text-[16px]">sync</span>
-                            <span>엑셀 데이터 변환하기</span>
-                        </button>
+                        <div class="flex flex-wrap items-center justify-end gap-2 ml-auto">
+                            <button type="button" id="btn-excel-download" onclick="downloadPlaceExcel(this)"
+                                class="min-h-[40px] bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                                title="지금 장소 데이터를 엑셀 파일로 받습니다. 엑셀에서 고친 뒤 [엑셀 파일 올리기]로 넣으세요.">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">download</span>
+                                <span>엑셀 파일 받기</span>
+                            </button>
+                            <button type="button" onclick="document.getElementById('excel-file-input').click()"
+                                class="min-h-[40px] bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 px-3 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                                title="고친 엑셀 파일(.xlsx)을 올려 바로 변환합니다">
+                                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">upload</span>
+                                <span>엑셀 파일 올리기</span>
+                            </button>
+                            <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="hidden" aria-label="엑셀 파일 선택"
+                                onchange="importPlaceExcel(event)">
+                            <button type="button" onclick="convertExcelData()"
+                                class="min-h-[40px] bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition flex items-center gap-1 cursor-pointer">
+                                <span class="material-symbols-outlined text-[16px]">sync</span>
+                                <span>엑셀 데이터 변환하기</span>
+                            </button>
+                        </div>
+                        <p class="w-full text-[11px] text-slate-500 leading-relaxed">
+                            <strong class="text-slate-700">엑셀 파일 받기</strong> → 엑셀에서 위치명·전화번호 등을 고치거나 줄을 추가 →
+                            <strong class="text-slate-700">엑셀 파일 올리기</strong>(바로 변환) → 위쪽 [사이트에 반영하기]. 위치 ID가 같으면 찍어 둔 좌표는 그대로 남습니다.
+                        </p>
                     </div>
                 </div>
             </div>
@@ -1175,6 +1202,7 @@
             stations: [],
             itemsByStation: {},
             activeStation: null,      // 현황 화면에서 고른 '호선|역명'
+            printLine: 'all',         // 표지판 인쇄 탭에서 고른 호선
             activeLine: (() => { try { return localStorage.getItem('showcase_line_2line') || 'all'; } catch (e) { return 'all'; } })(),
             showcaseGroups: {},
             showcaseKeys: [],
@@ -1897,23 +1925,55 @@
         // 4. TAB 2 (원래 표지판 인쇄 디자인 복원 전용 모듈)
         // ==========================================
 
+        // 표지판 인쇄: 호선 → 역(호선|역명) → 위치. 현황 화면과 같은 묶음(AppState.showcaseGroups)을 씀
+        function printStationKeys() {
+            const line = AppState.printLine || 'all';
+            return (AppState.showcaseKeys || []).filter(k => line === 'all' || k.startsWith(line + '|'));
+        }
+
+        function renderPrintLineOptions() {
+            const lineSelect = document.getElementById('select-line');
+            if (!lineSelect) return;
+            const lines = [...new Set((AppState.showcaseKeys || []).map(k => k.split('|')[0]))].sort();
+            if (AppState.printLine !== 'all' && !lines.includes(AppState.printLine)) AppState.printLine = 'all';
+            lineSelect.innerHTML = `<option value="all">전체 호선</option>` + lines.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}호선</option>`).join('');
+            lineSelect.value = AppState.printLine;
+        }
+
+        function renderPrintStationOptions(selectKey) {
+            const stationSelect = document.getElementById('select-station');
+            if (!stationSelect) return;
+            stationSelect.innerHTML = printStationKeys().map(key => {
+                const g = AppState.showcaseGroups[key];
+                return `<option value="${escapeHtml(key)}">${escapeHtml(g.line)}호선 ${escapeHtml(g.station)}</option>`;
+            }).join('');
+            if (selectKey) stationSelect.value = selectKey;
+        }
+
         function buildPrintSelects() {
+            const lineSelect = document.getElementById('select-line');
             const stationSelect = document.getElementById('select-station');
             const placeSelect = document.getElementById('select-place');
             if (!stationSelect || !placeSelect) return;
 
-            if (!AppState.stations || AppState.stations.length === 0) {
+            if (!AppState.showcaseKeys || AppState.showcaseKeys.length === 0) {
                 stationSelect.innerHTML = '<option value="">역 선택 불가</option>';
                 placeSelect.innerHTML = '<option value="">위치 선택 불가</option>';
                 return;
             }
 
-            stationSelect.innerHTML = AppState.stations.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
+            renderPrintLineOptions();
+            renderPrintStationOptions();
+
+            if (lineSelect) lineSelect.onchange = (e) => {
+                AppState.printLine = e.target.value;
+                renderPrintStationOptions();
+                const firstPlace = AppState.showcaseGroups[stationSelect.value]?.items[0];
+                if (firstPlace) updateSignage(firstPlace.id);
+            };
 
             stationSelect.onchange = (e) => {
-                const selectedStation = e.target.value;
-                populatePrintPlaceSelect(selectedStation);
-                const firstPlace = AppState.itemsByStation[selectedStation]?.[0];
+                const firstPlace = AppState.showcaseGroups[e.target.value]?.items[0];
                 if (firstPlace) updateSignage(firstPlace.id);
             };
 
@@ -1921,21 +1981,17 @@
                 updateSignage(e.target.value);
             };
 
-            const initialStation = stationSelect.value || AppState.stations[0];
-            if (initialStation) {
-                const initialPlaceId = AppState.activeId || AppState.itemsByStation[initialStation]?.[0]?.id;
-                populatePrintPlaceSelect(initialStation, initialPlaceId);
-                if (initialPlaceId) {
-                    updateSignage(initialPlaceId);
-                }
-            }
+            const initialPlaceId = (AppState.activeId && !isFacilityId(AppState.activeId) && placeData[AppState.activeId])
+                ? AppState.activeId
+                : AppState.showcaseGroups[stationSelect.value]?.items[0]?.id;
+            if (initialPlaceId) updateSignage(initialPlaceId);
         }
 
-        function populatePrintPlaceSelect(stationName, selectId = null) {
+        function populatePrintPlaceSelect(stationKey, selectId = null) {
             const placeSelect = document.getElementById('select-place');
             if (!placeSelect) return;
 
-            const places = AppState.itemsByStation[stationName] || [];
+            const places = AppState.showcaseGroups[stationKey]?.items || [];
             placeSelect.innerHTML = places.map(p => {
                 const isSel = p.id === selectId ? 'selected' : '';
                 return `<option value="${escapeHtml(p.id)}" ${isSel}>${escapeHtml(p.title)}</option>`;
@@ -2029,8 +2085,16 @@
 
             const stationSelect = document.getElementById('select-station');
             if (stationSelect) {
-                stationSelect.value = data.station;
-                populatePrintPlaceSelect(data.station, id);
+                const key = `${lineOfId(id)}|${data.station}`;
+                // 고른 호선 목록에 없는 위치면 그 호선으로 맞춤
+                if (AppState.printLine !== 'all' && !key.startsWith(AppState.printLine + '|')) {
+                    AppState.printLine = lineOfId(id);
+                    const lineSelect = document.getElementById('select-line');
+                    if (lineSelect) lineSelect.value = AppState.printLine;
+                }
+                if (![...stationSelect.options].some(o => o.value === key)) renderPrintStationOptions();
+                stationSelect.value = key;
+                populatePrintPlaceSelect(key, id);
             }
 
             const canvas = document.getElementById('qr-code-canvas');
@@ -2083,6 +2147,7 @@
                 if (cols.length >= 5) {
                     const station = cols[0].trim();
                     const id = cols[1].trim();
+                    if (isExcelHeaderRow(cols)) return;   // 받은 엑셀 파일의 제목 줄은 건너뜀
                     const rawTitle = cols[2].trim();
                     const phone = cols[3].trim();
                     const zone = cols[4].trim();
@@ -2112,6 +2177,107 @@
             generateDataOutput();
             updateDataSummary();
             alert(`총 ${count}건의 엑셀 데이터가 성공적으로 변환되었습니다.`);
+        }
+
+        // ---------- 엑셀 파일 받기·올리기 (열 순서: 역명 | 위치코드 | 위치명 | 전화번호 | 도면파일명) ----------
+        const EXCEL_HEADER = ['역명', '위치코드', '위치명', '전화번호', '도면파일명'];
+
+        function isExcelHeaderRow(cols) {
+            return /^(위치\s*)?(코드|ID)$/i.test(String(cols[1] || '').trim()) && /역명|역/.test(String(cols[0] || ''));
+        }
+
+        // SheetJS는 받기·올리기를 누를 때만 불러옴
+        let xlsxLibPromise = null;
+        function loadXlsxLib() {
+            if (window.XLSX) return Promise.resolve(window.XLSX);
+            if (!xlsxLibPromise) {
+                xlsxLibPromise = new Promise((resolve, reject) => {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+                    script.onload = () => window.XLSX ? resolve(window.XLSX) : reject(new Error('XLSX 없음'));
+                    script.onerror = () => { xlsxLibPromise = null; reject(new Error('엑셀 도구를 불러오지 못했습니다.')); };
+                    document.head.appendChild(script);
+                });
+            }
+            return xlsxLibPromise;
+        }
+
+        function currentPlaceRows() {
+            const data = Object.keys(AppState.parsedData).length ? buildPlaceDataObject()
+                : (typeof placeData !== 'undefined' ? placeData : {});
+            return Object.entries(data).map(([id, p]) => [
+                p.station || '', id, p.title || '', p.phone || '',
+                String(p.image_name || '').replace(/\.jpg$/i, '')
+            ]);
+        }
+
+        function excelFileName(ext) {
+            const d = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            return `2line_place_data_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.${ext}`;
+        }
+
+        function saveBlob(blob, name) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = name;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        }
+
+        async function downloadPlaceExcel(btn) {
+            const rows = currentPlaceRows();
+            if (!rows.length) { alert('내려받을 장소 데이터가 없습니다.'); return; }
+            const label = btn?.querySelector('span:last-child');
+            if (label) label.textContent = '만드는 중...';
+            try {
+                const XLSX = await loadXlsxLib();
+                const ws = XLSX.utils.aoa_to_sheet([EXCEL_HEADER, ...rows]);
+                ws['!cols'] = [{ wch: 16 }, { wch: 14 }, { wch: 36 }, { wch: 15 }, { wch: 12 }];
+                ws['!autofilter'] = { ref: `A1:E${rows.length + 1}` };
+                const wb = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(wb, ws, '장소');
+                const out = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                saveBlob(new Blob([out], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), excelFileName('xlsx'));
+            } catch (e) {
+                // 엑셀 도구를 못 불러오면 엑셀에서 열리는 CSV로 대신 받음
+                const esc = v => /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+                const csv = [EXCEL_HEADER, ...rows].map(r => r.map(v => esc(String(v))).join(',')).join('\r\n');
+                saveBlob(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' }), excelFileName('csv'));
+            } finally {
+                if (label) label.textContent = '엑셀 파일 받기';
+            }
+        }
+
+        async function importPlaceExcel(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+            let rows;
+            try {
+                const XLSX = await loadXlsxLib();
+                const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+                const ws = wb.Sheets[wb.SheetNames[0]];
+                rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+            } catch (e) {
+                alert(`엑셀 파일을 읽지 못했습니다: ${e.message}`);
+                return;
+            }
+            const clean = v => String(v ?? '').replace(/[\t\r\n]+/g, ' ').trim();
+            const lines = rows
+                .map(r => r.slice(0, 5).map(clean))
+                .filter(r => r[1] && !isExcelHeaderRow(r))
+                .map(r => { while (r.length < 5) r.push(''); return r.join('\t'); });
+            if (!lines.length) {
+                alert('파일에서 장소 줄을 찾지 못했습니다. 첫 시트의 열 순서가 역명 | 위치코드 | 위치명 | 전화번호 | 도면파일명 인지 확인해 주세요.');
+                return;
+            }
+            const current = Object.keys(AppState.parsedData).length;
+            if (current && !confirm(`${file.name}의 ${lines.length}줄로 장소 데이터를 바꿉니다. (지금 ${current}건)\n파일에 없는 위치는 목록에서 빠집니다. [사이트에 반영하기]를 누르기 전까지 실제 사이트는 그대로입니다.\n\n계속할까요?`)) return;
+            document.getElementById('excel-input').value = lines.join('\n');
+            convertExcelData();
         }
 
         function loadMemoryDataJs() {
