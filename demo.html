@@ -79,6 +79,55 @@
             background: #94a3b8;
         }
 
+        /* 표지판 일괄 인쇄: 평소엔 화면 밖(글자 맞춤 계산용), 인쇄할 때만 한 장씩 */
+        #batch-print-area {
+            position: fixed;
+            left: -10000px;
+            top: 0;
+            width: 800px;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        @media print {
+            body.batch-printing #batch-print-area {
+                position: static !important;
+                left: auto !important;
+                width: auto !important;
+                visibility: visible !important;
+            }
+
+            body.batch-printing,
+            html:has(body.batch-printing) {
+                height: auto !important;
+                overflow: visible !important;
+            }
+
+            body.batch-printing>*:not(#batch-print-area) {
+                display: none !important;
+            }
+
+            body.batch-printing .batch-page {
+                width: 297mm;
+                height: 209mm;
+                display: flex !important;
+                align-items: center;
+                justify-content: center;
+                overflow: hidden;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            body.batch-printing .batch-page:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+        }
+
+        body:not(.batch-printing) #batch-print-area:empty {
+            display: none;
+        }
+
         /* [A4 가로 인쇄 전용 스타일] */
         @page {
             size: A4 landscape;
@@ -166,6 +215,8 @@
 </head>
 
 <body class="min-h-screen flex flex-col justify-between relative bg-slate-50">
+    <!-- 표지판 일괄 인쇄용 (화면 밖에서 글자 크기를 맞춘 뒤 인쇄할 때만 보임) -->
+    <div id="batch-print-area" aria-hidden="true"></div>
 
     <!-- 뒷배경 격자 패턴 효과 -->
     <div
@@ -399,6 +450,26 @@
                     <span class="material-symbols-outlined !text-[18px]" aria-hidden="true">print</span>
                     인쇄하기
                 </button>
+            </div>
+
+            <!-- 3행: 여러 장 한꺼번에 (한 장씩 A4 가로 페이지 → 인쇄 창에서 'PDF로 저장' 가능) -->
+            <div class="flex flex-wrap items-center gap-2.5 pt-3 border-t border-slate-100">
+                <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                    <span class="material-symbols-outlined !text-[18px] text-slate-500" aria-hidden="true">library_books</span>
+                    여러 장 한꺼번에
+                </span>
+                <label for="batch-scope" class="sr-only">일괄 인쇄 범위</label>
+                <select id="batch-scope"
+                    class="min-h-[40px] bg-slate-50 text-slate-900 font-bold text-xs px-3.5 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"></select>
+                <button type="button" id="btn-batch-print" onclick="printSignBatch()"
+                    class="min-h-[40px] px-4 py-2 bg-slate-900 hover:bg-slate-700 text-white font-black text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+                    <span class="material-symbols-outlined !text-[18px]" aria-hidden="true">picture_as_pdf</span>
+                    <span>일괄 인쇄 · PDF</span>
+                </button>
+                <p class="w-full text-[11px] text-slate-500 leading-relaxed">
+                    한 장에 표지판 하나씩 A4 가로로 나옵니다. 인쇄 창의 <strong class="text-slate-700">대상</strong>을 'PDF로 저장'으로 바꾸면 PDF 파일 하나로 받을 수 있습니다.
+                    (<strong class="text-slate-700">배경 그래픽</strong>을 켜 주세요. 표지판에서 직접 고친 위치명은 일괄 인쇄에는 들어가지 않습니다.)
+                </p>
             </div>
         </div>
 
@@ -1990,6 +2061,88 @@
             if (initialPlaceId) updateSignage(initialPlaceId);
         }
 
+        // ---------- 표지판 일괄 인쇄 ----------
+        function batchScopeIds(scope) {
+            const stationKey = document.getElementById('select-station')?.value;
+            const keys = scope === 'station' ? [stationKey]
+                : scope === 'line' ? (AppState.showcaseKeys || []).filter(k => k.startsWith((stationKey || '').split('|')[0] + '|'))
+                : (AppState.showcaseKeys || []);
+            return keys.flatMap(k => (AppState.showcaseGroups[k]?.items || []).map(item => item.id)).filter(id => placeData[id]);
+        }
+
+        function renderBatchScopeOptions() {
+            const select = document.getElementById('batch-scope');
+            const stationKey = document.getElementById('select-station')?.value;
+            const group = AppState.showcaseGroups[stationKey];
+            if (!select || !group) return;
+            const prev = select.value || 'station';
+            const opts = [
+                ['station', `${group.line}호선 ${group.station} 전체`],
+                ['line', `${group.line}호선 전체`],
+                ['all', '모든 역 전체']
+            ];
+            select.innerHTML = opts.map(([v, label]) => `<option value="${v}">${escapeHtml(label)} (${batchScopeIds(v).length}장)</option>`).join('');
+            select.value = prev;
+        }
+
+        function waitForImages(root) {
+            return Promise.all([...root.querySelectorAll('img')].map(img =>
+                img.complete ? Promise.resolve() : new Promise(resolve => { img.onload = img.onerror = resolve; })));
+        }
+
+        async function printSignBatch() {
+            const scope = document.getElementById('batch-scope')?.value || 'station';
+            const ids = batchScopeIds(scope);
+            if (!ids.length) { alert('인쇄할 표지판이 없습니다.'); return; }
+            if (ids.length > 30 && !confirm(`표지판 ${ids.length}장을 만듭니다. 잠시 걸릴 수 있어요.\n계속할까요?`)) return;
+
+            const btn = document.getElementById('btn-batch-print');
+            const label = btn?.querySelector('span:last-child');
+            if (btn) btn.disabled = true;
+            if (label) label.textContent = `만드는 중... (${ids.length}장)`;
+
+            const area = document.getElementById('batch-print-area');
+            const template = document.getElementById('signage-frame-box');
+            area.innerHTML = '';
+            try {
+                for (const id of ids) {
+                    const page = document.createElement('div');
+                    page.className = 'batch-page';
+                    const frame = template.cloneNode(true);
+                    frame.style.transform = '';
+                    frame.classList.remove('shadow-2xl');
+                    frame.querySelector('#sign-place')?.removeAttribute('contenteditable');
+                    // 화면 미리보기의 canvas는 복사되지 않으므로 QR은 이미지로 새로 만듦
+                    const canvas = frame.querySelector('#qr-code-canvas');
+                    if (canvas && typeof QRious !== 'undefined') {
+                        const img = document.createElement('img');
+                        img.className = canvas.className;
+                        img.alt = `${id} QR 코드`;
+                        img.src = new QRious({ value: new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href, size: 280, level: 'H' }).toDataURL();
+                        canvas.replaceWith(img);
+                    }
+                    page.appendChild(frame);
+                    area.appendChild(page);
+                    fillSignFrame(frame, id);   // 화면 밖에 붙인 뒤 채워야 위치명 글자 크기를 맞출 수 있음
+                    frame.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+                    frame.removeAttribute('id');
+                }
+                await waitForImages(area);
+            } finally {
+                if (btn) btn.disabled = false;
+                if (label) label.textContent = '일괄 인쇄 · PDF';
+            }
+
+            const cleanup = () => {
+                document.body.classList.remove('batch-printing');
+                area.innerHTML = '';
+                window.removeEventListener('afterprint', cleanup);
+            };
+            window.addEventListener('afterprint', cleanup);
+            document.body.classList.add('batch-printing');
+            window.print();
+        }
+
         function populatePrintPlaceSelect(stationKey, selectId = null) {
             const placeSelect = document.getElementById('select-place');
             if (!placeSelect) return;
@@ -2015,8 +2168,8 @@
             box.style.height = scale < 1 ? `${frame.offsetHeight * scale + 16}px` : '';
         }
 
-        function fitPlaceText() {
-            const placeEl = document.getElementById('sign-place');
+        function fitPlaceText(target) {
+            const placeEl = target instanceof Element ? target : document.getElementById('sign-place');
             if (!placeEl) return;
 
             const container = placeEl.parentElement;
@@ -2036,51 +2189,50 @@
             document.getElementById('sign-place')?.addEventListener('input', fitPlaceText);
         }
 
+        // 표지판 한 장 채우기 (화면의 표지판과 일괄 인쇄용 복사본이 함께 씀). root 안에서 요소를 찾음
+        function fillSignFrame(root, id) {
+            const data = placeData[id];
+            if (!root || !data) return;
+            const q = sel => root.querySelector(sel);
+            const theme = getLineTheme(id);
+
+            root.style.borderColor = theme.color;
+            const lineBadge = q('#sign-line-badge');
+            if (lineBadge) {
+                lineBadge.style.backgroundColor = theme.color;
+                lineBadge.innerText = theme.lineName;
+            }
+            const subtitleEl = q('#sign-subtitle');
+            if (subtitleEl) subtitleEl.style.color = theme.textColor;
+            ['#sign-panel-phone', '#sign-panel-place', '#sign-footer-dot'].forEach(s => { const el = q(s); if (el) el.style.backgroundColor = theme.color; });
+
+            const stationEl = q('#sign-station-name');
+            if (stationEl) stationEl.innerText = data.station || '';
+
+            const placeEl = q('#sign-place');
+            if (placeEl) {
+                placeEl.innerText = data.title || '';
+                fitPlaceText(placeEl);
+            }
+
+            const rawPhone = data.phone || '';
+            const formattedPhone = rawPhone.replace(/^(\d{3})-(\d{3,4})-(\d{4})$/, '$1) $2-$3');
+            const phoneEl = q('#sign-phone');
+            if (phoneEl) phoneEl.innerText = formattedPhone || rawPhone;
+
+            // 테스트 페이지로 연결되는 QR이면 인쇄된 표지판에서도 알아볼 수 있게 표시
+            const badgeEl = q('#sign-id-badge');
+            if (badgeEl) badgeEl.innerText = CONFIG.QR_FILE === 'index.html' ? `ID: ${id}` : `ID: ${id} · ${CONFIG.QR_FILE.replace(/\.html$/, '')}`;
+        }
+
         function updateSignage(id) {
             if (typeof placeData === 'undefined' || !placeData || !placeData[id]) return;
 
             AppState.activeId = id;
             const data = placeData[id];
-
-            const stationEl = document.getElementById('sign-station-name');
-            const placeEl = document.getElementById('sign-place');
-            const phoneEl = document.getElementById('sign-phone');
-            const badgeEl = document.getElementById('sign-id-badge');
             const btnMobile = document.getElementById('btn-view-mobile');
 
-            const theme = getLineTheme(id);
-
-            const frameBox = document.getElementById('signage-frame-box');
-            const lineBadge = document.getElementById('sign-line-badge');
-            const subtitleEl = document.getElementById('sign-subtitle');
-            const panelPhone = document.getElementById('sign-panel-phone');
-            const panelPlace = document.getElementById('sign-panel-place');
-            const footerDot = document.getElementById('sign-footer-dot');
-
-            if (frameBox) frameBox.style.borderColor = theme.color;
-            if (lineBadge) {
-                lineBadge.style.backgroundColor = theme.color;
-                lineBadge.innerText = theme.lineName;
-            }
-            if (subtitleEl) subtitleEl.style.color = theme.textColor;
-            if (panelPhone) panelPhone.style.backgroundColor = theme.color;
-            if (panelPlace) panelPlace.style.backgroundColor = theme.color;
-            if (footerDot) footerDot.style.backgroundColor = theme.color;
-
-            if (stationEl) stationEl.innerText = data.station || '';
-
-            const titleText = data.title || '';
-            if (placeEl) {
-                placeEl.innerText = titleText;
-                fitPlaceText();
-            }
-
-            let rawPhone = data.phone || '';
-            let formattedPhone = rawPhone.replace(/^(\d{3})-(\d{3,4})-(\d{4})$/, '$1) $2-$3');
-            if (phoneEl) phoneEl.innerText = formattedPhone || rawPhone;
-
-            // 테스트 페이지로 연결되는 QR이면 인쇄된 표지판에서도 알아볼 수 있게 표시
-            if (badgeEl) badgeEl.innerText = CONFIG.QR_FILE === 'index.html' ? `ID: ${id}` : `ID: ${id} · ${CONFIG.QR_FILE.replace(/\.html$/, '')}`;
+            fillSignFrame(document.getElementById('signage-frame-box'), id);
 
             const targetMobileUrl = new URL(`${CONFIG.PREVIEW_FILE}?id=${id}`, window.location.href).href;
             const targetQrUrl = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
@@ -2098,6 +2250,7 @@
                 if (![...stationSelect.options].some(o => o.value === key)) renderPrintStationOptions();
                 stationSelect.value = key;
                 populatePrintPlaceSelect(key, id);
+                renderBatchScopeOptions();
             }
 
             const canvas = document.getElementById('qr-code-canvas');
