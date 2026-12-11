@@ -644,7 +644,7 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <label for="place-station-filter" class="sr-only">역 필터</label>
-                            <select id="place-station-filter" onchange="renderPlaceList()"
+                            <select id="place-station-filter" onchange="onPlaceStationFilterChange()"
                                 class="flex-1 min-h-[36px] bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl px-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                                 <option value="">전체 역</option>
                             </select>
@@ -2443,6 +2443,17 @@
             listEl.querySelectorAll('[data-place-id]').forEach(btn => {
                 btn.addEventListener('click', () => selectActiveMapperItem(btn.dataset.placeId, { focusList: true }));
             });
+        }
+
+        // 역 필터를 바꾸면 그 역의 첫 장소를 선택해 편집 폼·도면·[새 장소 추가]가 모두 같은 역을 가리키게 한다
+        function onPlaceStationFilterChange() {
+            const station = document.getElementById('place-station-filter').value;
+            const activeStation = AppState.parsedData[AppState.converterActiveId]?.station;
+            if (station && activeStation !== station) {
+                const first = Object.keys(AppState.parsedData).find(id => AppState.parsedData[id].station === station);
+                if (first) { selectActiveMapperItem(first); return; }
+            }
+            renderPlaceList();
         }
 
         function bindPlaceEditor() {
