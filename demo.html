@@ -21,6 +21,7 @@
     <!-- 외부 데이터 스크립트 로드 -->
     <script src="data.js"></script>
     <script src="notices.js"></script>
+    <script src="facilities.js"></script>
 
     <style>
         html {
@@ -603,6 +604,12 @@
                                 <span class="block text-xs font-bold text-slate-900">새 역에 추가</span>
                                 <span class="block text-[11px] text-slate-500 mt-0.5">빈칸에서 시작합니다. 이미 있는 역 이름을 쓰면 전화번호·도면은 자동으로 채웁니다.</span>
                             </button>
+                            <!-- 편의시설(물품보관함 등) 위치: 공사 현황표 기준 대수와 등록 수 -->
+                            <div class="mt-1.5 pt-2 border-t border-slate-200 px-1.5">
+                                <p id="place-new-fac-title" class="text-[11px] font-bold text-slate-700">편의시설 위치 등록</p>
+                                <p class="text-[10px] text-slate-500 mb-1.5">안내 페이지에서 버튼으로 위치를 보여 줍니다. QR·표지판은 만들지 않습니다.</p>
+                                <div id="place-new-facilities" class="flex flex-col gap-0.5"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -724,6 +731,69 @@
                             </div>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- 편의시설 현황: 역별 기기 대수 일괄 수정 (facilities.js) -->
+            <section id="facility-editor" aria-labelledby="facility-editor-title" class="lg:col-span-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                    <div class="min-w-0">
+                        <h2 id="facility-editor-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="material-symbols-outlined text-sky-700" aria-hidden="true">storefront</span>
+                            편의시설 현황 · 역별 대수
+                            <span class="text-xs bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full font-mono font-normal">facilities.js</span>
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">인천교통공사 기본편의시설 표 기준 대수입니다. 장소 편집기 '편의시설 위치 등록'의 등록 현황(예: 0/1)에 쓰입니다. 칸 아래 숫자는 위치를 등록한 수입니다.</p>
+                    </div>
+                    <button type="button" onclick="fetchRemoteFacilities()"
+                        class="min-h-[36px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
+                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_download</span>
+                        <span>GitHub 최신본 불러오기</span>
+                    </button>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <div role="tablist" aria-label="호선" id="facility-line-tabs" class="flex gap-1 bg-slate-100 p-1 rounded-xl"></div>
+                    <label class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 cursor-pointer ml-1">
+                        <input type="checkbox" id="facility-only-mine" onchange="renderFacilityEditor()" class="w-4 h-4 accent-sky-600">
+                        data.js에 있는 역만
+                    </label>
+                    <span class="flex-1"></span>
+                    <label for="facility-add-col" class="sr-only">기기 종류 열 추가</label>
+                    <select id="facility-add-col" onchange="addFacilityColumn(this.value); this.value='';"
+                        class="min-h-[36px] bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl px-2 focus:ring-2 focus:ring-sky-500 focus:outline-none"></select>
+                </div>
+
+                <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                    <table class="w-full text-xs">
+                        <thead id="facility-thead" class="bg-slate-50 text-slate-700"></thead>
+                        <tbody id="facility-tbody" class="divide-y divide-slate-100"></tbody>
+                        <tfoot id="facility-tfoot" class="bg-slate-50 font-bold text-slate-800"></tfoot>
+                    </table>
+                </div>
+
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <form class="flex items-center gap-2" onsubmit="event.preventDefault(); addFacilityStation();">
+                        <label for="facility-new-station" class="sr-only">역 추가</label>
+                        <input id="facility-new-station" type="text" placeholder="역 이름 (예: 검암)"
+                            class="w-40 min-h-[36px] bg-slate-50 border border-slate-300 text-xs text-slate-800 rounded-xl px-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        <button type="submit" class="min-h-[36px] px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer">역 추가</button>
+                    </form>
+
+                    <div class="flex flex-wrap items-end gap-2 ml-auto">
+                        <div class="flex flex-col gap-1">
+                            <p id="facility-dirty-summary" class="text-xs font-semibold text-slate-500" aria-live="polite">변경 사항 없음</p>
+                            <label for="commit-msg-facility" class="sr-only">변경 내용 메모</label>
+                            <input type="text" id="commit-msg-facility" value="Update facilities.js (편의시설 현황)"
+                                class="w-64 max-w-full bg-slate-50 border border-slate-300 text-xs text-slate-800 rounded-xl p-2.5 focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        </div>
+                        <button type="button" id="btn-push-facility" onclick="pushFacilitiesToGithub()"
+                            class="min-h-[40px] bg-sky-700 hover:bg-sky-600 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">publish</span>
+                            사이트에 반영하기
+                        </button>
+                    </div>
+                    <div id="facility-push-status" role="status" class="w-full text-xs text-slate-600 text-right min-h-[16px] leading-relaxed"></div>
                 </div>
             </section>
 
@@ -1099,8 +1169,12 @@
             // 편집을 시작한 기준본 (푸시 직전 GitHub 최신본과 비교해 다른 사람의 변경을 덮어쓰지 않도록)
             baseline: {
                 'data.js': { sha: null, json: null },
-                'notices.js': { sha: null, json: null }
+                'notices.js': { sha: null, json: null },
+                'facilities.js': { sha: null, json: null }
             },
+            facilityObj: {},          // 편의시설 현황 편집본 (stationFacilities)
+            facilityLine: '2',
+            facilityExtraCols: {},    // 호선별로 직접 추가한 기기 종류 열
 
             noticeDataObj: {
                 global: "",
@@ -1370,6 +1444,7 @@
                 const zip = new JSZip();
 
                 for (const id in placeData) {
+                    if (isFacilityId(id)) continue;   // 편의시설 위치는 QR을 붙이지 않음
                     const url = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
                     const qr = new QRious({ value: url, size: 1024 });
                     const dataURL = qr.toDataURL();
@@ -1454,6 +1529,7 @@
             const stationPrefixes = {};
 
             Object.keys(placeData).forEach(id => {
+                if (isFacilityId(id)) return;   // 편의시설 위치는 링크·표지판 목록에서 제외
                 const item = placeData[id];
                 const station = item.station || '미정역';
                 const prefix = id.slice(0, 3);
@@ -2111,10 +2187,26 @@
                     summary.className = `text-xs font-semibold ${n ? 'text-amber-800' : 'text-slate-500'}`;
                 }
             });
+
+            // 편의시설 현황 변경도 '장소 데이터' 탭 배지에 합산
+            const fac = computeFacilityChanges();
+            const facN = fac ? fac.count : 0;
+            const facSummary = document.getElementById('facility-dirty-summary');
+            if (facSummary) {
+                facSummary.textContent = facN ? `반영하지 않은 변경 ${facN}개 역` : '변경 사항 없음';
+                facSummary.className = `text-xs font-semibold ${facN ? 'text-amber-800' : 'text-slate-500'}`;
+            }
+            const dataBadge = document.getElementById('tab-dirty-data');
+            if (dataBadge && facN) {
+                const total = (computeDataChanges()?.count || 0) + facN;
+                dataBadge.textContent = total;
+                dataBadge.classList.remove('hidden');
+                dataBadge.setAttribute('aria-label', `반영하지 않은 변경 ${total}건`);
+            }
         }
 
         function hasUnsavedChanges() {
-            return (computeDataChanges()?.count || 0) + (computeNoticeChanges()?.count || 0) > 0;
+            return (computeDataChanges()?.count || 0) + (computeNoticeChanges()?.count || 0) + (computeFacilityChanges()?.count || 0) > 0;
         }
 
         window.addEventListener('beforeunload', (e) => {
@@ -2344,7 +2436,10 @@
                         class="w-full text-left px-3 py-2 rounded-xl border transition-colors cursor-pointer ${selected ? 'bg-emerald-50 border-emerald-500' : 'bg-white border-slate-200 hover:border-slate-400'}">
                         <span class="flex items-center justify-between gap-2">
                             <span class="text-xs font-bold text-slate-900 truncate">${escapeHtml(p.title || '(위치명 없음)')}</span>
-                            ${mapped ? '' : '<span class="shrink-0 text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">좌표 없음</span>'}
+                            <span class="shrink-0 flex items-center gap-1">
+                                ${isFacilityId(id) ? `<span class="text-[10px] font-bold text-sky-800 bg-sky-100 px-1.5 py-0.5 rounded">편의시설</span>` : ''}
+                                ${mapped ? '' : '<span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded">좌표 없음</span>'}
+                            </span>
                         </span>
                         <span class="block text-[11px] font-mono text-slate-500">${escapeHtml(id)}</span>
                     </button>`;
@@ -2519,6 +2614,7 @@
             renderPlaceFormOptions();
             renderPlaceList();
             if (typeof renderNoticeKeyOptions === 'function') { renderNoticeKeyOptions(); validateNoticeKeys(); }
+            if (typeof renderFacilityEditor === 'function' && AppState.baseline['facilities.js']?.obj) renderFacilityEditor();
         }
 
         function syncExcelFromParsed() {
@@ -2558,6 +2654,7 @@
                 const sameBtn = document.getElementById('place-new-same');
                 document.getElementById('place-new-same-label').textContent = refStation ? `${refStation}에 추가` : '같은 역에 추가 (선택된 역 없음)';
                 sameBtn.disabled = !refStation;
+                renderFacilityMenu(getNewPlaceReferenceId());
             }
             menu.classList.toggle('hidden', !open);
             btn.setAttribute('aria-expanded', String(open));
@@ -2624,6 +2721,86 @@
                 markPlaceField(document.getElementById('pf-title'), false);
                 document.getElementById('pf-title').focus();
             }
+        }
+
+        function isFacilityId(id) {
+            return typeof getFacilityType === 'function' && !!getFacilityType(id);
+        }
+
+        // '새 장소 추가' 메뉴의 편의시설 목록: 현황표 대수 대비 등록 수
+        function renderFacilityMenu(refId) {
+            const box = document.getElementById('place-new-facilities');
+            const titleEl = document.getElementById('place-new-fac-title');
+            if (!box || typeof FACILITY_TYPES === 'undefined') return;
+            const base = AppState.parsedData[refId];
+            const code = String(refId || '').match(/^\d{3}/)?.[0];
+            if (!base?.station || !code) {
+                titleEl.textContent = '편의시설 위치 등록';
+                box.innerHTML = '<p class="text-[11px] text-slate-500 py-1">먼저 목록에서 역의 장소를 하나 선택하세요.</p>';
+                return;
+            }
+            titleEl.textContent = `${base.station} 편의시설 위치 등록`;
+            const counts = facilityCountsFor(code, base.station);
+            const registered = type => Object.keys(AppState.parsedData).filter(id => id.startsWith(code + type) && getFacilityType(id) === type).length;
+            const types = counts ? Object.keys(counts) : Object.keys(FACILITY_TYPES);
+            if (!types.length) {
+                box.innerHTML = '<p class="text-[11px] text-slate-500 py-1">공사 현황표에 이 역의 편의시설이 없습니다.</p>';
+                return;
+            }
+            box.innerHTML = types.map(type => {
+                const info = FACILITY_TYPES[type];
+                const have = registered(type);
+                const total = counts ? counts[type] : null;
+                const done = total !== null && have >= total;
+                const status = total === null ? `${have}개 등록` : `${have}/${total} 등록`;
+                return `
+                    <button type="button" role="menuitem" onclick="addFacilityPlace('${type}')"
+                        class="text-left px-2 py-1.5 rounded-lg hover:bg-sky-50 focus:bg-sky-50 flex items-center gap-2 cursor-pointer">
+                        <span class="w-6 h-6 rounded-full flex items-center justify-center text-white shrink-0" style="background-color:${info.color}">
+                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">${info.icon}</span>
+                        </span>
+                        <span class="flex-1 text-xs font-bold text-slate-900">${escapeHtml(info.label)}</span>
+                        <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${done ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${status}</span>
+                    </button>`;
+            }).join('') + (counts ? '' : '<p class="text-[10px] text-slate-500 pt-1">공사 현황표에 없는 역이라 모든 종류를 보여 줍니다.</p>');
+        }
+
+        // 편의시설 위치 추가: ID = 역번호 + 종류코드 + 3자리 번호 (예: 211ATM001)
+        function addFacilityPlace(type) {
+            setPlaceNewMenu(false);
+            const refId = getNewPlaceReferenceId();
+            const base = AppState.parsedData[refId] || {};
+            const code = String(refId || '').match(/^\d{3}/)?.[0];
+            const info = FACILITY_TYPES[type];
+            if (!code || !base.station || !info) {
+                alert('먼저 목록에서 편의시설을 추가할 역의 장소를 선택하세요.');
+                return;
+            }
+            const prefix = code + type;
+            const nums = Object.keys(AppState.parsedData)
+                .filter(id => getFacilityType(id) === type && id.startsWith(prefix))
+                .map(id => Number(id.slice(prefix.length)));
+            let n = Math.max(0, ...nums) + 1;
+            while (AppState.parsedData[prefix + String(n).padStart(3, '0')]) n++;
+            const newId = prefix + String(n).padStart(3, '0');
+
+            const total = facilityCountsFor(code, base.station)?.[type] || 0;
+            const title = `${base.station} ${info.label}${(total > 1 || n > 1) ? ' ' + n : ''}`;
+            const item = { station: base.station, title, phone: base.phone || '', image_name: base.image_name || '' };
+
+            // 같은 역 장소 묶음의 맨 뒤에 넣음
+            const entries = Object.entries(AppState.parsedData);
+            let insertAt = entries.length;
+            entries.forEach(([id], i) => { if (id.startsWith(code)) insertAt = i + 1; });
+            entries.splice(insertAt, 0, [newId, item]);
+            AppState.parsedData = Object.fromEntries(entries);
+
+            document.getElementById('place-search').value = '';
+            document.getElementById('place-unmapped-only').checked = false;
+            commitPlaceEdit();
+            document.getElementById('place-station-filter').value = item.station;
+            selectActiveMapperItem(newId);
+            setPlaceFormMessage(`${newId} (${title})를 만들었습니다. 도면에서 ${info.label} 위치를 클릭하세요. 필요하면 위치명에 '2번 출구 쪽'처럼 설명을 덧붙이세요.`, 'warn');
         }
 
         function deleteActivePlace() {
@@ -2926,6 +3103,254 @@
                 const checkId = AppState.converterActiveId || Object.keys(AppState.parsedData)[0] || '';
                 statusEl.innerHTML = renderPublishedStatus('text-emerald-800', result.commit.html_url, checkId);
                 alert('저장했습니다. 1~2분 뒤 실제 안내 페이지에 반영됩니다.');
+            } catch (err) {
+                console.error(err);
+                if (err.cancelled) {
+                    statusEl.innerHTML = `<span class="text-amber-800 font-semibold">${escapeHtml(err.message)}</span>`;
+                } else {
+                    statusEl.innerHTML = `<span class="text-rose-700 font-semibold">오류: ${escapeHtml(err.message)}</span>`;
+                    alert(`GitHub 푸시 실패:\n${err.message}`);
+                }
+            } finally {
+                pushBtn.disabled = false;
+                pushBtn.classList.remove('opacity-50');
+            }
+        }
+
+        // ==========================================
+        // 편의시설 현황 (facilities.js의 stationFacilities 일괄 수정)
+        // ==========================================
+        const FACILITY_LINES = [['1', '1호선'], ['2', '2호선'], ['7', '7호선']];
+
+        function facilityCountsFor(code, stationName) {
+            const line = String(code || '').charAt(0);
+            return AppState.facilityObj?.[line]?.[String(stationName || '').replace(/역$/, '')] || null;
+        }
+
+        // 장소 데이터에서 '호선|역명' → 역번호 목록
+        function facilityStationCodes() {
+            const map = {};
+            Object.entries(AppState.parsedData).forEach(([id, p]) => {
+                const code = id.match(/^\d{3}/)?.[0];
+                if (!code || !p.station) return;
+                const key = `${code[0]}|${p.station.replace(/역$/, '')}`;
+                (map[key] = map[key] || new Set()).add(code);
+            });
+            return map;
+        }
+
+        function facilityColumns(line) {
+            const used = new Set(AppState.facilityExtraCols[line] || []);
+            Object.values(AppState.facilityObj[line] || {}).forEach(row => Object.keys(row).forEach(t => used.add(t)));
+            return Object.keys(FACILITY_TYPES).filter(t => used.has(t));
+        }
+
+        function renderFacilityEditor() {
+            if (typeof FACILITY_TYPES === 'undefined') return;
+            const line = AppState.facilityLine;
+            const lineData = AppState.facilityObj[line] = AppState.facilityObj[line] || {};
+            const cols = facilityColumns(line);
+            const codes = facilityStationCodes();
+            const onlyMine = document.getElementById('facility-only-mine').checked;
+
+            document.getElementById('facility-line-tabs').innerHTML = FACILITY_LINES.map(([key, label]) => `
+                <button type="button" role="tab" aria-selected="${key === line}" onclick="AppState.facilityLine='${key}'; renderFacilityEditor();"
+                    class="min-h-[32px] px-3 rounded-lg text-xs font-bold cursor-pointer ${key === line ? 'bg-white text-sky-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'}">${label}</button>`).join('');
+
+            const addSel = document.getElementById('facility-add-col');
+            const remaining = Object.keys(FACILITY_TYPES).filter(t => !cols.includes(t));
+            addSel.innerHTML = `<option value="">+ 기기 종류 열 추가</option>` + remaining.map(t => `<option value="${t}">${escapeHtml(FACILITY_TYPES[t].label)}</option>`).join('');
+            addSel.disabled = !remaining.length;
+
+            document.getElementById('facility-thead').innerHTML = `<tr>
+                <th scope="col" class="text-left px-3 py-2 font-bold whitespace-nowrap">역</th>
+                ${cols.map(t => `<th scope="col" class="px-2 py-2 font-bold text-center whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[15px]" style="color:${FACILITY_TYPES[t].color}" aria-hidden="true">${FACILITY_TYPES[t].icon}</span>${escapeHtml(FACILITY_TYPES[t].label)}</span></th>`).join('')}
+                <th scope="col" class="px-2 py-2"><span class="sr-only">삭제</span></th></tr>`;
+
+            const stations = Object.keys(lineData).filter(st => !onlyMine || codes[`${line}|${st}`]);
+            document.getElementById('facility-tbody').innerHTML = stations.length ? stations.map(st => {
+                const stCodes = codes[`${line}|${st}`];
+                const cells = cols.map(t => {
+                    const val = lineData[st][t] || 0;
+                    let reg = '';
+                    if (stCodes) {
+                        const n = Object.keys(AppState.parsedData).filter(id => getFacilityType(id) === t && [...stCodes].some(c => id.startsWith(c + t))).length;
+                        reg = `<span class="facility-reg block text-[10px] font-semibold ${n < val ? 'text-amber-700' : 'text-slate-400'}" data-reg="${n}" title="위치를 등록한 수">등록 ${n}</span>`;
+                    }
+                    return `<td class="px-2 py-1.5 text-center">
+                        <input type="number" min="0" max="20" inputmode="numeric" value="${val || ''}" placeholder="-"
+                            data-st="${escapeHtml(st)}" data-type="${t}" aria-label="${escapeHtml(st)} ${escapeHtml(FACILITY_TYPES[t].label)} 대수"
+                            class="facility-count w-14 text-center bg-slate-50 border border-slate-300 rounded-lg py-1 font-bold tabular-nums focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                        ${reg}</td>`;
+                }).join('');
+                return `<tr>
+                    <th scope="row" class="text-left px-3 py-1.5 font-bold text-slate-900 whitespace-nowrap">${escapeHtml(st)}${stCodes ? ' <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1 rounded">data.js</span>' : ''}</th>
+                    ${cells}
+                    <td class="px-2 py-1.5 text-center"><button type="button" data-remove-st="${escapeHtml(st)}" title="${escapeHtml(st)} 행 삭제"
+                        class="w-8 h-8 rounded-lg text-slate-400 hover:text-rose-700 hover:bg-rose-50 cursor-pointer"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button></td>
+                </tr>`;
+            }).join('') : `<tr><td colspan="${cols.length + 2}" class="px-3 py-4 text-center text-slate-500">표시할 역이 없습니다.</td></tr>`;
+
+            renderFacilityTotals();
+        }
+
+        function renderFacilityTotals() {
+            const line = AppState.facilityLine;
+            const lineData = AppState.facilityObj[line] || {};
+            const cols = facilityColumns(line);
+            document.getElementById('facility-tfoot').innerHTML = `<tr>
+                <th scope="row" class="text-left px-3 py-2">계 (${Object.keys(lineData).length}개 역)</th>
+                ${cols.map(t => `<td class="px-2 py-2 text-center tabular-nums">${Object.values(lineData).reduce((sum, row) => sum + (row[t] || 0), 0)}</td>`).join('')}
+                <td></td></tr>`;
+        }
+
+        function addFacilityColumn(type) {
+            if (!type) return;
+            const line = AppState.facilityLine;
+            (AppState.facilityExtraCols[line] = AppState.facilityExtraCols[line] || []).push(type);
+            renderFacilityEditor();
+        }
+
+        function addFacilityStation() {
+            const input = document.getElementById('facility-new-station');
+            const name = input.value.trim().replace(/역$/, '');
+            if (!name) return;
+            const lineData = AppState.facilityObj[AppState.facilityLine];
+            if (lineData[name]) {
+                alert(`'${name}'은(는) 이미 목록에 있습니다.`);
+                return;
+            }
+            lineData[name] = {};
+            input.value = '';
+            document.getElementById('facility-only-mine').checked = false;
+            renderFacilityEditor();
+            updateDirtyIndicators();
+            document.querySelector(`#facility-tbody input[data-st="${CSS.escape(name)}"]`)?.focus();
+        }
+
+        function bindFacilityEditor() {
+            const tbody = document.getElementById('facility-tbody');
+            if (!tbody) return;
+            tbody.addEventListener('input', (e) => {
+                const el = e.target.closest('.facility-count');
+                if (!el) return;
+                const row = AppState.facilityObj[AppState.facilityLine][el.dataset.st];
+                const n = Math.max(0, Math.min(20, parseInt(el.value, 10) || 0));
+                if (n) row[el.dataset.type] = n; else delete row[el.dataset.type];
+                renderFacilityTotals();
+                updateDirtyIndicators();
+            });
+            // 등록 수가 대수보다 적으면 노란색 (표를 다시 그리지 않아 Tab 이동이 끊기지 않음)
+            tbody.addEventListener('input', (e) => {
+                const reg = e.target.closest('td')?.querySelector('.facility-reg');
+                if (!reg) return;
+                const short = Number(reg.dataset.reg) < (parseInt(e.target.value, 10) || 0);
+                reg.classList.toggle('text-amber-700', short);
+                reg.classList.toggle('text-slate-400', !short);
+            });
+            tbody.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-remove-st]');
+                if (!btn) return;
+                const st = btn.dataset.removeSt;
+                if (!confirm(`${st} 행을 삭제할까요?`)) return;
+                delete AppState.facilityObj[AppState.facilityLine][st];
+                renderFacilityEditor();
+                updateDirtyIndicators();
+            });
+        }
+
+        // '1호선 계산' 단위로 비교
+        function flattenFacilities(obj) {
+            const flat = {};
+            Object.entries(obj || {}).forEach(([line, stations]) => Object.entries(stations || {}).forEach(([st, row]) => { flat[`${line}호선 ${st}`] = row; }));
+            return flat;
+        }
+
+        function computeFacilityChanges() {
+            const base = AppState.baseline['facilities.js']?.obj;
+            if (!base) return null;
+            return diffEntries(flattenFacilities(base), flattenFacilities(AppState.facilityObj));
+        }
+
+        function formatStationFacilities(obj) {
+            const order = Object.keys(FACILITY_TYPES);
+            const lines = Object.keys(obj).sort().map(line => {
+                const rows = Object.entries(obj[line]).map(([st, row]) => {
+                    const keys = Object.keys(row).filter(k => row[k] > 0).sort((a, b) => order.indexOf(a) - order.indexOf(b));
+                    return `        ${JSON.stringify(st)}: ${keys.length ? `{ ${keys.map(k => `${k}: ${row[k]}`).join(', ')} }` : '{}'}`;
+                });
+                return `    ${JSON.stringify(line)}: {\n${rows.join(',\n')}\n    }`;
+            });
+            return `{\n${lines.join(',\n')}\n}`;
+        }
+
+        // 파일에서 'const 이름 = { ... };' 객체 부분의 시작·끝 위치 (문자열·주석 안의 괄호는 무시)
+        function findObjectRange(text, varName) {
+            const decl = text.search(new RegExp(`(?:const|let|var)\\s+${varName}\\s*=`));
+            if (decl < 0) return null;
+            const open = text.indexOf('{', decl);
+            let depth = 0;
+            for (let i = open; i < text.length; i++) {
+                const ch = text[i];
+                if (ch === '"' || ch === "'" || ch === '`') {
+                    const q = ch;
+                    for (i++; i < text.length && text[i] !== q; i++) if (text[i] === '\\') i++;
+                    continue;
+                }
+                if (ch === '/' && text[i + 1] === '/') { while (i < text.length && text[i] !== '\n') i++; continue; }
+                if (ch === '/' && text[i + 1] === '*') { i = text.indexOf('*/', i + 2) + 1; if (i <= 0) return null; continue; }
+                if (ch === '{') depth++;
+                if (ch === '}' && --depth === 0) return { start: open, end: i + 1 };
+            }
+            return null;
+        }
+
+        // facilities.js 전체에서 stationFacilities 부분만 바꿔 끼움 (기기 종류·함수는 그대로)
+        function buildFacilitiesFile(sourceText) {
+            const range = findObjectRange(sourceText, 'stationFacilities');
+            if (!range) throw new Error('facilities.js에서 stationFacilities를 찾을 수 없습니다.');
+            return sourceText.slice(0, range.start) + formatStationFacilities(AppState.facilityObj) + sourceText.slice(range.end);
+        }
+
+        async function fetchRemoteFacilities() {
+            try {
+                const file = await fetchGitHubFile('facilities.js');
+                const obj = parseJSObjectString(file.content, 'stationFacilities');
+                AppState.facilityObj = obj;
+                setBaseline('facilities.js', obj, file.sha);
+                renderFacilityEditor();
+                alert('GitHub에서 facilities.js 최신본을 불러왔습니다.');
+            } catch (err) {
+                alert(`GitHub facilities.js 로드 오류:\n${err.message}`);
+            }
+        }
+
+        async function pushFacilitiesToGithub() {
+            const statusEl = document.getElementById('facility-push-status');
+            const pushBtn = document.getElementById('btn-push-facility');
+            const commitMsg = document.getElementById('commit-msg-facility').value.trim() || 'Update facilities.js';
+            const changes = computeFacilityChanges();
+            if (!confirmChanges('facility', changes)) return;
+
+            try {
+                pushBtn.disabled = true;
+                pushBtn.classList.add('opacity-50');
+                statusEl.innerHTML = '<span class="text-amber-800">사이트에 반영하는 중...</span>';
+
+                // 기기 종류·함수 부분은 최신 파일을 그대로 두고 현황표만 교체
+                let source = null;
+                try {
+                    source = (await fetchGitHubFile('facilities.js')).content;
+                } catch (e) {
+                    if (!/HTTP 404/.test(e.message)) throw e;
+                    source = await (await fetch('facilities.js', { cache: 'no-store' })).text();
+                }
+                const codeContent = buildFacilitiesFile(source);
+                const result = await commitWithConflictCheck('facilities.js', 'stationFacilities', codeContent, commitMsg);
+
+                statusEl.innerHTML = renderPublishedStatus('text-emerald-800', result.commit.html_url, AppState.converterActiveId || Object.keys(AppState.parsedData)[0] || '');
+                alert('저장했습니다. 1~2분 뒤 사이트에 반영됩니다.');
             } catch (err) {
                 console.error(err);
                 if (err.cancelled) {
@@ -3429,10 +3854,17 @@
                 buildPrintSelects();
                 bindSignPlaceEditing();
                 bindPlaceEditor();
+                bindFacilityEditor();
                 bindArrowNavigation();
 
                 parseAndApplyPlaceDataObject(placeData);
                 setBaseline('data.js', placeData);
+            }
+
+            if (typeof stationFacilities !== 'undefined') {
+                AppState.facilityObj = JSON.parse(JSON.stringify(stationFacilities));
+                setBaseline('facilities.js', stationFacilities);
+                renderFacilityEditor();
             }
 
             if (typeof noticeData !== 'undefined') {
