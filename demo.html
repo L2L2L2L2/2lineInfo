@@ -167,14 +167,16 @@
                 display: none !important;
             }
 
+            /* 휴대폰은 인쇄할 때도 화면 폭(약 390px) 기준으로 배치하는 경우가 있어
+               화면 폭(%, vw, vh)에 기대지 않고 A4 가로 크기(mm)로 고정 */
             #view-print {
                 display: flex !important;
                 padding: 0 !important;
                 margin: 0 !important;
-                width: 100% !important;
-                height: 100% !important;
-                max-width: 100vw !important;
-                max-height: 100vh !important;
+                width: 297mm !important;
+                height: 209mm !important;
+                max-width: none !important;
+                max-height: none !important;
                 align-items: center !important;
                 justify-content: center !important;
                 overflow: hidden !important;
@@ -186,8 +188,8 @@
 
             /* 표지판 액자 감싸기 div 인쇄 레이아웃 */
             #view-print>div:not(.no-print) {
-                width: 100% !important;
-                height: 100% !important;
+                width: 297mm !important;
+                height: 209mm !important;
                 padding: 0 !important;
                 margin: 0 !important;
                 display: flex !important;
@@ -196,21 +198,25 @@
                 overflow: hidden !important;
             }
 
+            /* 표지판은 화면과 같은 800×540 설계 크기 그대로 두고 통째로 키움 (800px × 1.18 ≈ 250mm) */
             .signage-frame {
-                width: 250mm !important;
-                height: 162mm !important;
-                max-width: 92vw !important;
-                max-height: 82vh !important;
+                width: 800px !important;
+                height: 540px !important;
+                min-width: 800px !important;
+                max-width: none !important;
+                max-height: none !important;
+                flex-shrink: 0 !important;
                 box-shadow: none !important;
-                margin: auto !important;
-                padding: 18px 24px !important;
+                margin: 0 !important;
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
-                transform: none !important;
+                transform: scale(1.18) !important;
+                transform-origin: center center !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
         }
+
     </style>
 </head>
 
@@ -1208,7 +1214,7 @@
     <!-- 하단 푸터 -->
     <footer
         class="no-print w-full max-w-[1200px] mx-auto px-6 py-6 border-t border-slate-200/60 relative z-10 text-center text-xs text-slate-500">
-        인천교통공사 2호선 역사 위치안내 시스템
+        인천교통공사 역사 위치안내 시스템
     </footer>
 
     <!-- 크고 명확한 QR Preview 팝업 레이어 -->
