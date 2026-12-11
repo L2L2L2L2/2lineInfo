@@ -2638,11 +2638,13 @@
             return candidate;
         }
 
-        // '같은 역에 추가'의 기준 장소: 선택된 장소 → 역 필터의 첫 장소
+        // '같은 역에 추가'의 기준 장소: 역 필터와 같은 역의 선택된 장소 → 역 필터의 첫 장소
+        // (역 필터를 바꿨는데 다른 역 장소가 선택돼 있으면 필터를 따른다)
         function getNewPlaceReferenceId() {
             const activeId = AppState.converterActiveId;
             const filterStation = document.getElementById('place-station-filter').value;
-            if (activeId && AppState.parsedData[activeId]?.station) return activeId;
+            const activeStation = AppState.parsedData[activeId]?.station;
+            if (activeId && activeStation && (!filterStation || activeStation === filterStation)) return activeId;
             return Object.keys(AppState.parsedData).find(id => AppState.parsedData[id].station && (!filterStation || AppState.parsedData[id].station === filterStation)) || '';
         }
 
