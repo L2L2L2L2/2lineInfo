@@ -1,4 +1,4 @@
-// [장소 데이터] 총 107건
+// [장소 데이터] 총 115건
 const placeData = {
     "114EXIT001": {
         "station": "계산역",
@@ -730,6 +730,26 @@ const placeData = {
         "marker_type": "beacon",
         "marker_color": "red"
     },
+    "209ATM001": {
+        "station": "아시아드경기장역",
+        "title": "아시아드경기장역 현금지급기",
+        "phone": "032-451-4309",
+        "image_name": "209.jpg",
+        "x_percent": 40.41,
+        "y_percent": 45.89,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "209HYGIENE001": {
+        "station": "아시아드경기장역",
+        "title": "아시아드경기장역 위생용품자판기",
+        "phone": "032-451-4309",
+        "image_name": "209.jpg",
+        "x_percent": 37.07,
+        "y_percent": 55.26,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
     "212ES001": {
         "station": "가정중앙시장역",
         "title": "가정중앙시장역 에스컬레이터 1호기",
@@ -877,6 +897,26 @@ const placeData = {
         "image_name": "212.jpg",
         "x_percent": 21.21,
         "y_percent": 46.08,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "212ATM001": {
+        "station": "가정중앙시장역",
+        "title": "가정중앙시장역 현금지급기",
+        "phone": "032-451-4312",
+        "image_name": "212.jpg",
+        "x_percent": 30.26,
+        "y_percent": 38.3,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "212HYGIENE001": {
+        "station": "가정중앙시장역",
+        "title": "가정중앙시장역 위생용품자판기",
+        "phone": "032-451-4312",
+        "image_name": "212.jpg",
+        "x_percent": 26.55,
+        "y_percent": 34.54,
         "marker_type": "beacon",
         "marker_color": "red"
     },
@@ -1067,6 +1107,46 @@ const placeData = {
         "image_name": "210.jpg",
         "x_percent": 32.81,
         "y_percent": 27.36,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "210ATM001": {
+        "station": "서해구청역",
+        "title": "서해구청역 현금지급기",
+        "phone": "032-451-4310",
+        "image_name": "210.jpg",
+        "x_percent": 31.5,
+        "y_percent": 38.28,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "210LIBRARY001": {
+        "station": "서해구청역",
+        "title": "서해구청역 스마트도서관",
+        "phone": "032-451-4310",
+        "image_name": "210.jpg",
+        "x_percent": 30.26,
+        "y_percent": 28.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "210HYGIENE001": {
+        "station": "서해구청역",
+        "title": "서해구청역 위생용품자판기",
+        "phone": "032-451-4310",
+        "image_name": "210.jpg",
+        "x_percent": 32.12,
+        "y_percent": 38.37,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "210PHOTO001": {
+        "station": "서해구청역",
+        "title": "서해구청역 즉석사진기",
+        "phone": "032-451-4310",
+        "image_name": "210.jpg",
+        "x_percent": 33.6,
+        "y_percent": 43.58,
         "marker_type": "beacon",
         "marker_color": "red"
     }
