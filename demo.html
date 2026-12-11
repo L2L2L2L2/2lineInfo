@@ -326,7 +326,9 @@
             </div>
 
             <div class="flex flex-col gap-2 mt-2">
-                <span id="station-tabs-label" class="text-xs font-bold text-slate-600">역명 선택</span>
+                <span id="line-filter-label" class="text-xs font-bold text-slate-600">호선 선택</span>
+                <div id="line-filter" role="group" aria-labelledby="line-filter-label" class="flex flex-wrap gap-2"></div>
+                <span id="station-tabs-label" class="text-xs font-bold text-slate-600 mt-2">역명 선택</span>
                 <div id="station-tabs" role="group" aria-labelledby="station-tabs-label" class="flex gap-2 overflow-x-auto pb-1 scrollbar-none shrink-0"></div>
             </div>
 
@@ -754,16 +756,23 @@
             </section>
 
             <!-- 편의시설 현황: 역별 기기 대수 일괄 수정 (facilities.js) -->
-            <section id="facility-editor" aria-labelledby="facility-editor-title" class="lg:col-span-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
-                <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-slate-100">
-                    <div class="min-w-0">
-                        <h2 id="facility-editor-title" class="text-base font-bold text-slate-900 flex items-center gap-2">
-                            <span class="material-symbols-outlined text-sky-700" aria-hidden="true">storefront</span>
-                            편의시설 현황 · 역별 대수
-                            <span class="text-xs bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full font-mono font-normal">facilities.js</span>
-                        </h2>
-                        <p class="text-xs text-slate-500 mt-0.5">인천교통공사 기본편의시설 표 기준 대수입니다. 장소 편집기 '편의시설 위치 등록'의 등록 현황(예: 0/1)에 쓰입니다. 칸 아래 숫자는 위치를 등록한 수입니다.</p>
-                    </div>
+            <section id="facility-editor" aria-labelledby="facility-editor-title" class="lg:col-span-12 bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+                <!-- 자주 고치지 않으므로 기본은 접어 둠 (펼침 상태는 기억) -->
+                <h2 id="facility-editor-title" class="text-base font-bold text-slate-900">
+                    <button type="button" id="facility-editor-toggle" aria-expanded="false" aria-controls="facility-editor-body" onclick="setFacilityEditorOpen(this.getAttribute('aria-expanded') !== 'true')"
+                        class="w-full min-h-[40px] flex flex-wrap items-center gap-2 text-left rounded-xl cursor-pointer group">
+                        <span id="facility-editor-chevron" class="material-symbols-outlined text-[20px] text-slate-500 transition-transform group-hover:text-sky-700" aria-hidden="true">chevron_right</span>
+                        <span class="material-symbols-outlined text-sky-700" aria-hidden="true">storefront</span>
+                        <span>편의시설 현황 · 역별 대수</span>
+                        <span class="text-xs bg-sky-50 text-sky-800 border border-sky-200 px-2 py-0.5 rounded-full font-mono font-normal">facilities.js</span>
+                        <span id="facility-collapsed-badge" class="hidden text-[11px] font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full"></span>
+                        <span id="facility-editor-hint" class="ml-auto text-xs font-semibold text-slate-500 group-hover:text-sky-700">펼치기</span>
+                    </button>
+                </h2>
+
+                <div id="facility-editor-body" class="hidden space-y-4 mt-3 pt-3 border-t border-slate-100">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                    <p class="min-w-0 flex-1 text-xs text-slate-500">인천교통공사 기본편의시설 표 기준 대수입니다. 장소 편집기 '편의시설 위치 등록'의 등록 현황(예: 0/1)에 쓰입니다. 칸 아래 숫자는 위치를 등록한 수입니다.</p>
                     <button type="button" onclick="fetchRemoteFacilities()"
                         class="min-h-[36px] bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer">
                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">cloud_download</span>
@@ -813,6 +822,7 @@
                         </button>
                     </div>
                     <div id="facility-push-status" role="status" class="w-full text-xs text-slate-600 text-right min-h-[16px] leading-relaxed"></div>
+                </div>
                 </div>
             </section>
 
@@ -1164,7 +1174,10 @@
 
             stations: [],
             itemsByStation: {},
-            activeStation: null,
+            activeStation: null,      // 현황 화면에서 고른 '호선|역명'
+            activeLine: (() => { try { return localStorage.getItem('showcase_line_2line') || 'all'; } catch (e) { return 'all'; } })(),
+            showcaseGroups: {},
+            showcaseKeys: [],
             activeId: null,
 
             parsedData: {},
@@ -1530,6 +1543,8 @@
 
             AppState.stations = [];
             AppState.itemsByStation = {};
+            AppState.showcaseGroups = {};
+            AppState.showcaseKeys = [];
 
             const stationPrefixes = {};
 
@@ -1548,13 +1563,31 @@
                     AppState.stations.push(station);
                 }
 
-                AppState.itemsByStation[station].push({
+                const entry = {
                     id: id,
                     title: item.title || id,
                     type: detectType(id, item.title || ''),
-                    station: station
-                });
+                    station: station,
+                    line: lineOfId(id)
+                };
+                AppState.itemsByStation[station].push(entry);
+
+                // 현황 화면: 환승역(예: 2호선 석남역·7호선 석남역)을 따로 보이도록 '호선|역명'으로 묶음
+                const key = `${entry.line}|${station}`;
+                if (!AppState.showcaseGroups[key]) {
+                    AppState.showcaseGroups[key] = { key, line: entry.line, station, prefix, items: [] };
+                }
+                const group = AppState.showcaseGroups[key];
+                if (prefix < group.prefix) group.prefix = prefix;
+                group.items.push(entry);
             });
+
+            AppState.showcaseKeys = Object.values(AppState.showcaseGroups)
+                .sort((a, b) => a.line.localeCompare(b.line) || a.prefix.localeCompare(b.prefix))
+                .map(g => g.key);
+            if (AppState.activeLine !== 'all' && !AppState.showcaseKeys.some(k => k.startsWith(AppState.activeLine + '|'))) {
+                AppState.activeLine = 'all';
+            }
 
             AppState.stations.sort((a, b) => {
                 const prefixA = stationPrefixes[a] || '999';
@@ -1562,23 +1595,67 @@
                 return prefixA.localeCompare(prefixB);
             });
 
-            if (AppState.stations.length > 0) {
-                AppState.activeStation = AppState.stations[0];
-            }
+            AppState.activeStation = visibleShowcaseKeys()[0] || null;
+        }
+
+        // 위치 ID 첫 숫자 = 호선 (1xx: 1호선, 2xx: 2호선, 7xx: 7호선)
+        function lineOfId(id) {
+            const c = String(id).charAt(0);
+            return /\d/.test(c) ? c : '?';
+        }
+
+        function visibleShowcaseKeys() {
+            const line = AppState.activeLine;
+            return (AppState.showcaseKeys || []).filter(k => line === 'all' || k.startsWith(line + '|'));
+        }
+
+        function renderLineFilter() {
+            const el = document.getElementById('line-filter');
+            if (!el) return;
+            const counts = {};
+            (AppState.showcaseKeys || []).forEach(k => { const line = k.split('|')[0]; counts[line] = (counts[line] || 0) + 1; });
+            const lines = Object.keys(counts).sort();
+            const chips = [['all', '전체', AppState.showcaseKeys.length, null], ...lines.map(l => [l, `${l}호선`, counts[l], getLineTheme(l).color])];
+            el.innerHTML = chips.map(([line, label, n, color]) => {
+                const active = AppState.activeLine === line;
+                return `<button type="button" data-line="${line}" aria-pressed="${active}" tabindex="${active ? 0 : -1}" onclick="selectLine(this.dataset.line)"
+                    class="min-h-[36px] px-3 py-1.5 border rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${active ? 'bg-slate-800 text-white border-slate-800 shadow-sm' : 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300'}">
+                    ${color ? `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${color}" aria-hidden="true"></span>` : ''}
+                    <span>${label}</span>
+                    <span class="font-semibold ${active ? 'text-white/70' : 'text-slate-400'}">${n}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function selectLine(line, options = {}) {
+            if (AppState.activeLine === line) return;
+            AppState.activeLine = line;
+            try { localStorage.setItem('showcase_line_2line', line); } catch (e) { /* 저장 불가 환경 무시 */ }
+            renderLineFilter();
+            if (options.focus) document.querySelector(`#line-filter button[data-line="${CSS.escape(line)}"]`)?.focus();
+            // 지금 고른 역이 이 호선에 없으면 이 호선의 첫 역으로
+            const keys = visibleShowcaseKeys();
+            if (keys.includes(AppState.activeStation)) { renderTabs(); return; }
+            AppState.activeStation = null;
+            if (keys[0]) selectStation(keys[0]); else { renderTabs(); renderPlaces(); }
         }
 
         function renderTabs() {
             const tabsEl = document.getElementById('station-tabs');
             if (!tabsEl) return;
 
-            tabsEl.innerHTML = AppState.stations.map(station => {
-                const isActive = station === AppState.activeStation;
+            renderLineFilter();
+            tabsEl.innerHTML = visibleShowcaseKeys().map(key => {
+                const group = AppState.showcaseGroups[key];
+                const isActive = key === AppState.activeStation;
                 const activeClass = 'bg-indigo-600 text-white shadow-md border-indigo-600';
                 const inactiveClass = 'bg-white text-slate-600 border-slate-200/80 hover:border-slate-300';
+                const theme = getLineTheme(group.line);
 
                 return `
-                    <button type="button" data-station="${escapeHtml(station)}" aria-pressed="${isActive}" tabindex="${isActive ? 0 : -1}" onclick="selectStation(this.dataset.station)" class="min-h-[40px] px-4 py-2 border rounded-xl font-bold text-xs transition-all whitespace-nowrap cursor-pointer shrink-0 ${isActive ? activeClass : inactiveClass}">
-                        ${escapeHtml(station)}
+                    <button type="button" data-station="${escapeHtml(key)}" aria-pressed="${isActive}" tabindex="${isActive ? 0 : -1}" aria-label="${group.line}호선 ${escapeHtml(group.station)}" onclick="selectStation(this.dataset.station)" class="min-h-[40px] px-3 py-2 border rounded-xl font-bold text-xs transition-all whitespace-nowrap cursor-pointer shrink-0 flex items-center gap-1.5 ${isActive ? activeClass : inactiveClass}">
+                        <span class="w-5 h-5 rounded-full text-[11px] font-black text-white flex items-center justify-center shrink-0 ${isActive ? 'ring-2 ring-white/80' : ''}" style="background:${theme.color}" aria-hidden="true">${escapeHtml(group.line)}</span>
+                        <span>${escapeHtml(group.station)}</span>
                     </button>
                 `;
             }).join('');
@@ -1593,7 +1670,7 @@
                 document.querySelector(`#station-tabs button[data-station="${CSS.escape(station)}"]`)?.focus();
             }
 
-            const places = AppState.itemsByStation[station] || [];
+            const places = AppState.showcaseGroups[station]?.items || [];
             if (places.length > 0) {
                 selectItem(places[0].id, { focus: false });
             } else {
@@ -1606,7 +1683,7 @@
             const listEl = document.getElementById('link-list');
             if (!listEl || !AppState.activeStation) return;
 
-            const places = AppState.itemsByStation[AppState.activeStation] || [];
+            const places = AppState.showcaseGroups[AppState.activeStation]?.items || [];
             const hasActive = places.some(p => p.id === AppState.activeId);
 
             listEl.innerHTML = places.map((item, index) => {
@@ -1676,6 +1753,10 @@
             {
                 container: '#tab-bar', item: 'button[id^="tab-btn-"]', prev: 'ArrowLeft', next: 'ArrowRight',
                 activate: btn => { switchView(btn.id.replace('tab-btn-', '')); btn.focus(); }
+            },
+            {
+                container: '#line-filter', item: 'button[data-line]', prev: 'ArrowLeft', next: 'ArrowRight',
+                activate: btn => selectLine(btn.dataset.line, { focus: true })
             },
             {
                 container: '#station-tabs', item: 'button[data-station]', prev: 'ArrowLeft', next: 'ArrowRight',
@@ -2200,6 +2281,11 @@
             if (facSummary) {
                 facSummary.textContent = facN ? `반영하지 않은 변경 ${facN}개 역` : '변경 사항 없음';
                 facSummary.className = `text-xs font-semibold ${facN ? 'text-amber-800' : 'text-slate-500'}`;
+            }
+            const facBadge = document.getElementById('facility-collapsed-badge');
+            if (facBadge) {
+                facBadge.textContent = facN ? `반영 안 한 변경 ${facN}개 역` : '';
+                facBadge.classList.toggle('hidden', !facN);
             }
             const dataBadge = document.getElementById('tab-dirty-data');
             if (dataBadge && facN) {
@@ -3247,7 +3333,21 @@
             document.querySelector(`#facility-tbody input[data-st="${CSS.escape(name)}"]`)?.focus();
         }
 
+        function setFacilityEditorOpen(open, remember = true) {
+            const body = document.getElementById('facility-editor-body');
+            const toggle = document.getElementById('facility-editor-toggle');
+            if (!body || !toggle) return;
+            body.classList.toggle('hidden', !open);
+            toggle.setAttribute('aria-expanded', String(open));
+            document.getElementById('facility-editor-chevron').classList.toggle('rotate-90', open);
+            document.getElementById('facility-editor-hint').textContent = open ? '접기' : '펼치기';
+            if (remember) { try { localStorage.setItem('facility_editor_open', open ? '1' : '0'); } catch (e) { /* 저장 불가 환경 무시 */ } }
+        }
+
         function bindFacilityEditor() {
+            let open = false;
+            try { open = localStorage.getItem('facility_editor_open') === '1'; } catch (e) { /* 저장 불가 환경 무시 */ }
+            setFacilityEditorOpen(open, false);
             const tbody = document.getElementById('facility-tbody');
             if (!tbody) return;
             tbody.addEventListener('input', (e) => {
@@ -3911,11 +4011,9 @@
                 updateMockupTime();
                 setInterval(updateMockupTime, 30000);
 
-                if (AppState.stations.length > 0) {
-                    const firstStationPlaces = AppState.itemsByStation[AppState.stations[0]];
-                    if (firstStationPlaces.length > 0) {
-                        selectItem(firstStationPlaces[0].id);
-                    }
+                const firstStationPlaces = AppState.showcaseGroups[AppState.activeStation]?.items || [];
+                if (firstStationPlaces.length > 0) {
+                    selectItem(firstStationPlaces[0].id);
                 }
                 buildPrintSelects();
                 bindSignPlaceEditing();
