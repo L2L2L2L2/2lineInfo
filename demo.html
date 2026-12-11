@@ -2214,7 +2214,7 @@
         function excelFileName(ext) {
             const d = new Date();
             const pad = n => String(n).padStart(2, '0');
-            return `2line_place_data_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.${ext}`;
+            return `place_data_${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}.${ext}`;
         }
 
         function saveBlob(blob, name) {
