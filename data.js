@@ -1,4 +1,4 @@
-// [장소 데이터] 총 115건
+// [장소 데이터] 총 116건
 const placeData = {
     "114EXIT001": {
         "station": "계산역",
@@ -549,6 +549,16 @@ const placeData = {
         "y_percent": 34.46,
         "marker_type": "beacon",
         "marker_color": "red"
+    },
+    "211AED001": {
+        "station": "가정역",
+        "title": "가정역 자동심장충격기(AED)",
+        "phone": "032-451-4311",
+        "image_name": "211.jpg",
+        "x_percent": 57.53,
+        "y_percent": 48.19,
+        "marker_type": "beacon",
+        "marker_color": "green"
     },
     "209ES001": {
         "station": "아시아드경기장역",
