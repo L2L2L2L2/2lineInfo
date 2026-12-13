@@ -6,7 +6,7 @@
 // 2) stationFacilities: 인천교통공사 '기본편의시설' 표(호선별 역별 대수). demo의 등록 현황 확인용입니다.
 
 const FACILITY_TYPES = {
-    AED:     { label: '자동심장충격기(AED)', icon: 'ecg_heart',     color: '#dc2626', alwaysOffer: true },
+    AED:     { label: '자동심장충격기(AED)', icon: 'ecg_heart',     color: '#16a34a', alwaysOffer: true },
     LOCKER:  { label: '물품보관함',       icon: 'lock',               color: '#2563eb' },
     ATM:     { label: '현금지급기',       icon: 'local_atm',          color: '#059669' },
     CIVIL:   { label: '무인민원발급기',   icon: 'badge',              color: '#7c3aed' },
