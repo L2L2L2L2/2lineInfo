@@ -339,12 +339,12 @@
             </div>
 
             <!-- 공지 이미지: 공지에 넣은 이미지는 지도 아래에 표시 (위쪽 NOTICE 박스에는 글만 → 지도가 아래로 밀리지 않음) -->
-            <!-- 이 역의 편의시설: 위치가 등록된 기기만 버튼으로 표시, 누르면 지도에 위치 추가 -->
+            <!-- 이 역의 편의·안전시설(AED 포함): 위치가 등록된 기기만 버튼으로 표시, 누르면 지도에 위치 추가 -->
             <section id="facility-box" aria-labelledby="facility-heading" class="hidden glass-card rounded-3xl px-4 py-3.5 flex flex-col gap-2.5 shadow-md">
                 <div class="flex items-center justify-between gap-2">
                     <h2 id="facility-heading" class="flex items-center gap-1.5 text-sm font-extrabold tracking-tight text-slate-800 m-0">
                         <span class="material-symbols-outlined text-lg" aria-hidden="true">storefront</span>
-                        이 역의 편의시설
+                        이 역의 편의·안전시설
                     </h2>
                     <span class="text-[11px] font-semibold text-slate-500">누르면 지도에 위치 표시</span>
                 </div>
@@ -362,7 +362,7 @@
             <span class="material-symbols-outlined text-lg font-semibold shrink-0">ecg</span>
             <span class="text-sm font-extrabold tracking-tight">자동심장충격기(AED) 위치 안내</span>
         </div>
-        <p class="text-sm text-slate-900 font-bold leading-tight">AED는 고객안내센터 가까이에 있습니다.</p>
+        <p id="aed-text" class="text-sm text-slate-900 font-bold leading-tight">AED는 고객안내센터 가까이에 있습니다.</p>
     </div>
 
     <a href="https://www.youtube.com/watch?v=b4XAPbxcEZk" target="_blank" rel="noopener noreferrer"
@@ -583,6 +583,7 @@
             btnOpenMap: '#btn-open-map',
             errorNoticeBox: '#error-notice-box',
             aedBox: '#aed-box',
+            aedText: '#aed-text',
             noticeImageBox: '#notice-image-box',
             facilityBox: '#facility-box',
             facilityChips: '#facility-chips',
@@ -1203,6 +1204,9 @@
             if (!UI.facilityBox) return;
             FacilityState.byType = collectStationFacilities();
             FacilityState.type = null;
+            if (UI.aedText) UI.aedText.textContent = FacilityState.byType.AED
+                ? '이 역 AED 위치는 위 [편의·안전시설]의 AED 버튼을 누르면 지도에 표시됩니다.'
+                : 'AED는 고객안내센터 가까이에 있습니다.';
             const types = Object.keys(FACILITY_TYPES_SAFE()).filter(t => FacilityState.byType[t]);
             if (!types.length) {
                 DOM.hide(UI.facilityBox);
@@ -1251,7 +1255,7 @@
             if (items.length) {
                 const info = FACILITY_TYPES[FacilityState.type];
                 // 위치명에 설명이 붙은 경우만 덧붙임 (예: '현금지급기 (B1 대합실)'), '위생용품자판기 2' 같은 이름은 생략
-                const plain = new RegExp(`^${info.label}\\s*\\d*$`);
+                const plain = new RegExp(`^${info.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*\\d*$`);
                 const names = items.map(p => String(p.title || '').replace(p.station || '', '').trim()).filter(n => n && !plain.test(n));
                 UI.facilityDetail.textContent = `지도에 ${info.label} 위치 ${items.length}곳을 표시했습니다` + (names.length ? ` · ${names.join(', ')}` : '');
                 DOM.show(UI.facilityDetail);
