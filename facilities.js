@@ -2,9 +2,11 @@
 // 1) FACILITY_TYPES: 기기 종류. 위치는 data.js에 '역번호 + 종류코드 + 번호' ID로 등록합니다.
 //    예) 211ATM001 = 가정역 현금지급기 1번, 114LOCKER001 = 계산역 물품보관함 1번
 //    안내 페이지는 data.js에 위치(좌표)가 등록된 기기만 버튼으로 보여 줍니다.
+//    alwaysOffer: 현황표에 없어도 demo의 [새 장소 추가]에 항상 보여 주는 종류 (예: AED, 211AED001)
 // 2) stationFacilities: 인천교통공사 '기본편의시설' 표(호선별 역별 대수). demo의 등록 현황 확인용입니다.
 
 const FACILITY_TYPES = {
+    AED:     { label: '자동심장충격기(AED)', icon: 'ecg_heart',     color: '#dc2626', alwaysOffer: true },
     LOCKER:  { label: '물품보관함',       icon: 'lock',               color: '#2563eb' },
     ATM:     { label: '현금지급기',       icon: 'local_atm',          color: '#059669' },
     CIVIL:   { label: '무인민원발급기',   icon: 'badge',              color: '#7c3aed' },
