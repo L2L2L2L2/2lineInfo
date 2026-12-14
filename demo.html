@@ -3542,11 +3542,9 @@
             });
         }
 
-        // 반영 직후: 사이트에는 배포를 거쳐 1~2분 뒤 나타남을 안내
-        function renderPublishedStatus(colorClass, commitUrl, checkId) {
-            const siteUrl = checkId ? `${CONFIG.QR_FILE}?id=${encodeURIComponent(checkId)}` : CONFIG.QR_FILE;
+        // 반영 직후: 사이트에는 배포를 거쳐 1~2분 뒤 나타남을 안내 (확인용 링크는 엉뚱한 위치로 가는 경우가 있어 두지 않음)
+        function renderPublishedStatus(colorClass, commitUrl) {
             return `<span class="${colorClass} font-semibold">저장했습니다. 1~2분 뒤 실제 안내 페이지에 반영됩니다.</span><br>` +
-                `<a href="${escapeHtml(siteUrl)}" target="_blank" rel="noopener noreferrer" class="underline">사이트에서 확인</a> · ` +
                 `<a href="${escapeHtml(commitUrl)}" target="_blank" rel="noopener noreferrer" class="underline">GitHub 기록</a>`;
         }
 
@@ -3575,8 +3573,7 @@
 
                 const result = await commitWithConflictCheck('data.js', 'placeData', codeContent, commitMsg);
 
-                const checkId = AppState.converterActiveId || Object.keys(AppState.parsedData)[0] || '';
-                statusEl.innerHTML = renderPublishedStatus('text-emerald-800', result.commit.html_url, checkId);
+                statusEl.innerHTML = renderPublishedStatus('text-emerald-800', result.commit.html_url);
                 alert('저장했습니다. 1~2분 뒤 실제 안내 페이지에 반영됩니다.');
             } catch (err) {
                 console.error(err);
@@ -3838,7 +3835,7 @@
                 const codeContent = buildFacilitiesFile(source);
                 const result = await commitWithConflictCheck('facilities.js', 'stationFacilities', codeContent, commitMsg);
 
-                statusEl.innerHTML = renderPublishedStatus('text-emerald-800', result.commit.html_url, AppState.converterActiveId || Object.keys(AppState.parsedData)[0] || '');
+                statusEl.innerHTML = renderPublishedStatus('text-emerald-800', result.commit.html_url);
                 alert('저장했습니다. 1~2분 뒤 사이트에 반영됩니다.');
             } catch (err) {
                 console.error(err);
@@ -4351,7 +4348,7 @@
 
                 const result = await commitWithConflictCheck('notices.js', 'noticeData', codeContent, commitMsg);
 
-                statusEl.innerHTML = renderPublishedStatus('text-sky-800', result.commit.html_url, document.getElementById('notice-preview-place')?.value || '');
+                statusEl.innerHTML = renderPublishedStatus('text-sky-800', result.commit.html_url);
                 alert('저장했습니다. 1~2분 뒤 실제 안내 페이지에 반영됩니다.');
             } catch (err) {
                 console.error(err);
