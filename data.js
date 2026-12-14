@@ -1,4 +1,4 @@
-// [장소 데이터] 총 116건
+// [장소 데이터] 총 117건
 const placeData = {
     "114EXIT001": {
         "station": "계산역",
@@ -199,6 +199,16 @@ const placeData = {
         "y_percent": 30.67,
         "marker_type": "beacon",
         "marker_color": "red"
+    },
+    "211PIANO": {
+        "station": "가정역",
+        "title": "가정역 누구나 피아노",
+        "phone": "032-451-4311",
+        "image_name": "211.jpg",
+        "x_percent": 65.83,
+        "y_percent": 39.27,
+        "marker_type": "pin",
+        "marker_color": "green"
     },
     "211EL001": {
         "station": "가정역",
