@@ -2506,8 +2506,9 @@
         function qrSheetLayout(o) {
             const codeFont = Math.min(8, Math.max(2.4, o.size * 0.085));
             const nameFont = codeFont * 0.72;
-            const codeGap = o.showCode ? codeFont * 0.5 : 0;   // QR과 코드 사이
-            const labelH = codeGap + (o.showCode ? codeFont * 1.25 : 0) + (o.showName ? nameFont * 1.25 * 2 : 0) + ((o.showCode || o.showName) ? 1 : 0);
+            // QR 바로 아래 글자(코드, 코드를 끄면 위치명)와 QR 사이 간격. 위치명은 한 줄로 맞춤
+            const codeGap = (o.showCode ? codeFont : (o.showName ? nameFont : 0)) * 0.5;
+            const labelH = codeGap + (o.showCode ? codeFont * 1.2 : 0) + (o.showName ? nameFont * 1.25 : 0);
             // 절취선이 있으면 QR 둘레에 흰 여백을 둬서 잘라도 QR 가장자리가 남게 함
             const pad = o.cut ? Math.max(2, Math.min(6, o.size * 0.06)) : 0;
             const cellW = o.size + pad * 2, cellH = o.size + labelH + pad * 2;
@@ -2582,17 +2583,23 @@
                 if (o.showCode) {
                     const code = document.createElement('div');
                     code.textContent = id;
-                    Object.assign(code.style, { fontSize: `${L.codeFont}mm`, fontWeight: '900', letterSpacing: '0.02em', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', marginTop: `${L.codeGap}mm` });
+                    Object.assign(code.style, { fontSize: `${L.codeFont}mm`, fontWeight: '900', letterSpacing: '0.02em', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', marginTop: `${L.codeGap}mm`, lineHeight: '1.2' });
                     cell.appendChild(code);
                 }
                 if (o.showName) {
                     const d = placeData[id] || {};
                     const name = document.createElement('div');
                     name.textContent = d.title || d.station || '';
-                    Object.assign(name.style, { fontSize: `${L.nameFont}mm`, fontWeight: '700', color: '#334155', maxWidth: '100%', overflow: 'hidden', display: '-webkit-box', webkitLineClamp: '2', webkitBoxOrient: 'vertical', wordBreak: 'keep-all' });
+                    Object.assign(name.style, { fontSize: `${L.nameFont}mm`, fontWeight: '700', color: '#334155', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', lineHeight: '1.25', marginTop: o.showCode ? '0' : `${L.codeGap}mm` });
                     cell.appendChild(name);
                 }
                 page.appendChild(cell);
+                // 위치명이 길면 한 줄에 들어갈 때까지 글자를 줄임 (최소 원래의 60%)
+                const nameEl = o.showName ? cell.lastElementChild : null;
+                if (nameEl && nameEl.scrollWidth > nameEl.clientWidth) {
+                    const scale = Math.max(0.6, nameEl.clientWidth / nameEl.scrollWidth * 0.98);
+                    nameEl.style.fontSize = `${L.nameFont * scale}mm`;
+                }
             });
             await waitForImages(area);
 
