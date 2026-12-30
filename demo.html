@@ -124,6 +124,41 @@
             }
         }
 
+        /* QR 모아 찍기: 칸 위치를 mm로 직접 정함 */
+        .qr-sheet-page {
+            position: relative;
+            overflow: hidden;
+            background: #fff;
+            break-after: page;
+            page-break-after: always;
+        }
+
+        .qr-sheet-page:last-child {
+            break-after: auto;
+            page-break-after: auto;
+        }
+
+        .qr-sheet-cell {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            color: #0f172a;
+            font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .qr-sheet-cell.cut {
+            outline: 0.2mm dashed #94a3b8;
+        }
+
+        .qr-sheet-cell img {
+            display: block;
+            image-rendering: pixelated;
+        }
+
         body:not(.batch-printing) #batch-print-area:empty {
             display: none;
         }
@@ -475,6 +510,66 @@
                 <p class="w-full text-[11px] text-slate-500 leading-relaxed">
                     한 장에 표지판 하나씩 A4 가로로 나옵니다. 인쇄 창의 <strong class="text-slate-700">대상</strong>을 'PDF로 저장'으로 바꾸면 PDF 파일 하나로 받을 수 있습니다.
                     (<strong class="text-slate-700">배경 그래픽</strong>을 켜 주세요. 표지판에서 직접 고친 위치명은 일괄 인쇄에는 들어가지 않습니다.)
+                </p>
+            </div>
+
+            <!-- 4행: QR만 모아 찍기 (고른 코드만 한 장에 여러 개) -->
+            <div class="flex flex-col gap-2.5 pt-3 border-t border-slate-100">
+                <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
+                    <span class="material-symbols-outlined !text-[18px] text-slate-500" aria-hidden="true">qr_code_2</span>
+                    QR만 모아 찍기
+                </span>
+                <div class="flex flex-col gap-1.5">
+                    <label for="qr-sheet-codes" class="text-[11px] font-bold text-slate-600">인쇄할 코드 (쉼표·줄바꿈으로 구분, 엑셀에서 코드 열을 복사해 붙여도 됩니다)</label>
+                    <textarea id="qr-sheet-codes" rows="3" spellcheck="false" oninput="updateQrSheetSummary()"
+                        placeholder="예) 211ES001, 211PIANO, 209EL002"
+                        class="w-full bg-slate-50 text-slate-900 font-mono text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="addQrSheetCodes('place')" class="min-h-[34px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">+ 지금 위치</button>
+                        <button type="button" onclick="addQrSheetCodes('station')" class="min-h-[34px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">+ 이 역 전체</button>
+                        <button type="button" onclick="addQrSheetCodes('line')" class="min-h-[34px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">+ 이 호선 전체</button>
+                        <button type="button" onclick="clearQrSheetCodes()" class="min-h-[34px] px-3 py-1.5 bg-white hover:bg-red-50 text-red-700 text-[11px] font-bold rounded-lg border border-red-200">비우기</button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">용지
+                        <select id="qr-sheet-paper" onchange="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
+                            <option value="A4-p">A4 세로</option>
+                            <option value="A4-l">A4 가로</option>
+                            <option value="A3-p">A3 세로</option>
+                            <option value="A3-l">A3 가로</option>
+                        </select>
+                    </label>
+                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">QR 크기 (cm)
+                        <input id="qr-sheet-size" type="number" min="1" max="40" step="0.1" value="6.4" oninput="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </label>
+                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">코드 간 여백 (mm)
+                        <input id="qr-sheet-gap" type="number" min="0" max="50" step="1" value="5" oninput="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </label>
+                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">시작 칸 (번째)
+                        <input id="qr-sheet-start" type="number" min="1" step="1" value="1" oninput="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </label>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
+                        <input id="qr-sheet-label" type="checkbox" checked onchange="updateQrSheetSummary()" class="w-4 h-4 accent-amber-600"> 코드 표시
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
+                        <input id="qr-sheet-station" type="checkbox" onchange="updateQrSheetSummary()" class="w-4 h-4 accent-amber-600"> 위치명 표시
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
+                        <input id="qr-sheet-cut" type="checkbox" checked onchange="updateQrSheetSummary()" class="w-4 h-4 accent-amber-600"> 절취선
+                    </label>
+                    <button type="button" id="btn-qr-sheet-print" onclick="printQrSheet()"
+                        class="ml-auto min-h-[40px] px-4 py-2 bg-slate-900 hover:bg-slate-700 text-white font-black text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+                        <span class="material-symbols-outlined !text-[18px]" aria-hidden="true">picture_as_pdf</span>
+                        <span>QR 모아 인쇄 · PDF</span>
+                    </button>
+                </div>
+                <p id="qr-sheet-summary" role="status" class="text-[11px] text-slate-600 leading-relaxed">코드를 넣으면 몇 장에 나오는지 여기에 표시됩니다.</p>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                    QR 크기는 QR 이미지 한 변(흰 여백 포함)의 실제 인쇄 크기입니다. 인쇄 창에서 <strong class="text-slate-700">배율 100%(실제 크기)</strong>로, 여백은 '없음'으로 두세요.
+                    시작 칸을 바꾸면 쓰다 남은 종이의 빈칸부터 이어 찍을 수 있습니다.
                 </p>
             </div>
         </div>
@@ -2149,6 +2244,167 @@
             window.print();
         }
 
+        // ---------- QR만 모아 찍기 ----------
+        const QR_PAPER = { A4: [210, 297], A3: [297, 420] };
+        const QR_SHEET_MARGIN = 8;   // 용지 가장자리 여백(mm): 대부분의 프린터가 인쇄 못 하는 영역
+
+        function parseQrSheetCodes() {
+            const raw = (document.getElementById('qr-sheet-codes')?.value || '').toUpperCase();
+            const seen = new Set();
+            const ok = [], unknown = [], facility = [];
+            raw.split(/[\s,;]+/).map(c => c.trim()).filter(Boolean).forEach(code => {
+                if (seen.has(code)) return;
+                seen.add(code);
+                if (!placeData[code]) unknown.push(code);
+                else if (isFacilityId(code)) facility.push(code);
+                else ok.push(code);
+            });
+            return { ok, unknown, facility };
+        }
+
+        function addQrSheetCodes(scope) {
+            const box = document.getElementById('qr-sheet-codes');
+            if (!box) return;
+            const ids = scope === 'place'
+                ? [document.getElementById('select-place')?.value].filter(Boolean)
+                : batchScopeIds(scope);
+            const current = parseQrSheetCodes().ok;
+            const merged = [...current, ...ids.filter(id => !current.includes(id) && !isFacilityId(id))];
+            const keepBad = parseQrSheetCodes();
+            box.value = [...merged, ...keepBad.unknown, ...keepBad.facility].join(', ');
+            updateQrSheetSummary();
+        }
+
+        function clearQrSheetCodes() {
+            const box = document.getElementById('qr-sheet-codes');
+            if (box) box.value = '';
+            updateQrSheetSummary();
+        }
+
+        function readQrSheetOptions() {
+            const num = (id, def) => { const v = parseFloat(document.getElementById(id)?.value); return Number.isFinite(v) ? v : def; };
+            const [paper, orient] = (document.getElementById('qr-sheet-paper')?.value || 'A4-p').split('-');
+            let [w, h] = QR_PAPER[paper] || QR_PAPER.A4;
+            if (orient === 'l') [w, h] = [h, w];
+            return {
+                paperLabel: `${paper} ${orient === 'l' ? '가로' : '세로'}`,
+                w, h,
+                size: Math.max(5, num('qr-sheet-size', 6.4) * 10),       // mm
+                gap: Math.max(0, num('qr-sheet-gap', 5)),                 // mm
+                start: Math.max(1, Math.floor(num('qr-sheet-start', 1))),
+                showCode: !!document.getElementById('qr-sheet-label')?.checked,
+                showName: !!document.getElementById('qr-sheet-station')?.checked,
+                cut: !!document.getElementById('qr-sheet-cut')?.checked
+            };
+        }
+
+        // 칸 크기와 한 장에 들어가는 개수 계산 (모두 mm)
+        function qrSheetLayout(o) {
+            const codeFont = Math.min(8, Math.max(2.4, o.size * 0.085));
+            const nameFont = codeFont * 0.72;
+            const labelH = (o.showCode ? codeFont * 1.25 : 0) + (o.showName ? nameFont * 1.25 * 2 : 0) + ((o.showCode || o.showName) ? 1 : 0);
+            const cellW = o.size, cellH = o.size + labelH;
+            const usableW = o.w - QR_SHEET_MARGIN * 2, usableH = o.h - QR_SHEET_MARGIN * 2;
+            const cols = Math.max(0, Math.floor((usableW + o.gap) / (cellW + o.gap)));
+            const rows = Math.max(0, Math.floor((usableH + o.gap) / (cellH + o.gap)));
+            const gridW = cols * cellW + Math.max(0, cols - 1) * o.gap;
+            const gridH = rows * cellH + Math.max(0, rows - 1) * o.gap;
+            return { codeFont, nameFont, cellW, cellH, cols, rows, perPage: cols * rows,
+                     left: (o.w - gridW) / 2, top: (o.h - gridH) / 2 };
+        }
+
+        function updateQrSheetSummary() {
+            const out = document.getElementById('qr-sheet-summary');
+            if (!out || typeof placeData === 'undefined') return;
+            const { ok, unknown, facility } = parseQrSheetCodes();
+            const o = readQrSheetOptions();
+            const L = qrSheetLayout(o);
+            const parts = [];
+            if (L.perPage === 0) {
+                parts.push(`<span class="text-red-700 font-bold">QR ${o.size / 10}cm는 ${o.paperLabel}에 들어가지 않습니다. 크기나 여백을 줄여 주세요.</span>`);
+            } else {
+                const startIdx = Math.min(o.start, L.perPage) - 1;
+                const pages = ok.length ? Math.ceil((ok.length + startIdx) / L.perPage) : 0;
+                parts.push(`${o.paperLabel} 한 장에 <strong class="text-slate-900">${L.cols}×${L.rows} = ${L.perPage}개</strong>`);
+                parts.push(ok.length ? `코드 <strong class="text-slate-900">${ok.length}개</strong> → <strong class="text-slate-900">${pages}장</strong>` : '코드를 넣어 주세요');
+                if (o.start > L.perPage) parts.push(`<span class="text-amber-700">시작 칸은 ${L.perPage}번째까지만 됩니다</span>`);
+            }
+            if (unknown.length) parts.push(`<span class="text-red-700 font-bold">없는 코드 ${unknown.length}개: ${escapeHtml(unknown.slice(0, 8).join(', '))}${unknown.length > 8 ? ' …' : ''}</span>`);
+            if (facility.length) parts.push(`<span class="text-amber-700">편의시설 코드 ${facility.length}개는 QR이 없어 뺍니다</span>`);
+            out.innerHTML = parts.join(' · ');
+        }
+
+        async function printQrSheet() {
+            const { ok, unknown } = parseQrSheetCodes();
+            if (!ok.length) { alert('인쇄할 코드를 넣어 주세요.'); return; }
+            if (unknown.length && !confirm(`데이터에 없는 코드 ${unknown.length}개는 빼고 인쇄합니다.\n(${unknown.slice(0, 10).join(', ')}${unknown.length > 10 ? ' …' : ''})\n\n계속할까요?`)) return;
+            if (AppState.isRoutePreview && !confirm(`'경로 안내' 토글이 켜져 있어 모든 QR이 ${CONFIG.QR_FILE}(테스트 페이지)로 연결됩니다.\n\n실제 부착용이면 토글을 끄고 다시 인쇄해 주세요. 테스트용으로 계속할까요?`)) return;
+
+            const o = readQrSheetOptions();
+            const L = qrSheetLayout(o);
+            if (L.perPage === 0) { alert(`QR ${o.size / 10}cm는 ${o.paperLabel}에 들어가지 않습니다.`); return; }
+
+            // 인쇄 크기에서 약 400dpi가 되도록 이미지 픽셀 수를 정함 (6.4cm → 약 1000px)
+            const px = Math.min(4096, Math.max(512, Math.round(o.size / 25.4 * 400)));
+            const area = document.getElementById('batch-print-area');
+            area.innerHTML = '';
+            const slots = Array(Math.min(o.start, L.perPage) - 1).fill(null).concat(ok);
+            let page = null;
+            slots.forEach((id, i) => {
+                const idx = i % L.perPage;
+                if (idx === 0) {
+                    page = document.createElement('div');
+                    page.className = 'qr-sheet-page';
+                    page.style.width = `${o.w}mm`;
+                    page.style.height = `${o.h - 1}mm`;   // 1mm 덜어 빈 페이지가 끼지 않게
+                    area.appendChild(page);
+                }
+                if (!id) return;   // 시작 칸 앞은 비움
+                const col = idx % L.cols, row = Math.floor(idx / L.cols);
+                const cell = document.createElement('div');
+                cell.className = 'qr-sheet-cell' + (o.cut ? ' cut' : '');
+                Object.assign(cell.style, {
+                    left: `${L.left + col * (L.cellW + o.gap)}mm`, top: `${L.top + row * (L.cellH + o.gap)}mm`,
+                    width: `${L.cellW}mm`, height: `${L.cellH}mm`
+                });
+                const img = document.createElement('img');
+                img.alt = `${id} QR 코드`;
+                img.style.width = img.style.height = `${o.size}mm`;
+                img.src = new QRious({ value: new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href, size: px }).toDataURL();
+                cell.appendChild(img);
+                if (o.showCode) {
+                    const code = document.createElement('div');
+                    code.textContent = id;
+                    Object.assign(code.style, { fontSize: `${L.codeFont}mm`, fontWeight: '900', letterSpacing: '0.02em', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', marginTop: '0.5mm' });
+                    cell.appendChild(code);
+                }
+                if (o.showName) {
+                    const d = placeData[id] || {};
+                    const name = document.createElement('div');
+                    name.textContent = d.title || d.station || '';
+                    Object.assign(name.style, { fontSize: `${L.nameFont}mm`, fontWeight: '700', color: '#334155', maxWidth: '100%', overflow: 'hidden', display: '-webkit-box', webkitLineClamp: '2', webkitBoxOrient: 'vertical', wordBreak: 'keep-all' });
+                    cell.appendChild(name);
+                }
+                page.appendChild(cell);
+            });
+            await waitForImages(area);
+
+            // 이 인쇄에만 용지 크기를 바꿈 (표지판 인쇄의 A4 가로 설정보다 뒤에 넣어 우선 적용)
+            const pageStyle = document.createElement('style');
+            pageStyle.textContent = `@page { size: ${o.w}mm ${o.h}mm; margin: 0; } @media print { @page { size: ${o.w}mm ${o.h}mm; margin: 0; } }`;
+            document.head.appendChild(pageStyle);
+
+            const cleanup = () => {
+                document.body.classList.remove('batch-printing');
+                area.innerHTML = '';
+                pageStyle.remove();
+                window.removeEventListener('afterprint', cleanup);
+            };
+            window.addEventListener('afterprint', cleanup);
+            document.body.classList.add('batch-printing');
+            window.print();
+        }
+
         function populatePrintPlaceSelect(stationKey, selectId = null) {
             const placeSelect = document.getElementById('select-place');
             if (!placeSelect) return;
@@ -2257,6 +2513,7 @@
                 stationSelect.value = key;
                 populatePrintPlaceSelect(key, id);
                 renderBatchScopeOptions();
+                updateQrSheetSummary();
             }
 
             const canvas = document.getElementById('qr-code-canvas');
