@@ -1276,7 +1276,7 @@
                     </label>
                 </div>
                 <div class="flex items-center gap-3">
-                    <img id="qr-zip-preview" alt="이미지 미리보기" class="w-24 h-auto border border-slate-200 rounded-lg bg-white shrink-0">
+                    <img id="qr-zip-preview" alt="이미지 미리보기" onmouseenter="showQRPreview(event, null, this.src)" onmousemove="moveQRPreview(event)" onmouseleave="hideQRPreview()" class="w-24 h-auto border border-slate-200 rounded-lg bg-white shrink-0 cursor-zoom-in">
                     <p class="text-[11px] text-slate-500 leading-relaxed">미리보기 (<span id="qr-zip-preview-id" class="font-mono"></span>)<br>QR 부분은 1024px로, 6.4cm 인쇄 시 약 400dpi입니다. 코드를 넣으면 둘레에 흰 여백이 붙습니다.</p>
                 </div>
                 <button type="button" id="btn-qr-zip" onclick="downloadAllQR(this)"
@@ -1376,7 +1376,7 @@
 
     <!-- 크고 명확한 QR Preview 팝업 레이어 -->
     <div id="qr-preview-layer"
-        class="hidden fixed z-50 bg-white border border-slate-200/80 rounded-2xl p-2.5 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.2)] pointer-events-none transition-opacity duration-200 w-[220px] h-[220px]">
+        class="hidden fixed z-[60] bg-white border border-slate-200/80 rounded-2xl p-2.5 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.2)] pointer-events-none transition-opacity duration-200 w-[220px] h-[220px]">
         <img id="qr-preview-img" src="" alt="" class="w-full h-full object-contain">
     </div>
 
@@ -2147,15 +2147,19 @@
             });
         }
 
-        function showQRPreview(event, id) {
+        // src를 주면 그 이미지를 그대로 크게 보여 줌 (QR 다운로드 팝업의 미리보기 등)
+        function showQRPreview(event, id, src) {
             const previewLayer = document.getElementById('qr-preview-layer');
             const previewImg = document.getElementById('qr-preview-img');
             if (!previewLayer || !previewImg) return;
 
             try {
-                const fullUrl = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
-                const qr = new QRious({ value: fullUrl, size: 300 });
-                previewImg.src = qr.toDataURL();
+                if (src) {
+                    previewImg.src = src;
+                } else {
+                    const fullUrl = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
+                    previewImg.src = new QRious({ value: fullUrl, size: 300 }).toDataURL();
+                }
                 previewLayer.classList.remove('hidden');
                 moveQRPreview(event);
             } catch (e) {
