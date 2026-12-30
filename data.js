@@ -1,4 +1,4 @@
-// [장소 데이터] 총 117건
+// [장소 데이터] 총 118건
 const placeData = {
     "114EXIT001": {
         "station": "계산역",
@@ -197,6 +197,16 @@ const placeData = {
         "image_name": "211.jpg",
         "x_percent": 30.16,
         "y_percent": 30.67,
+        "marker_type": "beacon",
+        "marker_color": "red"
+    },
+    "211LINE2HQ": {
+        "station": "가정역",
+        "title": "가정역 2호선역무팀",
+        "phone": "032-451-4206",
+        "image_name": "211.jpg",
+        "x_percent": 85.6,
+        "y_percent": 44.11,
         "marker_type": "beacon",
         "marker_color": "red"
     },
