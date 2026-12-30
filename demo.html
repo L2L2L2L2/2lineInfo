@@ -1764,8 +1764,8 @@
             if (!withCode && !withName) return qrCanvas.toDataURL('image/png');
 
             // 둘레에 흰 여백을 둬서 잘라 붙여도 QR 가장자리가 잘리지 않게 함
-            const PAD = 64, codePx = 96, namePx = 58, gap = 18, bottom = 46;
-            const labelH = (withCode ? codePx : 0) + (withName ? namePx + (withCode ? gap : 0) : 0) + bottom;
+            const PAD = 64, codePx = 96, namePx = 58, gap = 18, bottom = 46, codeTop = 34;
+            const labelH = (withCode ? codePx + codeTop : 0) + (withName ? namePx + (withCode ? gap : 0) : 0) + bottom;
             const canvas = document.createElement('canvas');
             canvas.width = SIZE + PAD * 2;
             canvas.height = PAD + SIZE + labelH;
@@ -1784,6 +1784,7 @@
                 do { ctx.font = `${weight} ${size}px ${family}`; size -= 2; } while (ctx.measureText(text).width > maxW && size > 20);
             };
             let y = PAD + SIZE + 14;
+            if (withCode) y += codeTop;   // QR과 코드 사이를 조금 더 띄움
             if (withCode) {
                 fitText(id, codePx, 900, 'ui-monospace, Menlo, Consolas, monospace');
                 ctx.fillText(id, canvas.width / 2, y);
@@ -2453,7 +2454,8 @@
         function qrSheetLayout(o) {
             const codeFont = Math.min(8, Math.max(2.4, o.size * 0.085));
             const nameFont = codeFont * 0.72;
-            const labelH = (o.showCode ? codeFont * 1.25 : 0) + (o.showName ? nameFont * 1.25 * 2 : 0) + ((o.showCode || o.showName) ? 1 : 0);
+            const codeGap = o.showCode ? codeFont * 0.5 : 0;   // QR과 코드 사이
+            const labelH = codeGap + (o.showCode ? codeFont * 1.25 : 0) + (o.showName ? nameFont * 1.25 * 2 : 0) + ((o.showCode || o.showName) ? 1 : 0);
             // 절취선이 있으면 QR 둘레에 흰 여백을 둬서 잘라도 QR 가장자리가 남게 함
             const pad = o.cut ? Math.max(2, Math.min(6, o.size * 0.06)) : 0;
             const cellW = o.size + pad * 2, cellH = o.size + labelH + pad * 2;
@@ -2462,7 +2464,7 @@
             const rows = Math.max(0, Math.floor((usableH + o.gap) / (cellH + o.gap)));
             const gridW = cols * cellW + Math.max(0, cols - 1) * o.gap;
             const gridH = rows * cellH + Math.max(0, rows - 1) * o.gap;
-            return { codeFont, nameFont, pad, cellW, cellH, cols, rows, perPage: cols * rows,
+            return { codeFont, codeGap, nameFont, pad, cellW, cellH, cols, rows, perPage: cols * rows,
                      left: (o.w - gridW) / 2, top: (o.h - gridH) / 2 };
         }
 
@@ -2528,7 +2530,7 @@
                 if (o.showCode) {
                     const code = document.createElement('div');
                     code.textContent = id;
-                    Object.assign(code.style, { fontSize: `${L.codeFont}mm`, fontWeight: '900', letterSpacing: '0.02em', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', marginTop: '0.5mm' });
+                    Object.assign(code.style, { fontSize: `${L.codeFont}mm`, fontWeight: '900', letterSpacing: '0.02em', fontFamily: 'ui-monospace, Menlo, Consolas, monospace', marginTop: `${L.codeGap}mm` });
                     cell.appendChild(code);
                 }
                 if (o.showName) {
