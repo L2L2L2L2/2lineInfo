@@ -2785,12 +2785,19 @@
             return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
         }
 
+        // 'www.naver.com', 'naver.com/abc' 처럼 주소인데 https:// 가 없으면 자동으로 붙임
+        function qrMakerNormalizeText(raw) {
+            if (!raw || /\s/.test(raw) || /^[a-z][a-z0-9+.-]*:/i.test(raw)) return raw;
+            return /^(www\.)?[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}(:\d+)?([\/?#].*)?$/i.test(raw) ? `https://${raw}` : raw;
+        }
+
         function readQrMakerOptions() {
             const mode = qrMakerLogoMode();
             const levelSel = document.getElementById('qm-level').value;
             const hasLogo = mode !== 'none';
             return {
-                text: document.getElementById('qm-text').value.trim(),
+                raw: document.getElementById('qm-text').value.trim(),
+                text: qrMakerNormalizeText(document.getElementById('qm-text').value.trim()),
                 logo: mode,
                 logoPct: Number(document.getElementById('qm-logo-size').value) || 20,
                 fg: document.getElementById('qm-fg').value || '#000000',
@@ -2867,7 +2874,7 @@
             document.getElementById('qm-logo-size-val').textContent = `${o.logoPct}%`;
 
             const bytes = qrUtf8(o.text).length;
-            note.textContent = o.text ? `${o.text.length}자 · ${bytes}바이트${/^https?:\/\//i.test(o.text) ? '' : (/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(o.text) ? ' · 주소라면 앞에 https:// 를 붙여야 휴대폰에서 바로 열립니다' : '')}` : '';
+            note.textContent = o.text ? `${o.text.length}자 · ${bytes}바이트${o.text !== o.raw ? ` · 앞에 https:// 를 붙여 ${o.text} 로 만듭니다` : ''}` : '';
 
             const setEmpty = (msg) => {
                 QrMaker.dataUrl = null;
@@ -2897,7 +2904,7 @@
                 return;
             }
             // 입력이 그새 바뀌었으면 버림
-            if (document.getElementById('qm-text').value.trim() !== o.text) return;
+            if (document.getElementById('qm-text').value.trim() !== o.raw) return;
 
             const warns = [];
             const lf = hexLuminance(o.fg), lb = hexLuminance(o.bg);
