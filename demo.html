@@ -729,6 +729,101 @@
                 </p>
             </section>
         </div>
+
+        <!-- 아무 주소나 QR 만들기 -->
+        <section id="qr-maker" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col gap-4">
+            <div>
+                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                    <span class="material-symbols-outlined !text-[18px] text-slate-500" aria-hidden="true">qr_code_scanner</span>
+                    QR 코드 만들기 (원하는 주소)
+                </h3>
+                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">홈페이지·설문·공지 주소나 글을 넣으면 바로 QR 코드를 만들어 줍니다. 가운데 로고를 넣거나 색을 바꿀 수 있고, 이미지로 받거나 실제 크기로 인쇄할 수 있습니다.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-7 flex flex-col gap-3">
+                    <div class="flex flex-col gap-1">
+                        <label for="qm-text" class="text-[11px] font-bold text-slate-600">① 주소 또는 글</label>
+                        <textarea id="qm-text" rows="2" spellcheck="false" oninput="scheduleQrMaker()"
+                            placeholder="예) https://www.ictr.or.kr"
+                            class="w-full bg-slate-50 text-slate-900 text-sm px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 break-all"></textarea>
+                        <p id="qm-text-note" class="text-[11px] text-slate-500 min-h-[1em]" aria-live="polite"></p>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <span class="text-[11px] font-bold text-slate-600">② 가운데 이미지</span>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5" role="radiogroup" aria-label="가운데 이미지">
+                            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]"><input type="radio" name="qm-logo" value="none" checked onchange="onQrMakerLogoChange()" class="w-4 h-4 accent-emerald-700"> 없음</label>
+                            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]"><input type="radio" name="qm-logo" value="ci" onchange="onQrMakerLogoChange()" class="w-4 h-4 accent-emerald-700"> 공사 로고</label>
+                            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]"><input type="radio" name="qm-logo" value="file" onchange="onQrMakerLogoChange()" class="w-4 h-4 accent-emerald-700"> 내 이미지</label>
+                            <input id="qm-logo-file" type="file" accept="image/*" class="hidden" onchange="onQrMakerLogoFile(event)">
+                            <button type="button" id="qm-logo-pick" onclick="document.getElementById('qm-logo-file').click()" class="hidden min-h-[32px] px-3 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">이미지 고르기</button>
+                            <span id="qm-logo-name" class="text-[11px] text-slate-500"></span>
+                        </div>
+                        <label id="qm-logo-size-wrap" class="hidden items-center gap-2 text-[11px] font-bold text-slate-600">로고 크기
+                            <input id="qm-logo-size" type="range" min="12" max="28" step="1" value="20" oninput="scheduleQrMaker()" class="w-40 accent-emerald-700">
+                            <span id="qm-logo-size-val" class="tabular-nums text-slate-700">20%</span>
+                        </label>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <span class="text-[11px] font-bold text-slate-600">③ 모양</span>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                            <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">QR 색
+                                <input id="qm-fg" type="color" value="#000000" oninput="scheduleQrMaker()" class="h-[38px] w-full rounded-xl border border-slate-300 bg-white cursor-pointer">
+                            </label>
+                            <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">바탕색
+                                <input id="qm-bg" type="color" value="#ffffff" oninput="scheduleQrMaker()" class="h-[38px] w-full rounded-xl border border-slate-300 bg-white cursor-pointer">
+                            </label>
+                            <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">손상 복원
+                                <select id="qm-level" onchange="scheduleQrMaker()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+                                    <option value="auto">자동</option>
+                                    <option value="L">낮음 (7%)</option>
+                                    <option value="M">보통 (15%)</option>
+                                    <option value="Q">높음 (25%)</option>
+                                    <option value="H">최고 (30%)</option>
+                                </select>
+                            </label>
+                            <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">이미지 크기
+                                <select id="qm-px" onchange="scheduleQrMaker()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+                                    <option value="512">512px (화면·메신저)</option>
+                                    <option value="1024" selected>1024px (일반 인쇄)</option>
+                                    <option value="2048">2048px (큰 인쇄)</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]"><input id="qm-quiet" type="checkbox" checked onchange="scheduleQrMaker()" class="w-4 h-4 accent-emerald-700"> 둘레 흰 여백</label>
+                            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]"><input id="qm-caption-on" type="checkbox" onchange="scheduleQrMaker()" class="w-4 h-4 accent-emerald-700"> 아래 글자</label>
+                            <input id="qm-caption" type="text" maxlength="40" oninput="document.getElementById('qm-caption-on').checked = !!this.value.trim(); scheduleQrMaker()" placeholder="예) 인천교통공사 홈페이지"
+                                class="flex-1 min-w-[160px] min-h-[34px] bg-slate-50 text-slate-900 text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 flex flex-col items-center gap-3">
+                    <div class="w-full max-w-[260px] aspect-square flex items-center justify-center rounded-2xl border border-slate-200 bg-slate-50 p-3">
+                        <img id="qm-preview" alt="만든 QR 코드 미리보기" class="hidden max-w-full max-h-full">
+                        <p id="qm-empty" class="text-xs text-slate-400 text-center">주소를 넣으면<br>여기에 QR 코드가 나타납니다.</p>
+                    </div>
+                    <p id="qm-warn" class="w-full text-[11px] leading-relaxed text-amber-800 empty:hidden" role="status" aria-live="polite"></p>
+                    <div class="w-full grid grid-cols-2 gap-2">
+                        <button type="button" id="qm-download" onclick="downloadQrMaker()" disabled
+                            class="min-h-[44px] px-3 py-2 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>PNG 받기
+                        </button>
+                        <button type="button" id="qm-print" onclick="printQrMaker()" disabled
+                            class="min-h-[44px] px-3 py-2 bg-slate-900 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-xs rounded-xl shadow-sm flex items-center justify-center gap-1.5">
+                            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">print</span>인쇄
+                        </button>
+                    </div>
+                    <label class="w-full flex items-center justify-end gap-2 text-[11px] font-bold text-slate-600">QR 인쇄 크기 (cm)
+                        <input id="qm-print-cm" type="number" min="1" max="18" step="0.1" value="6.4" class="w-20 min-h-[34px] bg-slate-50 text-slate-900 font-bold text-xs px-2 py-1 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                        <span class="font-medium text-slate-500">A4 가운데에 한 장</span>
+                    </label>
+                    <p class="w-full text-[11px] text-slate-500 leading-relaxed">가운데 로고를 넣었거나 색을 바꿨다면, 붙이기 전에 휴대폰으로 한 번 찍어서 열리는지 꼭 확인하세요.</p>
+                </div>
+            </div>
+        </section>
     </main>
 
 
@@ -853,6 +948,8 @@
 
                 <div class="space-y-3 pt-3 border-t border-slate-100 mt-auto">
                     <p id="data-dirty-summary" class="text-xs font-semibold text-slate-500" aria-live="polite">변경 사항 없음</p>
+                    <!-- 위치 코드 점검 (막지 않고 알려만 줌) -->
+                    <div id="data-id-warnings" class="hidden rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-[11px] text-amber-900 leading-relaxed" role="status" aria-live="polite"></div>
                     <div>
                         <label for="commit-msg-data" class="block text-xs font-semibold text-slate-700 mb-1">변경 내용 메모 <span class="font-normal text-slate-500">(GitHub 기록용)</span></label>
                         <input type="text" id="commit-msg-data" value="Update data.js (장소 데이터 최신화)"
@@ -2619,6 +2716,260 @@
             window.print();
         }
 
+        // ==========================================
+        // QR 코드 만들기 (원하는 주소·글)
+        // ==========================================
+        const QrMaker = { logoImg: null, logoName: '', timer: null, dataUrl: null };
+
+        function qrMakerLogoMode() {
+            return document.querySelector('input[name="qm-logo"]:checked')?.value || 'none';
+        }
+
+        function onQrMakerLogoChange() {
+            const mode = qrMakerLogoMode();
+            document.getElementById('qm-logo-pick').classList.toggle('hidden', mode !== 'file');
+            document.getElementById('qm-logo-name').textContent = mode === 'file' ? (QrMaker.logoName || '') : '';
+            const sizeWrap = document.getElementById('qm-logo-size-wrap');
+            sizeWrap.classList.toggle('hidden', mode === 'none');
+            sizeWrap.classList.toggle('flex', mode !== 'none');
+            if (mode === 'file' && !QrMaker.logoImg) document.getElementById('qm-logo-file').click();
+            renderQrMaker();
+        }
+
+        function onQrMakerLogoFile(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (!file) return;
+            if (!/^image\//.test(file.type)) { alert('이미지 파일을 골라 주세요.'); return; }
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => {
+                QrMaker.logoImg = img;
+                QrMaker.logoName = file.name;
+                document.querySelector('input[name="qm-logo"][value="file"]').checked = true;
+                onQrMakerLogoChange();
+            };
+            img.onerror = () => { URL.revokeObjectURL(url); alert('이미지를 읽지 못했습니다.'); };
+            img.src = url;
+        }
+
+        let qrMakerCiPromise = null;
+        function loadQrMakerCi() {
+            if (!qrMakerCiPromise) {
+                qrMakerCiPromise = new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.onerror = () => { qrMakerCiPromise = null; reject(new Error('공사 로고를 불러오지 못했습니다.')); };
+                    img.src = 'images/ci.png';
+                });
+            }
+            return qrMakerCiPromise;
+        }
+
+        function scheduleQrMaker() {
+            clearTimeout(QrMaker.timer);
+            QrMaker.timer = setTimeout(renderQrMaker, 150);
+        }
+
+        // 한글 등은 UTF-8 바이트로 넣어야 휴대폰이 깨지지 않게 읽음
+        function qrUtf8(text) {
+            return unescape(encodeURIComponent(text));
+        }
+
+        function hexLuminance(hex) {
+            const n = parseInt(String(hex).replace('#', ''), 16);
+            const ch = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map(v => {
+                v /= 255;
+                return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+            });
+            return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
+        }
+
+        function readQrMakerOptions() {
+            const mode = qrMakerLogoMode();
+            const levelSel = document.getElementById('qm-level').value;
+            const hasLogo = mode !== 'none';
+            return {
+                text: document.getElementById('qm-text').value.trim(),
+                logo: mode,
+                logoPct: Number(document.getElementById('qm-logo-size').value) || 20,
+                fg: document.getElementById('qm-fg').value || '#000000',
+                bg: document.getElementById('qm-bg').value || '#ffffff',
+                level: levelSel === 'auto' ? (hasLogo ? 'H' : 'M') : levelSel,
+                levelAuto: levelSel === 'auto',
+                px: Number(document.getElementById('qm-px').value) || 1024,
+                quiet: document.getElementById('qm-quiet').checked,
+                caption: document.getElementById('qm-caption-on').checked ? document.getElementById('qm-caption').value.trim() : ''
+            };
+        }
+
+        async function makeQrMakerCanvas(o) {
+            const SIZE = o.px;
+            const qrCanvas = document.createElement('canvas');
+            // QRious는 내용이 너무 길면 오류를 냄 → 호출한 쪽에서 안내
+            new QRious({ element: qrCanvas, value: qrUtf8(o.text), size: SIZE, level: o.level, foreground: o.fg, background: o.bg, padding: 0 });
+
+            const margin = o.quiet ? Math.round(SIZE * 0.08) : 0;
+            const capPx = o.caption ? Math.round(SIZE * 0.07) : 0;
+            const capH = o.caption ? Math.round(capPx * 1.9) : 0;
+            const out = document.createElement('canvas');
+            out.width = SIZE + margin * 2;
+            out.height = SIZE + margin * 2 + capH - (o.caption && margin ? Math.round(margin * 0.5) : 0);
+            const ctx = out.getContext('2d');
+            ctx.fillStyle = o.bg;
+            ctx.fillRect(0, 0, out.width, out.height);
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(qrCanvas, margin, margin);
+
+            if (o.logo !== 'none') {
+                const img = o.logo === 'ci' ? await loadQrMakerCi() : QrMaker.logoImg;
+                if (img) {
+                    const box = Math.round(SIZE * o.logoPct / 100);
+                    const cx = margin + SIZE / 2, cy = margin + SIZE / 2;
+                    const pad = Math.round(box * 0.12);
+                    const r = Math.round(box * 0.18);
+                    ctx.fillStyle = o.bg;
+                    ctx.beginPath();
+                    if (ctx.roundRect) ctx.roundRect(cx - box / 2, cy - box / 2, box, box, r);
+                    else ctx.rect(cx - box / 2, cy - box / 2, box, box);
+                    ctx.fill();
+                    const inner = box - pad * 2;
+                    const scale = Math.min(inner / img.naturalWidth, inner / img.naturalHeight);
+                    const w = img.naturalWidth * scale, h = img.naturalHeight * scale;
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+                    ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
+                }
+            }
+
+            if (o.caption) {
+                ctx.fillStyle = o.fg;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                let fs = capPx;
+                const font = sz => `800 ${sz}px "Pretendard", "Noto Sans KR", sans-serif`;
+                ctx.font = font(fs);
+                const maxW = out.width - Math.max(margin, SIZE * 0.04) * 2;
+                while (fs > capPx * 0.45 && ctx.measureText(o.caption).width > maxW) { fs -= 2; ctx.font = font(fs); }
+                ctx.fillText(o.caption, out.width / 2, out.height - capH / 2 - (margin ? margin * 0.25 : 0));
+            }
+            return out;
+        }
+
+        async function renderQrMaker() {
+            const o = readQrMakerOptions();
+            const img = document.getElementById('qm-preview');
+            const empty = document.getElementById('qm-empty');
+            const warnEl = document.getElementById('qm-warn');
+            const note = document.getElementById('qm-text-note');
+            const dl = document.getElementById('qm-download');
+            const pr = document.getElementById('qm-print');
+            document.getElementById('qm-logo-size-val').textContent = `${o.logoPct}%`;
+
+            const bytes = qrUtf8(o.text).length;
+            note.textContent = o.text ? `${o.text.length}자 · ${bytes}바이트${/^https?:\/\//i.test(o.text) ? '' : (/^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(o.text) ? ' · 주소라면 앞에 https:// 를 붙여야 휴대폰에서 바로 열립니다' : '')}` : '';
+
+            const setEmpty = (msg) => {
+                QrMaker.dataUrl = null;
+                img.classList.add('hidden');
+                img.removeAttribute('src');
+                empty.classList.remove('hidden');
+                empty.innerHTML = msg;
+                dl.disabled = pr.disabled = true;
+            };
+            if (!o.text) { warnEl.textContent = ''; setEmpty('주소를 넣으면<br>여기에 QR 코드가 나타납니다.'); return; }
+            if (o.logo === 'file' && !QrMaker.logoImg) { warnEl.textContent = ''; setEmpty('가운데 넣을 이미지를<br>골라 주세요.'); return; }
+
+            // QR 한 개에 담을 수 있는 최대 바이트 (40버전, 바이트 모드)
+            const QR_MAX_BYTES = { L: 2953, M: 2331, Q: 1663, H: 1273 };
+            if (bytes > QR_MAX_BYTES[o.level]) {
+                warnEl.textContent = '';
+                setEmpty(`내용이 너무 길어 QR 코드로 만들 수 없습니다.<br>(${bytes}바이트 / 이 설정의 최대 ${QR_MAX_BYTES[o.level]}바이트)<br>주소를 줄이거나 손상 복원을 낮춰 보세요.`);
+                return;
+            }
+
+            let canvas;
+            try {
+                canvas = await makeQrMakerCanvas(o);
+            } catch (e) {
+                warnEl.textContent = '';
+                setEmpty(/로고/.test(e.message) ? escapeHtml(e.message) : '내용이 너무 길어 QR 코드로 만들 수 없습니다.<br>주소를 줄이거나 손상 복원을 낮춰 보세요.');
+                return;
+            }
+            // 입력이 그새 바뀌었으면 버림
+            if (document.getElementById('qm-text').value.trim() !== o.text) return;
+
+            const warns = [];
+            const lf = hexLuminance(o.fg), lb = hexLuminance(o.bg);
+            const contrast = (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05);
+            if (lf > lb) warns.push('QR 색이 바탕보다 밝으면 못 읽는 휴대폰이 많습니다. 진한 색 QR에 밝은 바탕을 쓰세요.');
+            else if (contrast < 4) warns.push('QR 색과 바탕색의 차이가 작아 잘 안 읽힐 수 있습니다.');
+            if (o.logo !== 'none' && o.level !== 'H' && o.level !== 'Q') warns.push('가운데 이미지를 넣을 때는 손상 복원을 "높음"이나 "최고"로 두세요. 지금은 로고가 가린 부분 때문에 안 읽힐 수 있습니다.');
+            else if (o.logo !== 'none' && o.logoPct > (o.level === 'H' ? 24 : 18)) warns.push('로고가 커서 안 읽힐 수 있습니다. 로고 크기를 줄여 보세요.');
+            if (!o.quiet) warns.push('둘레 흰 여백이 없으면 주변 무늬와 섞여 안 읽힐 수 있습니다. 흰 바탕에 붙일 때만 끄세요.');
+            if (bytes > 300) warns.push('내용이 길어 QR 무늬가 촘촘합니다. 작게 인쇄하면 안 읽힐 수 있으니 3cm 이상으로 인쇄하세요.');
+            warnEl.textContent = warns.map(w => `⚠ ${w}`).join('\n');
+            warnEl.style.whiteSpace = 'pre-line';
+
+            QrMaker.dataUrl = canvas.toDataURL('image/png');
+            QrMaker.aspect = canvas.height / canvas.width;
+            QrMaker.qrFrac = o.px / canvas.width;   // 그림 전체 너비 중 QR 무늬가 차지하는 비율
+            img.src = QrMaker.dataUrl;
+            img.classList.remove('hidden');
+            empty.classList.add('hidden');
+            dl.disabled = pr.disabled = false;
+        }
+
+        function qrMakerFileName() {
+            const t = document.getElementById('qm-text').value.trim()
+                .replace(/^https?:\/\//i, '').replace(/^www\./i, '')
+                .replace(/[\\/:*?"<>|#%&{}$!'@+`=\s]+/g, '_').replace(/_+$/, '').slice(0, 40);
+            return `QR_${t || 'code'}.png`;
+        }
+
+        function downloadQrMaker() {
+            if (!QrMaker.dataUrl) return;
+            const a = document.createElement('a');
+            a.href = QrMaker.dataUrl;
+            a.download = qrMakerFileName();
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+        }
+
+        async function printQrMaker() {
+            if (!QrMaker.dataUrl) return;
+            const cm = Number(document.getElementById('qm-print-cm').value);
+            if (!(cm >= 1 && cm <= 18)) { alert('QR 인쇄 크기는 1~18cm 사이로 넣어 주세요.'); return; }
+            // 넣은 크기 = QR 무늬 크기 (흰 여백·아래 글자는 그 바깥에 더해짐)
+            const wmm = cm * 10 / (QrMaker.qrFrac || 1);
+            if (wmm * (QrMaker.aspect || 1) > 290 || wmm > 205) { alert('여백·글자까지 합치면 A4 한 장을 넘습니다. 크기를 줄여 주세요.'); return; }
+            const area = document.getElementById('batch-print-area');
+            area.innerHTML = '';
+            const page = document.createElement('div');
+            Object.assign(page.style, { width: '210mm', height: '296mm', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#fff' });
+            const im = document.createElement('img');
+            im.src = QrMaker.dataUrl;
+            im.alt = '';
+            Object.assign(im.style, { width: `${wmm}mm`, height: `${wmm * (QrMaker.aspect || 1)}mm`, imageRendering: 'pixelated' });
+            page.appendChild(im);
+            area.appendChild(page);
+            await waitForImages(area);
+
+            const pageStyle = document.createElement('style');
+            pageStyle.textContent = '@page { size: 210mm 297mm; margin: 0; } @media print { @page { size: 210mm 297mm; margin: 0; } }';
+            document.head.appendChild(pageStyle);
+            const cleanup = () => {
+                document.body.classList.remove('batch-printing');
+                area.innerHTML = '';
+                pageStyle.remove();
+                window.removeEventListener('afterprint', cleanup);
+            };
+            window.addEventListener('afterprint', cleanup);
+            document.body.classList.add('batch-printing');
+            window.print();
+        }
+
         function populatePrintPlaceSelect(stationKey, selectId = null) {
             const placeSelect = document.getElementById('select-place');
             if (!placeSelect) return;
@@ -2808,7 +3159,9 @@
             populateDataSelectBox();
             generateDataOutput();
             updateDataSummary();
-            alert(`총 ${count}건의 엑셀 데이터가 성공적으로 변환되었습니다.`);
+            const chk = currentIdCheck();
+            const warn = (chk.rules.length || chk.removed.length) ? `\n\n[코드 점검]\n${describeIdCheck(chk)}\n\n(반영은 막지 않습니다. 오른쪽 '코드 점검'에서 눌러 바로 고칠 수 있습니다.)` : '';
+            alert(`총 ${count}건의 엑셀 데이터가 성공적으로 변환되었습니다.${warn}`);
         }
 
         // ---------- 엑셀 파일 받기·올리기 (열 순서: 역명 | 위치코드 | 위치명 | 전화번호 | 도면파일명) ----------
@@ -3026,6 +3379,115 @@
             return { added, removed, modified, count: added.length + removed.length + modified.length };
         }
 
+        // ---------- 위치 코드 점검 ----------
+        // 규칙: 앞 세 자리 = 역번호, 영문 대문자·숫자만, 편의시설 코드는 끝에 번호, 이미 사이트에 있던 코드는 유지
+        function stationPrefixMap(data) {
+            const map = {};
+            Object.entries(data || {}).forEach(([id, p]) => {
+                const code = String(id).match(/^\d{3}/)?.[0];
+                if (!code || !p?.station) return;
+                (map[p.station] = map[p.station] || new Set()).add(code);
+            });
+            return map;
+        }
+
+        function placeIdIssues(id, place, prefixMap) {
+            const issues = [];
+            const sid = String(id);
+            if (/\s/.test(sid)) issues.push('공백이 들어 있음');
+            if (/[ㄱ-ㅎㅏ-ㅣ가-힣]/.test(sid)) issues.push('한글이 들어 있음');
+            if (/[a-z]/.test(sid)) issues.push('소문자가 들어 있음 (대문자로)');
+            if (/[^A-Za-z0-9ㄱ-ㅎㅏ-ㅣ가-힣\s]/.test(sid)) issues.push('영문·숫자 말고 다른 기호가 있음');
+            const code = sid.match(/^\d{3}/)?.[0];
+            if (!code) {
+                issues.push('앞 세 자리가 역번호(숫자)가 아님');
+            } else if (place?.station && prefixMap[place.station] && !prefixMap[place.station].has(code)) {
+                issues.push(`${place.station}의 역번호(${[...prefixMap[place.station]].join('·')})와 앞 세 자리가 다름`);
+            }
+            const m = sid.toUpperCase().match(/^\d{3}([A-Z]+)(.*)$/);
+            if (m && typeof FACILITY_TYPES !== 'undefined' && FACILITY_TYPES[m[1]] && !/^\d+$/.test(m[2])) {
+                issues.push(`편의시설(${FACILITY_TYPES[m[1]].label || m[1]}) 코드는 끝에 번호가 있어야 함 (예: ${code || '211'}${m[1]}001)`);
+            }
+            return issues;
+        }
+
+        // cur: 지금 편집 중인 데이터, base: 사이트에 반영돼 있는 데이터
+        function checkPlaceIds(cur, base) {
+            // 역번호 기준은 사이트에 있는 데이터, 없는 역은 지금 데이터에서 가져옴
+            const prefixMap = stationPrefixMap(cur);
+            Object.entries(stationPrefixMap(base)).forEach(([st, set]) => { prefixMap[st] = set; });
+            const rules = Object.entries(cur || {})
+                .map(([id, p]) => ({ id, issues: placeIdIssues(id, p, prefixMap) }))
+                .filter(r => r.issues.length);
+            // 사라진 코드: 같은 위치명이 다른 코드로 있으면 '이름이 바뀜'으로 보여 줌
+            const curByTitle = {};
+            Object.entries(cur || {}).forEach(([id, p]) => { if (p?.title && !(base || {})[id]) curByTitle[p.title] = id; });
+            const removed = Object.keys(base || {}).filter(id => !(cur || {})[id])
+                .map(id => ({ id, renamedTo: curByTitle[base[id]?.title] || null }));
+            return { rules, removed };
+        }
+
+        function describeIdCheck(chk, max = 6) {
+            const lines = [];
+            if (chk.removed.length) {
+                lines.push(`사이트에서 사라지는 코드 ${chk.removed.length}개 — 이미 붙어 있는 QR이 끊길 수 있습니다:`);
+                chk.removed.slice(0, max).forEach(r => lines.push(`  · ${r.id}${r.renamedTo ? ` → ${r.renamedTo}로 바뀜` : ' 삭제'}`));
+                if (chk.removed.length > max) lines.push(`  · 외 ${chk.removed.length - max}개`);
+            }
+            if (chk.rules.length) {
+                lines.push(`규칙에 맞지 않는 코드 ${chk.rules.length}개:`);
+                chk.rules.slice(0, max).forEach(r => lines.push(`  · ${r.id}: ${r.issues.join(', ')}`));
+                if (chk.rules.length > max) lines.push(`  · 외 ${chk.rules.length - max}개`);
+            }
+            return lines.join('\n');
+        }
+
+        function currentIdCheck() {
+            const base = AppState.baseline['data.js']?.obj || null;
+            const cur = Object.keys(AppState.parsedData || {}).length ? buildPlaceDataObject() : null;
+            if (!cur) return { rules: [], removed: [] };
+            return checkPlaceIds(cur, base);
+        }
+
+        function renderIdWarnings() {
+            const box = document.getElementById('data-id-warnings');
+            if (!box) return;
+            const chk = currentIdCheck();
+            if (!chk.rules.length && !chk.removed.length) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            const item = (id, text) => `<li><button type="button" class="font-mono font-bold underline decoration-dotted hover:text-amber-950" onclick="jumpToPlace('${escapeHtml(id)}')">${escapeHtml(id)}</button> ${escapeHtml(text)}</li>`;
+            let html = '<p class="font-extrabold flex items-center gap-1"><span class="material-symbols-outlined !text-[16px]" aria-hidden="true">rule</span>코드 점검 (반영은 막지 않습니다)</p>';
+            if (chk.removed.length) {
+                html += `<p class="mt-1.5 font-bold text-rose-800">사이트에서 사라지는 코드 ${chk.removed.length}개 — 이미 붙어 있는 QR이 끊길 수 있습니다</p><ul class="list-disc pl-4">` +
+                    chk.removed.slice(0, 8).map(r => `<li><span class="font-mono font-bold">${escapeHtml(r.id)}</span> ${r.renamedTo ? `→ ${escapeHtml(r.renamedTo)}로 바뀜` : '삭제됨'}</li>`).join('') +
+                    (chk.removed.length > 8 ? `<li>외 ${chk.removed.length - 8}개</li>` : '') + '</ul>';
+            }
+            if (chk.rules.length) {
+                html += `<p class="mt-1.5 font-bold">규칙에 맞지 않는 코드 ${chk.rules.length}개</p><ul class="list-disc pl-4">` +
+                    chk.rules.slice(0, 8).map(r => item(r.id, r.issues.join(', '))).join('') +
+                    (chk.rules.length > 8 ? `<li>외 ${chk.rules.length - 8}개</li>` : '') + '</ul>';
+            }
+            box.innerHTML = html;
+            box.classList.remove('hidden');
+        }
+
+        function jumpToPlace(id) {
+            if (!AppState.parsedData[id]) return;
+            document.getElementById('place-search').value = '';
+            const f = document.getElementById('place-station-filter');
+            if (f) f.value = '';
+            renderPlaceList();
+            selectActiveMapperItem(id);
+            document.getElementById('pf-id')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // 한 코드만 볼 때 (새 장소 추가·ID 바꾸기)
+        function singleIdWarning(id) {
+            const base = AppState.baseline['data.js']?.obj || null;
+            const prefixMap = stationPrefixMap(AppState.parsedData);
+            Object.entries(stationPrefixMap(base)).forEach(([st, set]) => { prefixMap[st] = set; });
+            return placeIdIssues(id, AppState.parsedData[id], prefixMap).join(', ');
+        }
+
         function computeDataChanges() {
             const base = AppState.baseline['data.js'].obj;
             if (!base) return null;
@@ -3054,6 +3516,7 @@
         }
 
         function updateDirtyIndicators() {
+            try { renderIdWarnings(); } catch (e) { console.error('코드 점검 오류:', e); }
             [['data', computeDataChanges], ['notice', computeNoticeChanges]].forEach(([key, fn]) => {
                 const ch = fn();
                 const badge = document.getElementById(`tab-dirty-${key}`);
@@ -3539,7 +4002,11 @@
             }
             AppState.converterActiveId = newId;
             markPlaceField(input, true);
-            setPlaceFormMessage(`위치 ID를 ${oldId} → ${newId}로 바꿨습니다. 이미 붙어 있는 QR 코드는 옛 ID를 가리키니 주의하세요.`, 'warn');
+            const wasPublished = !!AppState.baseline['data.js']?.obj?.[oldId];
+            const ruleNote = singleIdWarning(newId);
+            setPlaceFormMessage(`위치 ID를 ${oldId} → ${newId}로 바꿨습니다.` +
+                (wasPublished ? ` ${oldId}는 사이트에 있던 코드라 이미 붙어 있는 QR이 끊길 수 있습니다.` : '') +
+                (ruleNote ? ` [코드 점검] ${ruleNote}` : ''), 'warn');
             commitPlaceEdit();
             document.getElementById('current-target-id').innerText = newId;
         }
@@ -3653,7 +4120,11 @@
             document.getElementById('place-station-filter').value = item.station || '';
             selectActiveMapperItem(newId);
 
-            if (mode === 'new') {
+            const newIdNote = singleIdWarning(newId);
+            if (newIdNote) {
+                setPlaceFormMessage(`새 장소 ${newId}를 만들었습니다. [코드 점검] ${newIdNote}`, 'warn');
+                document.getElementById('pf-id').focus();
+            } else if (mode === 'new') {
                 setPlaceFormMessage(`새 장소 ${newId}를 만들었습니다. 역명부터 입력하세요. (이미 있는 역이면 전화번호·도면이 자동으로 채워집니다)`, 'warn');
                 ['pf-station', 'pf-title', 'pf-phone', 'pf-image'].forEach(f => markPlaceField(document.getElementById(f), false));
                 document.getElementById('pf-station').focus();
@@ -4030,6 +4501,12 @@
                 return p?.title ? `${id}(${p.title})` : id;
             };
             if (!confirmChanges('data', dataChanges, placeLabel)) return;
+
+            const idChk = currentIdCheck();
+            if (idChk.rules.length || idChk.removed.some(r => r.renamedTo)) {
+                const ruleOnly = { rules: idChk.rules, removed: idChk.removed.filter(r => r.renamedTo) };
+                if (!confirm(`[코드 점검]\n${describeIdCheck(ruleOnly)}\n\n이대로 반영할까요?`)) return;
+            }
 
             const incomplete = Object.entries(AppState.parsedData).filter(([, p]) => !p.station || !p.title || !p.image_name).map(([id]) => id);
             if (incomplete.length && !confirm(`역명·위치명·도면 파일이 비어 있는 장소가 있습니다:\n${incomplete.join(', ')}\n\n그래도 푸시할까요?`)) {
