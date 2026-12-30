@@ -561,6 +561,9 @@
                     <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
                         <input id="qr-sheet-cut" type="checkbox" checked onchange="updateQrSheetSummary()" class="w-4 h-4 accent-amber-600"> 절취선
                     </label>
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
+                        <input id="qr-sheet-facility" type="checkbox" onchange="updateQrSheetSummary()" class="w-4 h-4 accent-amber-600"> 편의시설 포함
+                    </label>
                     <button type="button" id="btn-qr-sheet-print" onclick="printQrSheet()"
                         class="ml-auto min-h-[40px] px-4 py-2 bg-slate-900 hover:bg-slate-700 text-white font-black text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
                         <span class="material-symbols-outlined !text-[18px]" aria-hidden="true">picture_as_pdf</span>
@@ -1265,7 +1268,7 @@
                         <span class="material-symbols-outlined !text-[18px] text-slate-500" aria-hidden="true">folder_zip</span>
                         이미지 파일로 받기 (ZIP)
                     </h3>
-                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">모든 위치의 QR을 <code class="font-mono">코드.png</code> 파일로 묶어 받습니다. (편의시설 제외)</p>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">모든 위치의 QR을 <code class="font-mono">코드.png</code> 파일로 묶어 받습니다.</p>
                 </div>
                 <div class="flex flex-col gap-1">
                     <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer min-h-[36px]">
@@ -1274,9 +1277,12 @@
                     <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer min-h-[36px]">
                         <input id="qr-zip-name" type="checkbox" onchange="renderQrZipPreview()" class="w-4 h-4 accent-emerald-700"> 위치명도 넣기
                     </label>
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer min-h-[36px]">
+                        <input id="qr-zip-facility" type="checkbox" onchange="renderQrZipPreview()" class="w-4 h-4 accent-emerald-700"> 편의시설도 포함 <span class="text-slate-500 font-medium">(AED·물품보관함·ATM 등)</span>
+                    </label>
                 </div>
                 <div class="flex items-center gap-3">
-                    <img id="qr-zip-preview" alt="이미지 미리보기" class="w-24 h-auto border border-slate-200 rounded-lg bg-white shrink-0">
+                    <img id="qr-zip-preview" alt="이미지 미리보기" onmouseenter="showQRPreview(event, null, this.src)" onmousemove="moveQRPreview(event)" onmouseleave="hideQRPreview()" class="w-24 h-auto border border-slate-200 rounded-lg bg-white shrink-0 cursor-zoom-in">
                     <p class="text-[11px] text-slate-500 leading-relaxed">미리보기 (<span id="qr-zip-preview-id" class="font-mono"></span>)<br>QR 부분은 1024px로, 6.4cm 인쇄 시 약 400dpi입니다. 코드를 넣으면 둘레에 흰 여백이 붙습니다.</p>
                 </div>
                 <button type="button" id="btn-qr-zip" onclick="downloadAllQR(this)"
@@ -1376,7 +1382,7 @@
 
     <!-- 크고 명확한 QR Preview 팝업 레이어 -->
     <div id="qr-preview-layer"
-        class="hidden fixed z-50 bg-white border border-slate-200/80 rounded-2xl p-2.5 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.2)] pointer-events-none transition-opacity duration-200 w-[220px] h-[220px]">
+        class="hidden fixed z-[60] bg-white border border-slate-200/80 rounded-2xl p-2.5 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.2)] pointer-events-none transition-opacity duration-200 w-[220px] h-[220px]">
         <img id="qr-preview-img" src="" alt="" class="w-full h-full object-contain">
     </div>
 
@@ -1720,6 +1726,7 @@
             const originalHTML = btn ? btn.innerHTML : '';
             const withCode = !!document.getElementById('qr-zip-code')?.checked;
             const withName = !!document.getElementById('qr-zip-name')?.checked;
+            const withFacility = !!document.getElementById('qr-zip-facility')?.checked;
 
             if (btn) {
                 btn.innerHTML = `<span class="material-symbols-outlined text-[15px] animate-spin">sync</span><span>QR 생성 중...</span>`;
@@ -1731,7 +1738,7 @@
                 const zip = new JSZip();
 
                 for (const id in placeData) {
-                    if (isFacilityId(id)) continue;   // 편의시설 위치는 QR을 붙이지 않음
+                    if (isFacilityId(id) && !withFacility) continue;   // 편의시설은 옵션을 켰을 때만
                     const dataURL = makeQrImageDataURL(id, { withCode, withName });
                     const base64 = dataURL.split(",")[1];
                     zip.file(`${id}.png`, base64, { base64: true });
@@ -1815,7 +1822,8 @@
             const label = document.getElementById('qr-zip-preview-id');
             if (label) label.textContent = id;
             const btnLabel = document.querySelector('#btn-qr-zip span:last-child');
-            const count = Object.keys(placeData).filter(k => !isFacilityId(k)).length;
+            const withFacility = !!document.getElementById('qr-zip-facility')?.checked;
+            const count = Object.keys(placeData).filter(k => withFacility || !isFacilityId(k)).length;
             if (btnLabel) btnLabel.textContent = `ZIP 다운로드 (${count}개)`;
         }
 
@@ -2147,15 +2155,19 @@
             });
         }
 
-        function showQRPreview(event, id) {
+        // src를 주면 그 이미지를 그대로 크게 보여 줌 (QR 다운로드 팝업의 미리보기 등)
+        function showQRPreview(event, id, src) {
             const previewLayer = document.getElementById('qr-preview-layer');
             const previewImg = document.getElementById('qr-preview-img');
             if (!previewLayer || !previewImg) return;
 
             try {
-                const fullUrl = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
-                const qr = new QRious({ value: fullUrl, size: 300 });
-                previewImg.src = qr.toDataURL();
+                if (src) {
+                    previewImg.src = src;
+                } else {
+                    const fullUrl = new URL(`${CONFIG.QR_FILE}?id=${id}`, window.location.href).href;
+                    previewImg.src = new QRious({ value: fullUrl, size: 300 }).toDataURL();
+                }
                 previewLayer.classList.remove('hidden');
                 moveQRPreview(event);
             } catch (e) {
@@ -2404,11 +2416,12 @@
             const raw = (document.getElementById('qr-sheet-codes')?.value || '').toUpperCase();
             const seen = new Set();
             const ok = [], unknown = [], facility = [];
+            const withFacility = !!document.getElementById('qr-sheet-facility')?.checked;
             raw.split(/[\s,;]+/).map(c => c.trim()).filter(Boolean).forEach(code => {
                 if (seen.has(code)) return;
                 seen.add(code);
                 if (!placeData[code]) unknown.push(code);
-                else if (isFacilityId(code)) facility.push(code);
+                else if (isFacilityId(code) && !withFacility) facility.push(code);
                 else ok.push(code);
             });
             return { ok, unknown, facility };
@@ -2419,9 +2432,15 @@
             if (!box) return;
             const ids = scope === 'place'
                 ? [document.getElementById('select-place')?.value].filter(Boolean)
-                : batchScopeIds(scope);
+                : [...batchScopeIds(scope)];
             const current = parseQrSheetCodes().ok;
-            const merged = [...current, ...ids.filter(id => !current.includes(id) && !isFacilityId(id))];
+            const withFacility = !!document.getElementById('qr-sheet-facility')?.checked;
+            // 역·호선 단위로 넣을 때 편의시설은 같은 역번호(앞 3자리)의 것을 함께 넣음
+            if (withFacility && scope !== 'place') {
+                const prefixes = new Set(ids.map(id => id.slice(0, 3)));
+                Object.keys(placeData).forEach(id => { if (isFacilityId(id) && prefixes.has(id.slice(0, 3)) && !ids.includes(id)) ids.push(id); });
+            }
+            const merged = [...current, ...ids.filter(id => !current.includes(id) && (withFacility || !isFacilityId(id)))];
             const keepBad = parseQrSheetCodes();
             box.value = [...merged, ...keepBad.unknown, ...keepBad.facility].join(', ');
             updateQrSheetSummary();
@@ -2485,7 +2504,7 @@
                 if (o.start > L.perPage) parts.push(`<span class="text-amber-700">시작 칸은 ${L.perPage}번째까지만 됩니다</span>`);
             }
             if (unknown.length) parts.push(`<span class="text-red-700 font-bold">없는 코드 ${unknown.length}개: ${escapeHtml(unknown.slice(0, 8).join(', '))}${unknown.length > 8 ? ' …' : ''}</span>`);
-            if (facility.length) parts.push(`<span class="text-amber-700">편의시설 코드 ${facility.length}개는 QR이 없어 뺍니다</span>`);
+            if (facility.length) parts.push(`<span class="text-amber-700">편의시설 코드 ${facility.length}개는 뺍니다 ('편의시설 포함'을 켜면 들어갑니다)</span>`);
             out.innerHTML = parts.join(' · ');
         }
 
