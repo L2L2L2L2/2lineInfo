@@ -1390,8 +1390,8 @@
 
     <!-- 크고 명확한 QR Preview 팝업 레이어 -->
     <div id="qr-preview-layer"
-        class="hidden fixed z-[60] bg-white border border-slate-200/80 rounded-2xl p-2.5 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.2)] pointer-events-none transition-opacity duration-200 w-[220px] h-[220px]">
-        <img id="qr-preview-img" src="" alt="" class="w-full h-full object-contain">
+        class="hidden fixed z-[60] bg-white border border-slate-200/80 rounded-2xl p-2.5 shadow-[0_25px_50px_-12px_rgba(0,0,0,0.2)] pointer-events-none transition-opacity duration-200 w-[220px]">
+        <img id="qr-preview-img" src="" alt="" class="block w-full h-auto">
     </div>
 
     <!-- 스크립트 애플리케이션 로직 -->
@@ -2169,13 +2169,12 @@
             const previewLayer = document.getElementById('qr-preview-layer');
             if (!previewLayer) return;
 
-            const offsetX = 15;
-            const offsetY = -240;
-            let x = event.clientX + offsetX;
-            let y = event.clientY + offsetY;
+            const h = previewLayer.offsetHeight || 220;   // 코드·위치명을 넣으면 세로로 길어짐
+            let x = event.clientX + 15;
+            let y = event.clientY - h - 20;
 
             if (x + 240 > window.innerWidth) x = event.clientX - 240;
-            if (y < 10) y = event.clientY + 20;
+            if (y < 10) y = Math.min(event.clientY + 20, window.innerHeight - h - 10);
 
             previewLayer.style.left = `${x}px`;
             previewLayer.style.top = `${y}px`;
