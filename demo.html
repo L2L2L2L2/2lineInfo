@@ -199,7 +199,7 @@
             #view-notice,
             #qr-preview-layer,
             #gh-modal-overlay,
-            #qr-modal-overlay {
+            #view-qr {
                 display: none !important;
             }
 
@@ -285,7 +285,7 @@
             <!-- 우측 액션 버튼들 (모바일 스크롤 가능) -->
             <div
                 class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 scrollbar-none shrink-0">
-                <button type="button" id="btn-qr-menu" onclick="toggleQrModal()" aria-haspopup="dialog"
+                <button type="button" id="btn-qr-menu" onclick="switchView('qr')"
                     class="text-xs font-semibold px-3 h-9 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-all cursor-pointer flex items-center gap-1 shrink-0 whitespace-nowrap">
                     <span class="material-symbols-outlined text-[15px]">qr_code_2</span>
                     <span>QR 다운로드·인쇄</span>
@@ -328,6 +328,11 @@
                     class="px-3.5 sm:px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 flex items-center gap-1.5 transition cursor-pointer">
                     <span class="material-symbols-outlined text-[17px]">print</span>
                     <span>4. 표지판 인쇄</span>
+                </button>
+                <button type="button" id="tab-btn-qr" tabindex="-1" onclick="switchView('qr')"
+                    class="px-3.5 sm:px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 flex items-center gap-1.5 transition cursor-pointer">
+                    <span class="material-symbols-outlined text-[17px]">qr_code_2</span>
+                    <span>5. QR 다운로드·인쇄</span>
                 </button>
             </div>
         </div>
@@ -514,68 +519,6 @@
                 </p>
             </div>
 
-            <!-- 4행: QR만 모아 찍기 (고른 코드만 한 장에 여러 개) -->
-            <div class="flex flex-col gap-2.5 pt-3 border-t border-slate-100">
-                <span class="text-xs font-bold text-slate-700 flex items-center gap-1">
-                    <span class="material-symbols-outlined !text-[18px] text-slate-500" aria-hidden="true">qr_code_2</span>
-                    QR만 모아 찍기
-                </span>
-                <div class="flex flex-col gap-1.5">
-                    <label for="qr-sheet-codes" class="text-[11px] font-bold text-slate-600">인쇄할 코드 (쉼표·줄바꿈으로 구분, 엑셀에서 코드 열을 복사해 붙여도 됩니다)</label>
-                    <textarea id="qr-sheet-codes" rows="3" spellcheck="false" oninput="updateQrSheetSummary()"
-                        placeholder="예) 211ES001, 211PIANO, 209EL002"
-                        class="w-full bg-slate-50 text-slate-900 font-mono text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" onclick="addQrSheetCodes('place')" class="min-h-[34px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">+ 지금 위치</button>
-                        <button type="button" onclick="addQrSheetCodes('station')" class="min-h-[34px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">+ 이 역 전체</button>
-                        <button type="button" onclick="addQrSheetCodes('line')" class="min-h-[34px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">+ 이 호선 전체</button>
-                        <button type="button" onclick="clearQrSheetCodes()" class="min-h-[34px] px-3 py-1.5 bg-white hover:bg-red-50 text-red-700 text-[11px] font-bold rounded-lg border border-red-200">비우기</button>
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">용지
-                        <select id="qr-sheet-paper" onchange="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer">
-                            <option value="A4-p">A4 세로</option>
-                            <option value="A4-l">A4 가로</option>
-                            <option value="A3-p">A3 세로</option>
-                            <option value="A3-l">A3 가로</option>
-                        </select>
-                    </label>
-                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">QR 크기 (cm)
-                        <input id="qr-sheet-size" type="number" min="1" max="40" step="0.1" value="6.4" oninput="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    </label>
-                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">코드 간 여백 (mm)
-                        <input id="qr-sheet-gap" type="number" min="0" max="50" step="1" value="5" oninput="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    </label>
-                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">시작 칸 (번째)
-                        <input id="qr-sheet-start" type="number" min="1" step="1" value="1" oninput="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    </label>
-                </div>
-                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
-                        <input id="qr-sheet-label" type="checkbox" checked onchange="updateQrSheetSummary()" class="w-4 h-4 accent-amber-600"> 코드 표시
-                    </label>
-                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
-                        <input id="qr-sheet-station" type="checkbox" onchange="updateQrSheetSummary()" class="w-4 h-4 accent-amber-600"> 위치명 표시
-                    </label>
-                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
-                        <input id="qr-sheet-cut" type="checkbox" checked onchange="updateQrSheetSummary()" class="w-4 h-4 accent-amber-600"> 절취선
-                    </label>
-                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
-                        <input id="qr-sheet-facility" type="checkbox" onchange="updateQrSheetSummary()" class="w-4 h-4 accent-amber-600"> 편의시설 포함
-                    </label>
-                    <button type="button" id="btn-qr-sheet-print" onclick="printQrSheet()"
-                        class="ml-auto min-h-[40px] px-4 py-2 bg-slate-900 hover:bg-slate-700 text-white font-black text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
-                        <span class="material-symbols-outlined !text-[18px]" aria-hidden="true">picture_as_pdf</span>
-                        <span>QR 모아 인쇄 · PDF</span>
-                    </button>
-                </div>
-                <p id="qr-sheet-summary" role="status" class="text-[11px] text-slate-600 leading-relaxed">코드를 넣으면 몇 장에 나오는지 여기에 표시됩니다.</p>
-                <p class="text-[11px] text-slate-500 leading-relaxed">
-                    QR 크기는 QR 이미지 한 변(흰 여백 포함)의 실제 인쇄 크기입니다. 인쇄 창에서 <strong class="text-slate-700">배율 100%(실제 크기)</strong>로, 여백은 '없음'으로 두세요.
-                    시작 칸을 바꾸면 쓰다 남은 종이의 빈칸부터 이어 찍을 수 있습니다.
-                </p>
-            </div>
         </div>
 
         <!-- 실물 가로형 표지판 전체 액자 (모바일 스크롤 지원 감싸기) -->
@@ -659,6 +602,135 @@
             </div>
         </div>
     </main>
+
+    <!-- [뷰 ⑤] QR 다운로드·인쇄 (표지판 없이 QR만) -->
+    <main id="view-qr"
+        class="hidden flex-grow w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-4 sm:py-8 flex flex-col gap-6 relative z-10">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-emerald-600 p-5 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800 shrink-0">
+                <span class="material-symbols-outlined !text-[24px]" aria-hidden="true">qr_code_2</span>
+            </div>
+            <div class="min-w-0">
+                <h2 class="text-base font-extrabold text-slate-900 tracking-tight">QR 코드 다운로드·인쇄</h2>
+                <p class="text-xs text-slate-500 font-medium">표지판 없이 QR 코드만 이미지 파일로 받거나, 원하는 코드만 골라 종이에 모아 인쇄합니다.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- 1. 이미지 파일(ZIP) -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-3 lg:col-span-5 self-start">
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined !text-[18px] text-slate-500" aria-hidden="true">folder_zip</span>
+                        이미지 파일로 받기 (ZIP)
+                    </h3>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">모든 위치의 QR을 한 번에 <code class="font-mono">코드.png</code> 파일로 묶어 받습니다.</p>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer min-h-[36px]">
+                        <input id="qr-zip-code" type="checkbox" onchange="renderQrZipPreview()" class="w-4 h-4 accent-emerald-700"> 이미지 아래에 코드 넣기 <span class="font-mono text-slate-500 font-medium">(예: 211ES001)</span>
+                    </label>
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer min-h-[36px]">
+                        <input id="qr-zip-name" type="checkbox" onchange="renderQrZipPreview()" class="w-4 h-4 accent-emerald-700"> 위치명도 넣기
+                    </label>
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer min-h-[36px]">
+                        <input id="qr-zip-facility" type="checkbox" onchange="renderQrZipPreview()" class="w-4 h-4 accent-emerald-700"> 편의시설도 포함 <span class="text-slate-500 font-medium">(AED·물품보관함·ATM 등)</span>
+                    </label>
+                </div>
+                <div class="flex items-center gap-3">
+                    <img id="qr-zip-preview" alt="이미지 미리보기" onmouseenter="showQRPreview(event, null, this.src)" onmousemove="moveQRPreview(event)" onmouseleave="hideQRPreview()" class="w-24 h-auto border border-slate-200 rounded-lg bg-white shrink-0 cursor-zoom-in">
+                    <p class="text-[11px] text-slate-500 leading-relaxed">미리보기 (<span id="qr-zip-preview-id" class="font-mono"></span>)<br>QR 부분은 1024px로, 6.4cm 인쇄 시 약 400dpi입니다. 코드를 넣으면 둘레에 흰 여백이 붙습니다.</p>
+                </div>
+                <button type="button" id="btn-qr-zip" onclick="downloadAllQR(this)"
+                    class="w-full min-h-[44px] px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                    <span>ZIP 다운로드</span>
+                </button>
+            </section>
+
+            <!-- 종이에 모아 인쇄 (고른 코드만 한 장에 여러 개) -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col gap-3 lg:col-span-7">
+                <div>
+                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                        <span class="material-symbols-outlined !text-[18px] text-slate-500" aria-hidden="true">print</span>
+                        종이에 모아 인쇄 (PDF)
+                    </h3>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">고른 코드만 A4·A3 한 장에 여러 개 넣어 인쇄합니다. 표지판 없이 QR만 나옵니다.</p>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <span class="text-[11px] font-bold text-slate-600">① 목록에서 골라 넣기</span>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <label for="qr-pick-line" class="sr-only">호선</label>
+                        <select id="qr-pick-line" onchange="onQrPickLineChange()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"></select>
+                        <label for="qr-pick-station" class="sr-only">역</label>
+                        <select id="qr-pick-station" onchange="renderQrPickPlaces()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer"></select>
+                        <label for="qr-pick-place" class="sr-only">위치</label>
+                        <select id="qr-pick-place" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer w-full sm:w-auto sm:min-w-[200px] max-w-full"></select>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="addQrSheetCodes('place')" class="min-h-[34px] px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-bold rounded-lg border border-emerald-200">+ 이 위치</button>
+                        <button type="button" onclick="addQrSheetCodes('station')" class="min-h-[34px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">+ 이 역 전체</button>
+                        <button type="button" onclick="addQrSheetCodes('line')" class="min-h-[34px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">+ 이 호선 전체</button>
+                        <button type="button" onclick="addQrSheetCodes('all')" class="min-h-[34px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">+ 모든 위치</button>
+                    </div>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label for="qr-sheet-codes" class="text-[11px] font-bold text-slate-600">② 인쇄할 코드 (직접 붙여 넣어도 됩니다: 쉼표·줄바꿈으로 구분, 엑셀 코드 열 복사 가능)</label>
+                    <textarea id="qr-sheet-codes" rows="3" spellcheck="false" oninput="updateQrSheetSummary()"
+                        placeholder="예) 211ES001, 211PIANO, 209EL002"
+                        class="w-full bg-slate-50 text-slate-900 font-mono text-xs px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600"></textarea>
+                    <div class="flex justify-end">
+                        <button type="button" onclick="clearQrSheetCodes()" class="min-h-[34px] px-3 py-1.5 bg-white hover:bg-red-50 text-red-700 text-[11px] font-bold rounded-lg border border-red-200">비우기</button>
+                    </div>
+                </div>
+                <span class="text-[11px] font-bold text-slate-600 -mb-1">③ 인쇄 설정</span>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">용지
+                        <select id="qr-sheet-paper" onchange="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600 cursor-pointer">
+                            <option value="A4-p">A4 세로</option>
+                            <option value="A4-l">A4 가로</option>
+                            <option value="A3-p">A3 세로</option>
+                            <option value="A3-l">A3 가로</option>
+                        </select>
+                    </label>
+                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">QR 크기 (cm)
+                        <input id="qr-sheet-size" type="number" min="1" max="40" step="0.1" value="6.4" oninput="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </label>
+                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">코드 간 여백 (mm)
+                        <input id="qr-sheet-gap" type="number" min="0" max="50" step="1" value="5" oninput="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </label>
+                    <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">시작 칸 (번째)
+                        <input id="qr-sheet-start" type="number" min="1" step="1" value="1" oninput="updateQrSheetSummary()" class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                    </label>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
+                        <input id="qr-sheet-label" type="checkbox" checked onchange="updateQrSheetSummary()" class="w-4 h-4 accent-emerald-700"> 코드 표시
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
+                        <input id="qr-sheet-station" type="checkbox" onchange="updateQrSheetSummary()" class="w-4 h-4 accent-emerald-700"> 위치명 표시
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
+                        <input id="qr-sheet-cut" type="checkbox" checked onchange="updateQrSheetSummary()" class="w-4 h-4 accent-emerald-700"> 절취선
+                    </label>
+                    <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]">
+                        <input id="qr-sheet-facility" type="checkbox" onchange="updateQrSheetSummary()" class="w-4 h-4 accent-emerald-700"> 편의시설 포함
+                    </label>
+                    <button type="button" id="btn-qr-sheet-print" onclick="printQrSheet()"
+                        class="ml-auto min-h-[40px] px-4 py-2 bg-slate-900 hover:bg-slate-700 text-white font-black text-xs rounded-xl shadow-sm transition-all flex items-center gap-1.5 cursor-pointer">
+                        <span class="material-symbols-outlined !text-[18px]" aria-hidden="true">picture_as_pdf</span>
+                        <span>QR 모아 인쇄 · PDF</span>
+                    </button>
+                </div>
+                <p id="qr-sheet-summary" role="status" class="text-[11px] text-slate-600 leading-relaxed">코드를 넣으면 몇 장에 나오는지 여기에 표시됩니다.</p>
+                <p class="text-[11px] text-slate-500 leading-relaxed">
+                    QR 크기는 QR 이미지 한 변(흰 여백 포함)의 실제 인쇄 크기입니다. 인쇄 창에서 <strong class="text-slate-700">배율 100%(실제 크기)</strong>로, 여백은 '없음'으로 두세요.
+                    시작 칸을 바꾸면 쓰다 남은 종이의 빈칸부터 이어 찍을 수 있습니다.
+                </p>
+            </section>
+        </div>
+    </main>
+
 
     <!-- [뷰 ③] 장소 데이터 (data.js) GitHub 관리자 (Data Manager View) -->
     <main id="view-data"
@@ -1246,70 +1318,6 @@
     </main>
 
     <!-- GitHub Personal Access Token (PAT) 설정 모달 -->
-    <!-- QR 다운로드·인쇄 팝업 -->
-    <div id="qr-modal-overlay" onclick="if (event.target === this) toggleQrModal()"
-        class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div role="dialog" aria-modal="true" aria-labelledby="qr-modal-title"
-            class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-md w-full max-h-[calc(100vh-2rem)] overflow-y-auto p-6 space-y-5">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                <h2 id="qr-modal-title" class="flex items-center gap-2 text-slate-900 font-bold text-base">
-                    <span class="material-symbols-outlined text-emerald-700" aria-hidden="true">qr_code_2</span>
-                    <span>QR 다운로드·인쇄</span>
-                </h2>
-                <button type="button" onclick="toggleQrModal()" aria-label="닫기" class="w-10 h-10 -mr-2 flex items-center justify-center rounded-xl text-slate-500 hover:text-slate-800 hover:bg-slate-100">
-                    <span class="material-symbols-outlined text-xl">close</span>
-                </button>
-            </div>
-
-            <!-- 1. 이미지 파일(ZIP) -->
-            <section class="space-y-3">
-                <div>
-                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                        <span class="material-symbols-outlined !text-[18px] text-slate-500" aria-hidden="true">folder_zip</span>
-                        이미지 파일로 받기 (ZIP)
-                    </h3>
-                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">모든 위치의 QR을 <code class="font-mono">코드.png</code> 파일로 묶어 받습니다.</p>
-                </div>
-                <div class="flex flex-col gap-1">
-                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer min-h-[36px]">
-                        <input id="qr-zip-code" type="checkbox" onchange="renderQrZipPreview()" class="w-4 h-4 accent-emerald-700"> 이미지 아래에 코드 넣기 <span class="font-mono text-slate-500 font-medium">(예: 211ES001)</span>
-                    </label>
-                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer min-h-[36px]">
-                        <input id="qr-zip-name" type="checkbox" onchange="renderQrZipPreview()" class="w-4 h-4 accent-emerald-700"> 위치명도 넣기
-                    </label>
-                    <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer min-h-[36px]">
-                        <input id="qr-zip-facility" type="checkbox" onchange="renderQrZipPreview()" class="w-4 h-4 accent-emerald-700"> 편의시설도 포함 <span class="text-slate-500 font-medium">(AED·물품보관함·ATM 등)</span>
-                    </label>
-                </div>
-                <div class="flex items-center gap-3">
-                    <img id="qr-zip-preview" alt="이미지 미리보기" onmouseenter="showQRPreview(event, null, this.src)" onmousemove="moveQRPreview(event)" onmouseleave="hideQRPreview()" class="w-24 h-auto border border-slate-200 rounded-lg bg-white shrink-0 cursor-zoom-in">
-                    <p class="text-[11px] text-slate-500 leading-relaxed">미리보기 (<span id="qr-zip-preview-id" class="font-mono"></span>)<br>QR 부분은 1024px로, 6.4cm 인쇄 시 약 400dpi입니다. 코드를 넣으면 둘레에 흰 여백이 붙습니다.</p>
-                </div>
-                <button type="button" id="btn-qr-zip" onclick="downloadAllQR(this)"
-                    class="w-full min-h-[44px] px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-black text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
-                    <span>ZIP 다운로드</span>
-                </button>
-            </section>
-
-            <!-- 2. 종이에 모아 인쇄 -->
-            <section class="space-y-3 border-t border-slate-100 pt-4">
-                <div>
-                    <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                        <span class="material-symbols-outlined !text-[18px] text-slate-500" aria-hidden="true">print</span>
-                        종이에 모아 인쇄 (PDF)
-                    </h3>
-                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">고른 코드만 A4·A3 한 장에 여러 개 넣어 인쇄합니다. 크기(cm), 여백(mm), 코드 표시, 절취선을 정할 수 있습니다.</p>
-                </div>
-                <button type="button" onclick="openQrSheetPanel()"
-                    class="w-full min-h-[44px] px-4 py-2 bg-slate-900 hover:bg-slate-700 text-white font-black text-sm rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-                    <span>QR 모아 찍기로 가기</span>
-                </button>
-            </section>
-        </div>
-    </div>
-
     <div id="gh-modal-overlay" onclick="if (event.target === this) toggleGithubModal()"
         class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
         <div role="dialog" aria-modal="true" aria-labelledby="gh-modal-title"
@@ -1493,8 +1501,6 @@
         document.addEventListener('keydown', (e) => {
             const modal = document.getElementById('gh-modal-overlay');
             if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) toggleGithubModal();
-            const qrModal = document.getElementById('qr-modal-overlay');
-            if (e.key === 'Escape' && qrModal && !qrModal.classList.contains('hidden')) toggleQrModal();
         });
 
         async function verifyAndLoadGithubUser() {
@@ -1649,14 +1655,16 @@
                 showcase: document.getElementById('view-showcase'),
                 print: document.getElementById('view-print'),
                 data: document.getElementById('view-data'),
-                notice: document.getElementById('view-notice')
+                notice: document.getElementById('view-notice'),
+                qr: document.getElementById('view-qr')
             };
 
             const btns = {
                 showcase: document.getElementById('tab-btn-showcase'),
                 print: document.getElementById('tab-btn-print'),
                 data: document.getElementById('tab-btn-data'),
-                notice: document.getElementById('tab-btn-notice')
+                notice: document.getElementById('tab-btn-notice'),
+                qr: document.getElementById('tab-btn-qr')
             };
 
             Object.keys(views).forEach(k => {
@@ -1685,6 +1693,12 @@
             if (tabName === 'data' && !AppState.converterActiveId) {
                 const first = getVisiblePlaceIds()[0];
                 if (first) selectActiveMapperItem(first);
+            }
+
+            if (tabName === 'qr') {
+                renderQrPickers();
+                renderQrZipPreview();
+                updateQrSheetSummary();
             }
 
             if (tabName === 'print') {
@@ -1825,30 +1839,6 @@
             const withFacility = !!document.getElementById('qr-zip-facility')?.checked;
             const count = Object.keys(placeData).filter(k => withFacility || !isFacilityId(k)).length;
             if (btnLabel) btnLabel.textContent = `ZIP 다운로드 (${count}개)`;
-        }
-
-        function toggleQrModal() {
-            const modal = document.getElementById('qr-modal-overlay');
-            if (!modal) return;
-            if (modal.classList.contains('hidden')) {
-                if (typeof placeData === 'undefined' || !placeData) { alert('placeData가 로드되지 않았습니다.'); return; }
-                renderQrZipPreview();
-                modal.classList.remove('hidden');
-                document.getElementById('qr-zip-code')?.focus();
-            } else {
-                modal.classList.add('hidden');
-                document.getElementById('btn-qr-menu')?.focus();
-            }
-        }
-
-        function openQrSheetPanel() {
-            toggleQrModal();
-            switchView('print');
-            const box = document.getElementById('qr-sheet-codes');
-            if (box) {
-                box.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                setTimeout(() => box.focus({ preventScroll: true }), 300);
-            }
         }
 
         function toggleNoticesView() {
@@ -2430,9 +2420,7 @@
         function addQrSheetCodes(scope) {
             const box = document.getElementById('qr-sheet-codes');
             if (!box) return;
-            const ids = scope === 'place'
-                ? [document.getElementById('select-place')?.value].filter(Boolean)
-                : [...batchScopeIds(scope)];
+            const ids = qrPickIds(scope);
             const current = parseQrSheetCodes().ok;
             const withFacility = !!document.getElementById('qr-sheet-facility')?.checked;
             // 역·호선 단위로 넣을 때 편의시설은 같은 역번호(앞 3자리)의 것을 함께 넣음
@@ -2444,6 +2432,52 @@
             const keepBad = parseQrSheetCodes();
             box.value = [...merged, ...keepBad.unknown, ...keepBad.facility].join(', ');
             updateQrSheetSummary();
+        }
+
+        // QR 탭 전용 호선 → 역 → 위치 선택 (표지판 인쇄 탭과 따로 움직임)
+        function renderQrPickers() {
+            const lineSel = document.getElementById('qr-pick-line');
+            if (!lineSel || !AppState.showcaseKeys) return;
+            const prev = lineSel.value || 'all';
+            const lines = [...new Set(AppState.showcaseKeys.map(k => k.split('|')[0]))].sort();
+            lineSel.innerHTML = `<option value="all">전체 호선</option>` + lines.map(l => `<option value="${escapeHtml(l)}">${escapeHtml(l)}호선</option>`).join('');
+            lineSel.value = lines.includes(prev) ? prev : 'all';
+            renderQrPickStations();
+        }
+
+        function onQrPickLineChange() {
+            renderQrPickStations();
+        }
+
+        function renderQrPickStations() {
+            const line = document.getElementById('qr-pick-line')?.value || 'all';
+            const stSel = document.getElementById('qr-pick-station');
+            if (!stSel) return;
+            const prev = stSel.value;
+            const keys = (AppState.showcaseKeys || []).filter(k => line === 'all' || k.startsWith(line + '|'));
+            stSel.innerHTML = keys.map(k => {
+                const g = AppState.showcaseGroups[k];
+                return `<option value="${escapeHtml(k)}">${escapeHtml(g.line)}호선 ${escapeHtml(g.station)}</option>`;
+            }).join('');
+            if (keys.includes(prev)) stSel.value = prev;
+            renderQrPickPlaces();
+        }
+
+        function renderQrPickPlaces() {
+            const key = document.getElementById('qr-pick-station')?.value;
+            const plSel = document.getElementById('qr-pick-place');
+            if (!plSel) return;
+            const items = AppState.showcaseGroups[key]?.items || [];
+            plSel.innerHTML = items.map(it => `<option value="${escapeHtml(it.id)}">${escapeHtml(it.id)} · ${escapeHtml(it.title)}</option>`).join('');
+        }
+
+        function qrPickIds(scope) {
+            if (scope === 'place') return [document.getElementById('qr-pick-place')?.value].filter(Boolean);
+            const key = document.getElementById('qr-pick-station')?.value || '';
+            const keys = scope === 'station' ? [key]
+                : scope === 'line' ? (AppState.showcaseKeys || []).filter(k => k.startsWith(key.split('|')[0] + '|'))
+                : (AppState.showcaseKeys || []);
+            return keys.flatMap(k => (AppState.showcaseGroups[k]?.items || []).map(it => it.id)).filter(id => placeData[id]);
         }
 
         function clearQrSheetCodes() {
@@ -2687,7 +2721,6 @@
                 stationSelect.value = key;
                 populatePrintPlaceSelect(key, id);
                 renderBatchScopeOptions();
-                updateQrSheetSummary();
             }
 
             const canvas = document.getElementById('qr-code-canvas');
