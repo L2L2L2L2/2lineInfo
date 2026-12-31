@@ -2642,259 +2642,431 @@ const placeData = {
         "station": "모래내시장역",
         "title": "모래내시장역 (지하 2층) ES 5호기 옆 통로",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 40.74,
+        "y_percent": 51.86,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223TOILET002": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지하 1층) 대합실",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 40.33,
+        "y_percent": 36.53,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223ES001": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지하 3층) 상선승강장",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 77.02,
+        "y_percent": 75.87,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223ES002": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지하 2층) 상선승강장 방향",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 60.32,
+        "y_percent": 49.53,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223ES003": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지하 3층) 하선승강장",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 79.76,
+        "y_percent": 81.53,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223ES004": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지하 2층) 하선승강장 방향",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 63.88,
+        "y_percent": 55.7,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223ES005": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지하 2층) 대합실",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 46.08,
+        "y_percent": 53.2,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223ES006": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지하 1층) 대합실",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 31.57,
+        "y_percent": 30.36,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223ES007": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지하 1층) 1번출구 방향",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 24.04,
+        "y_percent": 26.2,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223ES008": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지상 1층) 1번출구 방향",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 10.49,
+        "y_percent": 11.53,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223ES009": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지하 1층) 4번출구 방향",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 26.23,
+        "y_percent": 39.36,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223ES010": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지상 1층) 4번출구 방향",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 12.27,
+        "y_percent": 24.36,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223STAIR001": {
         "station": "모래내시장역",
         "title": "모래내시장역 상선승강장 → 대합실",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 39.65,
+        "y_percent": 80.03,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223STAIR002": {
         "station": "모래내시장역",
         "title": "모래내시장역 하선승강장 → 대합실",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 43.48,
+        "y_percent": 86.03,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223STAIR003": {
         "station": "모래내시장역",
         "title": "모래내시장역 (지하 2층) 대합실 → (지하 1층) 대합실",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 45.4,
+        "y_percent": 52.87,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223STAIR004": {
         "station": "모래내시장역",
         "title": "모래내시장역 2번 출구 계단",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 41.29,
+        "y_percent": 25.03,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223STAIR005": {
         "station": "모래내시장역",
         "title": "모래내시장역 3번 출구 계단",
         "phone": "032-451-4323",
-        "image_name": "223.jpg"
+        "image_name": "223.jpg",
+        "x_percent": 46.08,
+        "y_percent": 35.36,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224TOILET": {
         "station": "만수역",
         "title": "만수역 지하 1층 대합실",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 26.5,
+        "y_percent": 48.09,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224ES001": {
         "station": "만수역",
         "title": "만수역 지하 1층 상선 승강장 방향",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 73.22,
+        "y_percent": 47.58,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224ES002": {
         "station": "만수역",
         "title": "만수역 지하 2층 상선 승강장",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 84.12,
+        "y_percent": 82.13,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224ES003": {
         "station": "만수역",
         "title": "만수역 지하 1층 하선 승강장 방향",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 66.9,
+        "y_percent": 42.01,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224ES004": {
         "station": "만수역",
         "title": "만수역 지하 2층 하선 승강장",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 77.43,
+        "y_percent": 73.58,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224ES005": {
         "station": "만수역",
         "title": "만수역 지하 1층 1번 출구",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 52.15,
+        "y_percent": 52.78,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224ES006": {
         "station": "만수역",
         "title": "만수역 지상 1층 1번 출구",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 75.7,
+        "y_percent": 18.79,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224ES007": {
         "station": "만수역",
         "title": "만수역 지하 1층 3번 출구",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 25.39,
+        "y_percent": 45.35,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224ES008": {
         "station": "만수역",
         "title": "만수역 지상 1층 3번 출구",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 3.08,
+        "y_percent": 17.68,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224STAIR001": {
         "station": "만수역",
         "title": "만수역 지하 1층 2번 출구",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 28.24,
+        "y_percent": 56.87,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224STAIR002": {
         "station": "만수역",
         "title": "만수역 지하 1층 4번 출구",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 47.82,
+        "y_percent": 43.5,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224STAIR003": {
         "station": "만수역",
         "title": "만수역 지하 2층 상선 승강장",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 54.26,
+        "y_percent": 88.63,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "224STAIR004": {
         "station": "만수역",
         "title": "만수역 지하 2층 하선 승강장",
         "phone": "032-451-4324",
-        "image_name": "224.jpg"
+        "image_name": "224.jpg",
+        "x_percent": 50.05,
+        "y_percent": 79.9,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225TOILET": {
         "station": "남동구청역",
         "title": "남동구청역 지하 1층 대합실 게이트 밖",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 28.36,
+        "y_percent": 48.48,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225ES001": {
         "station": "남동구청역",
         "title": "남동구청역 (지하 1층) 대합실",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 73.1,
+        "y_percent": 47.54,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225ES002": {
         "station": "남동구청역",
         "title": "남동구청역 (지하 2층) 상선승강장",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 84.37,
+        "y_percent": 81.93,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225ES003": {
         "station": "남동구청역",
         "title": "남동구청역 (지하 1층) 대합실",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 66.65,
+        "y_percent": 42.09,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225ES004": {
         "station": "남동구청역",
         "title": "남동구청역 (지하 2층) 하선승강장",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 77.43,
+        "y_percent": 74.23,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225ES005": {
         "station": "남동구청역",
         "title": "남동구청역 (지하 1층) 2번 출구 방향",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 24.27,
+        "y_percent": 56.18,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225ES006": {
         "station": "남동구청역",
         "title": "남동구청역 (지상 1층) 2번 출구",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 3.21,
+        "y_percent": 25.36,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225ES007": {
         "station": "남동구청역",
         "title": "남동구청역 (지하 1층) 4번 출구 방향",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 47.69,
+        "y_percent": 43.22,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225ES008": {
         "station": "남동구청역",
         "title": "남동구청역 (지상 1층) 4번 출구",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 68.26,
+        "y_percent": 13.71,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225STAIR001": {
         "station": "남동구청역",
-        "title": "남동구청역 대합실 -> 인천대공원역 방면",
+        "title": "남동구청역 대합실 -> 만수역 방면",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 54.39,
+        "y_percent": 88.32,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225STAIR002": {
         "station": "남동구청역",
         "title": "남동구청역 대합실 -> 인천대공원역 방면",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 50.17,
+        "y_percent": 79.87,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225STAIR003": {
         "station": "남동구청역",
         "title": "남동구청역 1번 출구 -> 대합실 방향",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 54.51,
+        "y_percent": 53.18,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "225STAIR004": {
         "station": "남동구청역",
         "title": "남동구청역 3번 출구 -> 대합실 방향",
         "phone": "032-451-4325",
-        "image_name": "225.jpg"
+        "image_name": "225.jpg",
+        "x_percent": 25.89,
+        "y_percent": 46.04,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "226TOILET": {
         "station": "인천대공원역",
