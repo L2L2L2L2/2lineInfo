@@ -5972,7 +5972,9 @@
         function buildPlaceDataObject() {
             const finalResult = {};
 
-            Object.keys(AppState.parsedData).forEach(id => {
+            // 역번호(위치 ID 앞 세 자리) 순으로 저장. 같은 역 안에서는 입력 순서 유지
+            Object.keys(AppState.parsedData).map((id, i) => [id, i])
+                .sort((a, b) => placeCodeNum(a[0]) - placeCodeNum(b[0]) || a[1] - b[1]).forEach(([id]) => {
                 const item = AppState.parsedData[id];
                 const coord = AppState.coordinates[id];
 
