@@ -2504,73 +2504,121 @@ const placeData = {
         "station": "인천시청역",
         "title": "인천시청역 (지하2층) 하선 승강장",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 34.19,
+        "y_percent": 49.73,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES004": {
         "station": "인천시청역",
         "title": "인천시청역 (지하1층) 하선 승강장 방향",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 30.1,
+        "y_percent": 31.8,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES005": {
         "station": "인천시청역",
         "title": "인천시청역 (지하4층) 1호선 상선승강장",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 56.74,
+        "y_percent": 84.51,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES006": {
         "station": "인천시청역",
         "title": "인천시청역 (지하4층) 1호선 하선승강장",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221_1.jpg",
+        "x_percent": 51.53,
+        "y_percent": 65.95,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES007": {
         "station": "인천시청역",
         "title": "인천시청역 (지하3층) 환승홀",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 53.39,
+        "y_percent": 73.93,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES008": {
         "station": "인천시청역",
         "title": "인천시청역 (지하3층) 환승홀",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221_1.jpg",
+        "x_percent": 54.51,
+        "y_percent": 50.26,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES009": {
         "station": "인천시청역",
         "title": "인천시청역 (지하1층) 8번 출구 방향",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221_1.jpg",
+        "x_percent": 61.2,
+        "y_percent": 32.68,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES010": {
         "station": "인천시청역",
-        "title": "인천시청역 (지상1층) 8번 출구 방향  :  시안이 지하로 표기",
+        "title": "인천시청역 (지상1층) 8번 출구",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221_1.jpg",
+        "x_percent": 68.02,
+        "y_percent": 21.38,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES011": {
         "station": "인천시청역",
         "title": "인천시청역 (지하1층) 7번 출구 방향",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 32.7,
+        "y_percent": 34.61,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES012": {
         "station": "인천시청역",
-        "title": "인천시청역 (지상1층) 7번 출구 방향 : 시안이 지하로 표기",
+        "title": "인천시청역 (지상1층) 7번 출구",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 26.75,
+        "y_percent": 15.59,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221STAIR001": {
         "station": "인천시청역",
         "title": "인천시청역 7번 출구 계단",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 27.37,
+        "y_percent": 14.95,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221STAIR002": {
         "station": "인천시청역",
         "title": "인천시청역 8번 출구 계단",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221_1.jpg",
+        "x_percent": 67.89,
+        "y_percent": 21.17,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221STAIR003": {
         "station": "인천시청역",
