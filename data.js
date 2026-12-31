@@ -2900,109 +2900,181 @@ const placeData = {
         "station": "인천대공원역",
         "title": "인천대공원역 지상 2층 대합실 출구 측",
         "phone": "032-451-4326",
-        "image_name": "226.jpg"
+        "image_name": "226.jpg",
+        "x_percent": 60.21,
+        "y_percent": 70.34,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "226ES001": {
         "station": "인천대공원역",
         "title": "인천대공원역 (지상 1층) 3번 출구",
         "phone": "032-451-4326",
-        "image_name": "226.jpg"
+        "image_name": "226.jpg",
+        "x_percent": 96.23,
+        "y_percent": 83.27,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "226ES002": {
         "station": "인천대공원역",
         "title": "인천대공원역 (지상 2층) 3번 출구 방향",
         "phone": "032-451-4326",
-        "image_name": "226.jpg"
+        "image_name": "226.jpg",
+        "x_percent": 86.33,
+        "y_percent": 59.25,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "226ES003": {
         "station": "인천대공원역",
         "title": "인천대공원역 (지상 3층) 상선승강장",
         "phone": "032-451-4326",
-        "image_name": "226.jpg"
+        "image_name": "226.jpg",
+        "x_percent": 63.68,
+        "y_percent": 34.62,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "226ES004": {
         "station": "인천대공원역",
         "title": "인천대공원역 (지상 2층) 대합실 (상선승강장 방향)",
         "phone": "032-451-4326",
-        "image_name": "226.jpg"
+        "image_name": "226.jpg",
+        "x_percent": 47.96,
+        "y_percent": 51.45,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "226ES005": {
         "station": "인천대공원역",
         "title": "인천대공원역 (지상 3층) 하선승강장",
         "phone": "032-451-4326",
-        "image_name": "226.jpg"
+        "image_name": "226.jpg",
+        "x_percent": 55.26,
+        "y_percent": 40.98,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "226ES006": {
         "station": "인천대공원역",
         "title": "인천대공원역 (지상 2층) 대합실 (하선승강장 방향)",
         "phone": "032-451-4326",
-        "image_name": "226.jpg"
+        "image_name": "226.jpg",
+        "x_percent": 38.55,
+        "y_percent": 59.05,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "226STAIR001": {
         "station": "인천대공원역",
         "title": "인천대공원역 1번 출구 ~ 육교",
         "phone": "032-451-4326",
-        "image_name": "226.jpg"
+        "image_name": "226.jpg",
+        "x_percent": 74.94,
+        "y_percent": 67.67,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "226STAIR002": {
         "station": "인천대공원역",
         "title": "인천대공원역 2번 출구 ~ 육교",
         "phone": "032-451-4326",
-        "image_name": "226.jpg"
+        "image_name": "226.jpg",
+        "x_percent": 80.14,
+        "y_percent": 58.84,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "226STAIR003": {
         "station": "인천대공원역",
         "title": "인천대공원역 대합실 ~ 상선승강장",
         "phone": "032-451-4326",
-        "image_name": "226.jpg"
+        "image_name": "226.jpg",
+        "x_percent": 28.53,
+        "y_percent": 18.19,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "226STAIR004": {
         "station": "인천대공원역",
         "title": "인천대공원역 대합실 ~ 하선승강장",
         "phone": "032-451-4326",
-        "image_name": "226.jpg"
+        "image_name": "226.jpg",
+        "x_percent": 19.25,
+        "y_percent": 24.56,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "227TOILET": {
         "station": "운연역",
         "title": "운연역 1층 대합실 게이트 내부 (1번출구앞)",
         "phone": "032-451-4327",
-        "image_name": "227.jpg"
+        "image_name": "227.jpg",
+        "x_percent": 35.46,
+        "y_percent": 15.91,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "227ES001": {
         "station": "운연역",
         "title": "운연역 (지하 1층) 상선승강장",
         "phone": "032-451-4327",
-        "image_name": "227.jpg"
+        "image_name": "227.jpg",
+        "x_percent": 72.09,
+        "y_percent": 43.74,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "227ES002": {
         "station": "운연역",
         "title": "운연역 (지상 1층) 대합실",
         "phone": "032-451-4327",
-        "image_name": "227.jpg"
+        "image_name": "227.jpg",
+        "x_percent": 55.39,
+        "y_percent": 16.31,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "227ES003": {
         "station": "운연역",
         "title": "운연역 (지하 1층) 하선승강장",
         "phone": "032-451-4327",
-        "image_name": "227.jpg"
+        "image_name": "227.jpg",
+        "x_percent": 83.85,
+        "y_percent": 53.41,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "227ES004": {
         "station": "운연역",
         "title": "운연역 (지상 1층) 대합실",
         "phone": "032-451-4327",
-        "image_name": "227.jpg"
+        "image_name": "227.jpg",
+        "x_percent": 66.77,
+        "y_percent": 26.96,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "227STAIR001": {
         "station": "운연역",
         "title": "운연역 지하 1층 상선승강장 ~ 1층 대합실 방향",
         "phone": "032-451-4327",
-        "image_name": "227.jpg"
+        "image_name": "227.jpg",
+        "x_percent": 30.63,
+        "y_percent": 79.46,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "227STAIR002": {
         "station": "운연역",
         "title": "운연역 지하 1층 하선승강장 ~ 1층 대합실 방향",
         "phone": "032-451-4327",
-        "image_name": "227.jpg"
+        "image_name": "227.jpg",
+        "x_percent": 23.33,
+        "y_percent": 65.05,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "107ES001": {
         "station": "검단호수공원역",
