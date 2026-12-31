@@ -2873,19 +2873,46 @@
             return map;
         }
 
+        // 사이트 images/에 파일이 실제로 있는지 (장소가 쓰기로 한 이름과 실제 파일은 다를 수 있음)
+        // 결과: true 있음 · false 없음 · undefined 확인 중
+        const planFileExists = {};
+        const planFileChecks = {};
+        function checkPlanFile(name) {
+            if (!name || name in planFileExists) return Promise.resolve(planFileExists[name]);
+            if (!planFileChecks[name]) {
+                planFileChecks[name] = fetch(`${CONFIG.IMAGE_PATH}${encodeURIComponent(name)}`, { method: 'HEAD', cache: 'no-store' })
+                    // 없는 파일에 첫 화면(html)을 돌려주는 경우가 있어 그림인지까지 확인
+                    .then(r => r.ok && /^image\//i.test(r.headers.get('content-type') || ''))
+                    .catch(() => undefined)
+                    .then(v => {
+                        delete planFileChecks[name];
+                        if (v !== undefined) planFileExists[name] = v;
+                        return v;
+                    });
+            }
+            return planFileChecks[name];
+        }
+
         function renderPlanTargets() {
             const usage = planImageUsage();
             const names = Object.keys(usage).sort();
             const label = n => `${n} (${[...usage[n].stations].join('·') || '역 없음'}${usage[n].mapped ? `, 위치 ${usage[n].mapped}곳` : ''})`;
             const siteSel = document.getElementById('plan-site-image');
             const prevSite = siteSel.value;
-            siteSel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(label(n))}</option>`).join('');
+            // 다시 자르기는 실제 파일이 있는 도면만
+            siteSel.innerHTML = names.filter(n => planFileExists[n] !== false).map(n => `<option value="${escapeHtml(n)}">${escapeHtml(label(n))}</option>`).join('');
             if (names.includes(prevSite)) siteSel.value = prevSite;
 
             const tSel = document.getElementById('plan-target');
             const prev = tSel.value;
+            const action = n => planFileExists[n] === true ? ' 교체' : planFileExists[n] === false ? ' — 파일 없음, 새로 올림' : '';
             tSel.innerHTML = '<option value="">새 파일 이름으로 저장</option>' +
-                names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(label(n))} 교체</option>`).join('');
+                names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(label(n) + action(n))}</option>`).join('');
+            // 확인 안 된 이름은 확인 후 목록을 다시 그림
+            const unknown = names.filter(n => !(n in planFileExists));
+            if (unknown.length) Promise.all(unknown.map(checkPlanFile)).then(() => {
+                if (unknown.some(n => n in planFileExists)) renderPlanTargets();
+            });
             if (Plan.fromSite && names.includes(Plan.fromSite) && !prev) tSel.value = Plan.fromSite;
             else if ([...tSel.options].some(o => o.value === prev)) tSel.value = prev;
             onPlanTargetChange();
@@ -2933,13 +2960,26 @@
             const a = planAffectedPlaces();
             let msg = '';
             if (!sel && nameInput.value.trim() && !target) msg = '<span class="text-rose-700 font-bold">파일 이름은 영문·숫자·_·- 만 쓸 수 있습니다.</span>';
-            else if (!sel && target && planImageUsage()[target]) msg = `<span class="text-amber-800 font-bold">${escapeHtml(target)}는 이미 있는 도면입니다. 위 목록에서 '교체'를 골라 주세요.</span>`;
+            else if (!sel && target && planFileExists[target] === true) msg = `<span class="text-amber-800 font-bold">${escapeHtml(target)}는 사이트에 이미 있는 도면입니다. 바꾸려면 위 목록에서 '교체'를 골라 주세요.</span>`;
+            else if (!sel && target && !(target in planFileExists)) {
+                msg = '<span class="text-slate-500">같은 이름의 도면이 있는지 확인하는 중...</span>';
+                checkPlanFile(target).then(() => { if (planTargetName() === target) onPlanTargetChange(); });
+            }
             else if (a.places.length && a.remap) {
                 const out = a.places.filter(p => p.outside);
                 msg = `<span class="text-emerald-800 font-bold">사이트 도면을 다시 자른 것이라, 위치 ${a.places.length}곳을 새 도면에 맞게 자동으로 옮깁니다.</span>` +
                     (out.length ? `<br><span class="text-rose-700 font-bold">⚠ ${out.length}곳이 잘라낸 부분에 있어 가장자리로 붙습니다: ${out.slice(0, 4).map(p => escapeHtml(p.id)).join(', ')}${out.length > 4 ? ' 외' : ''}</span>` : '');
+            } else if (a.places.length && planFileExists[target] === false) {
+                msg = `<span class="text-amber-800 font-bold">⚠ 이 이름을 쓰는 장소 중 ${a.places.length}곳에 위치가 찍혀 있지만 도면 파일은 아직 없습니다. 올린 뒤 장소 데이터 탭에서 표시가 제자리인지 확인하세요.</span>`;
             } else if (a.places.length) {
                 msg = `<span class="text-amber-800 font-bold">⚠ 이 도면에 위치 ${a.places.length}곳이 찍혀 있습니다. 다른 파일로 바꾸면 표시가 어긋날 수 있으니, 미리보기에 겹친 점이 제자리에 있는지 확인하고 올린 뒤 장소 데이터 탭에서 점검하세요.</span>`;
+            }
+            // 장소들이 이미 이 이름을 쓰고 있고 파일만 없으면, 올리는 즉시 연결된다고 알려 줌
+            const use = target && planImageUsage()[target];
+            if (!msg && use && planFileExists[target] === false) {
+                msg = `<span class="text-emerald-800 font-bold">${escapeHtml([...use.stations].join('·'))} 장소 ${use.total}곳이 이 이름(${escapeHtml(target)})을 쓰고 있어, 올리면 바로 연결됩니다.</span>`;
+            } else if (!msg && target && !use && planFileExists[target] === false) {
+                msg = `<span class="text-slate-600">새 도면입니다. 올린 뒤 장소 데이터 탭에서 장소의 도면 파일을 ${escapeHtml(target)}로 넣어 주세요.</span>`;
             }
             note.innerHTML = msg;
             renderPlanMarkers();
@@ -2951,8 +2991,8 @@
             document.getElementById('plan-btn-download').disabled = !has;
             const target = planTargetName();
             const sel = document.getElementById('plan-target').value;
-            const dup = !sel && target && planImageUsage()[target];
-            document.getElementById('plan-btn-upload').disabled = !has || !target || !!dup;
+            const blocked = !sel && target && planFileExists[target] !== false;   // 있음 또는 확인 전
+            document.getElementById('plan-btn-upload').disabled = !has || !target || !!blocked;
             document.getElementById('plan-btn-auto').disabled = !Plan.src;
             document.getElementById('plan-btn-full').disabled = !Plan.src;
         }
@@ -3380,7 +3420,9 @@
             if (!Plan.blob) return;
             const target = planTargetName();
             if (!target) { alert('파일 이름을 정해 주세요.'); return; }
-            const usage = planImageUsage()[target];
+            let exists = planFileExists[target];
+            if (exists === undefined) exists = await checkPlanFile(target);
+            const usage = exists !== false;      // 확인이 안 되면 교체로 보고 안내
             const a = planAffectedPlaces();
             const kb = Math.round(Plan.blob.size / 1024);
             const pending = computeDataChanges();
@@ -3402,6 +3444,7 @@
             try {
                 status.innerHTML = '<span class="text-amber-800">도면을 올리는 중...</span>';
                 const res = await commitGitHubBinary(`${CONFIG.IMAGE_PATH}${target}`, await blobToBase64(Plan.blob), `${usage ? 'Update' : 'Add'} ${CONFIG.IMAGE_PATH}${target} (도면 준비)`);
+                planFileExists[target] = true;
                 AppState.planImageUrls = AppState.planImageUrls || {};
                 if (AppState.planImageUrls[target]) URL.revokeObjectURL(AppState.planImageUrls[target]);
                 AppState.planImageUrls[target] = URL.createObjectURL(Plan.blob);
