@@ -1934,253 +1934,421 @@ const placeData = {
         "station": "주안국가산단역",
         "title": "주안국가산단역 지하 1층 대합실 게이트 밖",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 60.02,
+        "y_percent": 30.6,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217ES001": {
         "station": "주안국가산단역",
-        "title": "주안국가산단역 지하3층 상성승강장",
+        "title": "주안국가산단역 지하3층 상선승강장",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 53.89,
+        "y_percent": 71.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217ES002": {
         "station": "주안국가산단역",
         "title": "주안국가산단역 지하2층 대합실",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 43.53,
+        "y_percent": 56.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217ES003": {
         "station": "주안국가산단역",
         "title": "주안국가산단역 지하3층 하선승강장",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 61.79,
+        "y_percent": 78.11,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217ES004": {
         "station": "주안국가산단역",
         "title": "주안국가산단역 지하2층 대합실",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 50.48,
+        "y_percent": 60.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217ES005": {
         "station": "주안국가산단역",
         "title": "주안국가산단역 지하2층 대합실",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 45.16,
+        "y_percent": 57.61,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217ES006": {
         "station": "주안국가산단역",
         "title": "주안국가산단역 지하1층 대합실",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 57.16,
+        "y_percent": 33.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217STAIR001": {
         "station": "주안국가산단역",
         "title": "주안국가산단역 지하 3층 상선승강장 -> 지하2층 대합실 방향",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 30.71,
+        "y_percent": 79.61,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217STAIR002": {
         "station": "주안국가산단역",
         "title": "주안국가산단역 지하 3층 하선승강장 -> 지하2층 대합실 방향",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 36.44,
+        "y_percent": 87.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217STAIR003": {
         "station": "주안국가산단역",
         "title": "주안국가산단역 지하2층 -> 지하1층 방향",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 47.48,
+        "y_percent": 59.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217STAIR004": {
         "station": "주안국가산단역",
         "title": "주안국가산단역 외부 1번 출구",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 52.52,
+        "y_percent": 32.11,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217STAIR005": {
         "station": "주안국가산단역",
         "title": "주안국가산단역 외부 2번 출구",
         "phone": "032-451-4317",
-        "image_name": "217.jpg"
+        "image_name": "217.jpg",
+        "x_percent": 76.11,
+        "y_percent": 32.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218TOILET": {
         "station": "주안역",
         "title": "주안역 지하 1층 대합실 게이트 밖 (5번 출구 옆)",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218_2.jpg",
+        "x_percent": 25.31,
+        "y_percent": 53.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES001": {
         "station": "주안역",
         "title": "주안역 (지하2층) 상선 방면",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218.jpg",
+        "x_percent": 52.29,
+        "y_percent": 63.61,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES002": {
         "station": "주안역",
         "title": "주안역 (지하3층) 상선",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218.jpg",
+        "x_percent": 45.37,
+        "y_percent": 82.11,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES003": {
         "station": "주안역",
         "title": "주안역 (지하2층) 하선 방면",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218.jpg",
+        "x_percent": 57.54,
+        "y_percent": 67.27,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES004": {
         "station": "주안역",
         "title": "주안역 (지하3층) 하선",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218.jpg",
+        "x_percent": 51.46,
+        "y_percent": 86.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES005": {
         "station": "주안역",
         "title": "주안역 (지하1층) 대합실",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218_2.jpg",
+        "x_percent": 28.03,
+        "y_percent": 49.68,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES006": {
         "station": "주안역",
         "title": "주안역 (지하2층) 중층",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218_2.jpg",
+        "x_percent": 36.45,
+        "y_percent": 61.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES007": {
         "station": "주안역",
         "title": "주안역 (지하1층) 5번출구 방면",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218_2.jpg",
+        "x_percent": 31.75,
+        "y_percent": 52.41,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES008": {
         "station": "주안역",
         "title": "주안역 (지상1층) 5번출구",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218.jpg",
+        "x_percent": 51.46,
+        "y_percent": 22.6,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES009": {
         "station": "주안역",
         "title": "주안역 (지하1층) 대합실 서울 방면",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218.jpg",
+        "x_percent": 58.37,
+        "y_percent": 51.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES010": {
         "station": "주안역",
         "title": "주안역 (지상1층) 서울 방면 승강장",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218_2.jpg",
+        "x_percent": 26.8,
+        "y_percent": 23.62,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES011": {
         "station": "주안역",
         "title": "주안역 (지하1층) 대합실 인천 방면",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218_2.jpg",
+        "x_percent": 30.38,
+        "y_percent": 46.45,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218ES012": {
         "station": "주안역",
         "title": "주안역 (지상1층) 인천 방면 승강장",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218.jpg",
+        "x_percent": 76.63,
+        "y_percent": 34.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218STAIR001": {
         "station": "주안역",
         "title": "주안역 지하 2층 ~ 지하 3층 상선",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218_2.jpg",
+        "x_percent": 27.41,
+        "y_percent": 78.48,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218STAIR002": {
         "station": "주안역",
         "title": "주안역 지하 2층 ~ 지하 3층 하선",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218_2.jpg",
+        "x_percent": 32.49,
+        "y_percent": 82.06,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218STAIR003": {
         "station": "주안역",
         "title": "주안역 지하 1층 ~ 지하 2층",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218.jpg",
+        "x_percent": 58.79,
+        "y_percent": 65.61,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218STAIR004": {
         "station": "주안역",
         "title": "주안역 지하 1층 6번 출구 방면",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218.jpg",
+        "x_percent": 41.63,
+        "y_percent": 52.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "218STAIR005": {
         "station": "주안역",
         "title": "주안역 지하 1층 5번 출구 방면",
         "phone": "032-451-4318",
-        "image_name": "218.jpg"
+        "image_name": "218.jpg",
+        "x_percent": 60.03,
+        "y_percent": 43.61,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219TOILET001": {
         "station": "시민공원역",
         "title": "시민공원역 지하1층 대합실",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 70.61,
+        "y_percent": 28.26,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219TOILET002": {
         "station": "시민공원역",
         "title": "시민공원역 중층(지하0.5층)",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 72.09,
+        "y_percent": 16.75,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219ES001": {
         "station": "시민공원역",
         "title": "시민공원역 (지하3층) 상선승강장",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 49.07,
+        "y_percent": 76.88,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219ES002": {
         "station": "시민공원역",
-        "title": "시민공원역 (지하3층) 상선승강장",
+        "title": "시민공원역 (지하1층) 상선승강장",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 62.56,
+        "y_percent": 35.57,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219ES003": {
         "station": "시민공원역",
         "title": "시민공원역 (지하3층) 하선승강장",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 42.02,
+        "y_percent": 71.76,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219ES004": {
         "station": "시민공원역",
-        "title": "시민공원역 (지하3층) 하선승강장",
+        "title": "시민공원역 (지하1층) 하선승강장",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 56,
+        "y_percent": 30.64,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219ES005": {
         "station": "시민공원역",
         "title": "시민공원역 (지하1층) 중층방향",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 79.77,
+        "y_percent": 14.74,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219STAIR001": {
         "station": "시민공원역",
         "title": "시민공원역 지하1층 1번출구 방향",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 69.62,
+        "y_percent": 34.29,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219STAIR002": {
         "station": "시민공원역",
         "title": "시민공원역 지하1층 2번출구 방향",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 62.69,
+        "y_percent": 26.8,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219STAIR003": {
         "station": "시민공원역",
         "title": "시민공원역 지하3층 상선승강장",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 35.09,
+        "y_percent": 82.55,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219STAIR004": {
         "station": "시민공원역",
         "title": "시민공원역 지하3층 하선승강장",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 28.03,
+        "y_percent": 77.79,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "219STAIR005": {
         "station": "시민공원역",
         "title": "시민공원역 지하1층 지하도상가 방향",
         "phone": "032-451-4319",
-        "image_name": "219.jpg"
+        "image_name": "219.jpg",
+        "x_percent": 75.19,
+        "y_percent": 29.72,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220TOILET001": {
         "station": "석바위시장역",
