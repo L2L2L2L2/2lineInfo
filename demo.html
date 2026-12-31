@@ -884,7 +884,7 @@
                                 class="min-h-[34px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">전체</button>
                         </div>
                     </div>
-                    <p class="text-[11px] text-slate-500">상자 안을 끌면 옮기고, 모서리·변의 점을 끌면 크기가 바뀝니다. 상자 밖을 끌면 새로 그립니다. <b>자동 맞춤</b>은 위아래 제목줄·범례 띠와 빈 여백을 찾아 잘라 줍니다.</p>
+                    <p class="text-[11px] text-slate-500">상자 안을 끌면 옮기고, 모서리·변의 점을 끌면 크기가 바뀝니다. 상자 밖을 끌면 새로 그립니다. <b>자동 맞춤</b>은 위아래 제목줄·범례 띠와 빈 여백을 찾아 잘라 줍니다. 확대(+)한 상태에서는 끌면 화면이 옮겨집니다 (PC는 Ctrl+휠, 휴대폰은 두 손가락으로도 확대).</p>
                     <!-- 지우기: 벽면 안내도의 '현위치' 말풍선 등 -->
                     <div class="flex flex-wrap items-center gap-x-2 gap-y-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
                         <span class="text-[11px] font-extrabold text-slate-700">지우기</span>
@@ -893,13 +893,21 @@
                         <button type="button" id="plan-btn-eraser" onclick="togglePlanEraser()" disabled aria-pressed="false"
                             class="min-h-[34px] px-3 py-1.5 bg-white hover:bg-slate-100 disabled:opacity-40 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-300 flex items-center gap-1"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">ink_eraser</span><span id="plan-eraser-label">지우개</span></button>
                         <label id="plan-brush-wrap" class="hidden items-center gap-1.5 text-[11px] font-bold text-slate-600">굵기
-                            <input id="plan-brush" type="range" min="8" max="60" step="2" value="22" class="w-24 accent-rose-600">
+                            <input id="plan-brush" type="range" min="4" max="60" step="2" value="22" class="w-24 accent-rose-600">
                         </label>
                         <button type="button" id="plan-btn-undo" onclick="undoPlanEdit()" disabled
                             class="min-h-[34px] px-3 py-1.5 bg-white hover:bg-slate-100 disabled:opacity-40 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-300 flex items-center gap-1"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">undo</span>되돌리기</button>
-                        <p id="plan-edit-msg" class="basis-full text-[11px] text-slate-500 min-h-[1em]" aria-live="polite">지우개를 켜고 도면 위를 문지르면 그 부분을 주변 색으로 메웁니다.</p>
+                        <span class="ml-auto flex items-center gap-1" role="group" aria-label="도면 확대">
+                            <button type="button" id="plan-zoom-out" onclick="stepPlanZoom(-1)" disabled aria-label="축소"
+                                class="w-[34px] h-[34px] bg-white hover:bg-slate-100 disabled:opacity-40 rounded-lg border border-slate-300 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_out</span></button>
+                            <button type="button" id="plan-zoom-label" onclick="setPlanZoom(1)" disabled title="화면에 맞추기"
+                                class="min-w-[52px] h-[34px] px-1.5 bg-white hover:bg-slate-100 disabled:opacity-40 rounded-lg border border-slate-300 text-[11px] font-bold tabular-nums text-slate-700">맞춤</button>
+                            <button type="button" id="plan-zoom-in" onclick="stepPlanZoom(1)" disabled aria-label="확대"
+                                class="w-[34px] h-[34px] bg-white hover:bg-slate-100 disabled:opacity-40 rounded-lg border border-slate-300 flex items-center justify-center"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_in</span></button>
+                        </span>
+                        <p id="plan-edit-msg" class="basis-full text-[11px] text-slate-500 min-h-[1em]" aria-live="polite">지우개를 켜고 도면 위를 문지르면 그 부분을 주변 색으로 메웁니다. 작은 곳은 확대해서 지우세요.</p>
                     </div>
-                    <div class="flex justify-center rounded-xl bg-slate-100 border border-slate-200 p-2 min-h-[200px] items-center">
+                    <div id="plan-viewport" class="flex justify-center rounded-xl bg-slate-100 border border-slate-200 p-2 min-h-[200px] items-center">
                         <div id="plan-stage" class="relative inline-block max-w-full select-none hidden" style="touch-action: none;">
                             <canvas id="plan-canvas" class="block max-w-full max-h-[70vh] w-auto h-auto"></canvas>
                             <canvas id="plan-paint" class="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true"></canvas>
@@ -3155,8 +3163,10 @@
             Plan.history = [];
             Plan.edited = false;
             if (Plan.eraser) togglePlanEraser();
+            Plan.zoom = 1;
             drawPlanView();
-            setPlanEditMsg('지우개를 켜고 도면 위를 문지르면 그 부분을 주변 색으로 메웁니다.');
+            applyPlanZoomLayout();
+            setPlanEditMsg('지우개를 켜고 도면 위를 문지르면 그 부분을 주변 색으로 메웁니다. 작은 곳은 확대해서 지우세요.');
             document.getElementById('plan-stage').classList.remove('hidden');
             document.getElementById('plan-empty').classList.add('hidden');
             initPlanCropUi();
@@ -3169,7 +3179,7 @@
         function drawPlanView() {
             const canvas = Plan.src;
             const view = document.getElementById('plan-canvas');
-            const k = Math.min(1, 1600 / Math.max(canvas.width, canvas.height));
+            const k = Math.min(1, 1600 * Math.min(Plan.zoom || 1, 3) / Math.max(canvas.width, canvas.height));
             view.width = Math.round(canvas.width * k);
             view.height = Math.round(canvas.height * k);
             const ctx = view.getContext('2d');
@@ -3190,6 +3200,11 @@
             document.getElementById('plan-btn-here').disabled = !Plan.src;
             document.getElementById('plan-btn-eraser').disabled = !Plan.src;
             document.getElementById('plan-btn-undo').disabled = !(Plan.history && Plan.history.length);
+            ['plan-zoom-out', 'plan-zoom-in', 'plan-zoom-label'].forEach(id => { document.getElementById(id).disabled = !Plan.src; });
+            if (Plan.src) {
+                document.getElementById('plan-zoom-out').disabled = (Plan.zoom || 1) <= 1;
+                document.getElementById('plan-zoom-in').disabled = (Plan.zoom || 1) >= PLAN_ZOOM_MAX;
+            }
         }
 
         function clonePlanCanvas(c) {
@@ -3234,7 +3249,7 @@
             wrap.classList.toggle('flex', Plan.eraser);
             document.getElementById('plan-crop').classList.toggle('hidden', Plan.eraser);
             document.getElementById('plan-stage').style.cursor = Plan.eraser ? 'crosshair' : '';
-            if (Plan.eraser) setPlanEditMsg('지울 부분을 문지르세요. 손을 떼면 주변 색으로 메웁니다. 다 지웠으면 [지우개 끄기]를 누르세요.', 'warn');
+            if (Plan.eraser) setPlanEditMsg('지울 부분을 문지르세요. 손을 떼면 주변 색으로 메웁니다. 확대한 상태에서는 두 손가락(PC는 스크롤바·휠)으로 옮겨 보세요. 다 지웠으면 [지우개 끄기]를 누르세요.', 'warn');
         }
 
         // 화면 굵기(px) → 원본 픽셀 반지름
@@ -3283,6 +3298,55 @@
             pushPlanHistory();
             fillPlanMask(Plan.src, mask);
             afterPlanEdit('지운 자리를 주변 색으로 메웠습니다. 마음에 안 들면 [되돌리기]를 누르세요.', 'ok');
+        }
+
+        // 가는 선 지우기: 선과 직각 방향으로 양옆의 색을 이어 붙임 (선이 지나간 열차·계단 무늬가 살아남음)
+        // 채운 자리는 mask에서 0으로 바꿈
+        function fillPlanLine(canvas, mask, line, ux, uy, maxD) {
+            const W = canvas.width, H = canvas.height;
+            let x0 = W, y0 = H, x1 = -1, y1 = -1;
+            for (let i = 0; i < line.length; i++) if (line[i]) {
+                const x = i % W, y = (i / W) | 0;
+                if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+            }
+            if (x1 < 0) return;
+            x0 = Math.max(0, x0 - maxD - 2); y0 = Math.max(0, y0 - maxD - 2); x1 = Math.min(W - 1, x1 + maxD + 2); y1 = Math.min(H - 1, y1 + maxD + 2);
+            const w = x1 - x0 + 1, h = y1 - y0 + 1;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const img = ctx.getImageData(x0, y0, w, h);
+            const src = new Uint8ClampedArray(img.data), d = img.data;
+            const vx = -uy, vy = ux;
+            const done = [];
+            const side = (x, y, sx, sy) => {
+                for (let t = 1; t <= maxD; t++) {
+                    const px = Math.round(x + sx * t), py = Math.round(y + sy * t);
+                    if (px < x0 || py < y0 || px > x1 || py > y1) return null;
+                    if (!mask[py * W + px]) {
+                        // 테두리 바로 바깥은 번진 빨강이 있을 수 있어 한 칸 더 바깥
+                        const qx = Math.round(x + sx * (t + 1)), qy = Math.round(y + sy * (t + 1));
+                        const ok = qx >= x0 && qy >= y0 && qx <= x1 && qy <= y1 && !mask[qy * W + qx];
+                        const j = ((ok ? qy : py) - y0) * w + ((ok ? qx : px) - x0);
+                        const r = src[j * 4], g = src[j * 4 + 1], bb = src[j * 4 + 2];
+                        // 옆의 빨간 아이콘·대피 경로 점 색은 끌어오지 않음 → 더 바깥을 찾음
+                        const [hh, ss] = planHsv(r, g, bb);
+                        if ((hh < 14 || hh > 165) && ss > 50) continue;
+                        return { t, r, g, b: bb };
+                    }
+                }
+                return null;
+            };
+            for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+                const i = y * W + x;
+                if (!line[i]) continue;
+                const a = side(x, y, vx, vy), b = side(x, y, -vx, -vy);
+                if (!a || !b) continue;
+                const wa = b.t / (a.t + b.t), wb = a.t / (a.t + b.t);
+                const j = ((y - y0) * w + (x - x0)) * 4;
+                d[j] = a.r * wa + b.r * wb; d[j + 1] = a.g * wa + b.g * wb; d[j + 2] = a.b * wa + b.b * wb; d[j + 3] = 255;
+                done.push(i);
+            }
+            ctx.putImageData(img, x0, y0);
+            done.forEach(i => { mask[i] = 0; });
         }
 
         // 마스크(1) 자리를 바깥쪽에서부터 주변 색으로 채움 (단색 바탕에 알맞음)
@@ -3413,110 +3477,162 @@
             return { lab, comps };
         }
 
-        // 빨간 원 말풍선(안에 흰 글자, 아래로 꼬리) 찾기 → 지울 마스크
+        // 빨간 원 말풍선(안에 흰 글자) + 한쪽으로 뻗은 꼬리(위·아래·옆 어느 쪽이든) 찾기 → 지울 마스크
         function findPlanHereMask(canvas) {
             const W = canvas.width, H = canvas.height;
             const d = canvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, W, H).data;
             const strict = new Uint8Array(W * H), loose = new Uint8Array(W * H);
             for (let i = 0, p = 0; i < W * H; i++, p += 4) {
                 const [hh, ss, vv] = planHsv(d[p], d[p + 1], d[p + 2]);
-                const redHue = hh < 12 || hh > 170;
-                if (redHue && ss > 120 && vv > 120) strict[i] = 1;
-                if ((hh < 14 || hh > 165) && ss > 50) loose[i] = 1;
+                if ((hh < 12 || hh > 170) && ss > 120 && vv > 120) strict[i] = 1;
+                if ((hh < 14 || hh > 165) && ss > 50 && vv > 60) loose[i] = 1;
             }
             const { lab, comps } = labelPlanMask(strict, W, H);
-            // 말풍선은 도면 폭의 3% 이상 (시험한 도면 5~6%), 소화전 등 아이콘은 2% 안팎
-            const minSide = Math.max(24, Math.round(W * 0.03));
+            const minR = Math.max(8, Math.min(W, H) * 0.011);
             let best = null;
             for (let k = 1; k < comps.length; k++) {
                 const c = comps[k];
                 const bw = c.x1 - c.x0 + 1, bh = c.y1 - c.y0 + 1;
-                if (bw < minSide || bh < minSide) continue;
-                const ratio = bh / bw, fill = c.area / (bw * bh);
-                if (ratio < 1.0 || ratio > 2.6 || fill < 0.2 || fill > 0.85) continue;
-                // 모양: 위는 둥글고 넓게, 아래는 좁은 꼬리 (네모난 아이콘 제외)
-                const rowWidth = y => {
-                    let mn = -1, mx = -1;
-                    for (let x = c.x0; x <= c.x1; x++) if (lab[y * W + x] === k) { if (mn < 0) mn = x; mx = x; }
-                    return mn < 0 ? 0 : mx - mn + 1;
-                };
-                let topW = 0;
-                for (let y = c.y0; y < c.y0 + bh * 0.6; y++) topW = Math.max(topW, rowWidth(y));
-                let botW = 0;
-                for (let y = Math.floor(c.y0 + bh * 0.85); y <= c.y1; y++) botW = Math.max(botW, rowWidth(y));
-                if (topW < bw * 0.85 || botW > bw * 0.4) continue;
-                // 맨 윗줄은 원의 꼭대기라 좁아야 함
-                if (rowWidth(c.y0) > bw * 0.6) continue;
-                // 안쪽 구멍(흰 글자)이 있어야 말풍선으로 봄 (소화전 아이콘 등 제외)
+                if (Math.min(bw, bh) < minR * 2 || bw * bh > W * H * 0.06) continue;
                 const holes = planComponentHoles(lab, k, c, W);
-                if (holes.count < bw * bh * 0.02) continue;
-                if (!best || bw * bh > best.bw * best.bh) best = { c, bw, bh, holes };
+                // 채운 모양(빨강 + 안쪽 글자)과 안쪽 거리
+                const F = new Uint8Array(bw * bh);
+                for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++)
+                    if (lab[(y + c.y0) * W + x + c.x0] === k || holes.mask[y * bw + x]) F[y * bw + x] = 1;
+                const dist = planDistance(F, bw, bh);
+                let R = 0, cx = 0, cy = 0;
+                for (let i = 0; i < F.length; i++) if (dist[i] > R) { R = dist[i]; cx = i % bw; cy = (i / bw) | 0; }
+                if (R < minR) continue;
+                const disc = Math.PI * R * R;
+                if (holes.count < disc * 0.02) continue;   // 안에 글자가 있어야 함
+                // 원 밖으로 나온 부분은 한쪽(꼬리)에만 있어야 함 → 네모 아이콘 제외
+                const bins = new Array(36).fill(0);
+                let out = 0;
+                const r2 = (R * 1.12) ** 2;
+                for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) {
+                    if (!F[y * bw + x]) continue;
+                    const dx = x - cx, dy = y - cy;
+                    if (dx * dx + dy * dy <= r2) continue;
+                    out++;
+                    bins[Math.floor(((Math.atan2(dy, dx) + Math.PI) / (2 * Math.PI)) * 36) % 36]++;
+                }
+                if (out > disc * 0.8) continue;
+                if (out > disc * 0.06) {
+                    let top = 0;
+                    for (let i = 0; i < 36; i++) { let sum = 0; for (let j = 0; j < 8; j++) sum += bins[(i + j) % 36]; top = Math.max(top, sum); }
+                    if (top < out * 0.7) continue;
+                }
+                const tail = tracePlanTail(loose, W, H, c.x0 + cx, c.y0 + cy, R);
+                if (!tail) continue;
+                if (!best || R > best.R) best = { k, c, bw, bh, F, R, cx: c.x0 + cx, cy: c.y0 + cy, tail };
             }
             if (!best) return null;
-            const { c, bw, bh } = best;
-            const id = c.id;
+            const { k, c, bw, bh, F, R, tail } = best;
             const body = new Uint8Array(W * H);
-            for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) {
-                const i = y * W + x;
-                if (lab[i] === id || best.holes.mask[(y - c.y0) * bw + (x - c.x0)]) body[i] = 1;
-            }
-            // 꼬리 끝(가장 아래 줄) 위치
-            let ty = c.y1, sx = 0, sn = 0;
-            for (let y = c.y1 - 2; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) if (lab[y * W + x] === id) { sx += x; sn++; }
-            const tx = sn ? sx / sn : (c.x0 + c.x1) / 2;
-            const scale = bw / 74;   // 시험한 도면의 말풍선 폭 기준
-            // 꼬리 끝 점: 말풍선과 이어진 연한 빨강 중 끝 가까이
-            const L = labelPlanMask(loose, W, H);
-            const cnt = new Map();
-            for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) {
-                const i = y * W + x;
-                if (lab[i] === id && L.lab[i]) cnt.set(L.lab[i], (cnt.get(L.lab[i]) || 0) + 1);
-            }
-            let same = 0, sc = 0;
-            cnt.forEach((n, k) => { if (n > sc) { sc = n; same = k; } });
-            const rr = 8 * scale;
-            const tail = new Uint8Array(W * H);
-            const cut = c.y0 + Math.round(bh * 0.75);
-            for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) if (body[y * W + x] && y >= cut) tail[y * W + x] = 1;
-            for (let y = Math.max(0, Math.floor(ty - rr)); y <= Math.min(H - 1, Math.ceil(ty + rr)); y++)
-                for (let x = Math.max(0, Math.floor(tx - rr)); x <= Math.min(W - 1, Math.ceil(tx + rr)); x++)
-                    if ((x - tx) ** 2 + (y - ty) ** 2 <= rr * rr && L.lab[y * W + x] === same && same) tail[y * W + x] = 1;
-            // 꼬리 끝의 작은 둥근 점이 따로 떨어진 경우: 크기가 작고 끝 바로 아래에 있는 빨간 덩어리
-            const dotIds = new Set();
-            for (let k = 1; k < comps.length; k++) {
-                if (k === id) continue;
-                const o = comps[k];
-                const ow = o.x1 - o.x0 + 1, oh = o.y1 - o.y0 + 1;
-                const ox = (o.x0 + o.x1) / 2, oy = (o.y0 + o.y1) / 2;
-                if (Math.max(ow, oh) <= 18 * scale && Math.abs(ow - oh) <= Math.max(3, 0.35 * Math.max(ow, oh)) &&
-                    Math.hypot(ox - tx, oy - ty) <= 14 * scale) dotIds.add(k);
-            }
-            // 점이 옆 아이콘과 붙어 한 덩어리가 된 경우: 끝 바로 아래 작은 원 안의 빨강만 점으로 봄
-            const dotR = 7.5 * scale, dcx = tx, dcy = ty + 6 * scale;
-            for (let y = Math.max(0, Math.floor(dcy - dotR)); y <= Math.min(H - 1, Math.ceil(dcy + dotR)); y++)
-                for (let x = Math.max(0, Math.floor(dcx - dotR)); x <= Math.min(W - 1, Math.ceil(dcx + dotR)); x++)
-                    if ((x - dcx) ** 2 + (y - dcy) ** 2 <= dotR * dotR && strict[y * W + x]) tail[y * W + x] = 1;
-            if (dotIds.size) {
-                for (let y = Math.max(0, c.y1 - 2); y <= Math.min(H - 1, c.y1 + Math.ceil(24 * scale)); y++)
-                    for (let x = Math.max(0, c.x0); x <= Math.min(W - 1, c.x1); x++)
-                        if (dotIds.has(lab[y * W + x])) tail[y * W + x] = 1;
-            }
-            const up = new Uint8Array(W * H);
-            for (let y = c.y0; y < cut; y++) for (let x = c.x0; x <= c.x1; x++) if (body[y * W + x]) up[y * W + x] = 1;
+            for (let y = 0; y < bh; y++) for (let x = 0; x < bw; x++) if (F[y * bw + x]) body[(y + c.y0) * W + x + c.x0] = 1;
+            const line = new Uint8Array(W * H);
+            tail.pixels.forEach(i => { line[i] = 1; });
+            // 꼬리 끝 점: 끝 바로 근처의 빨강
+            const dotR = Math.max(3, R * 0.16);
+            // 끝 점 가운데: 넓은 빨강에 막혀 멈췄으면 조금 앞, 아니면 조금 뒤
+            tail.ex += tail.ux * dotR * (tail.wideStop ? 0.8 : -0.8);
+            tail.ey += tail.uy * dotR * (tail.wideStop ? 0.8 : -0.8);
+            const tip = new Uint8Array(W * H);
+            for (let y = Math.max(0, Math.floor(tail.ey - dotR)); y <= Math.min(H - 1, Math.ceil(tail.ey + dotR)); y++)
+                for (let x = Math.max(0, Math.floor(tail.ex - dotR)); x <= Math.min(W - 1, Math.ceil(tail.ex + dotR)); x++)
+                    if ((x - tail.ex) ** 2 + (y - tail.ey) ** 2 <= dotR * dotR && loose[y * W + x]) tip[y * W + x] = 1;
             const mask = new Uint8Array(W * H);
-            dilatePlanMask(up, mask, W, H, Math.max(2, Math.round(9 * scale)));
-            dilatePlanMask(tail, mask, W, H, Math.max(2, Math.round(6 * scale)));
-            // 옆에 붙은 다른 빨간 그림(대피 사람 아이콘 등)과 그 가장자리는 건드리지 않음
+            dilatePlanMask(body, mask, W, H, Math.max(2, Math.round(R * 0.16)));
+            const bodyMask = mask.slice();
+            const lt = new Uint8Array(W * H);
+            for (let i = 0; i < lt.length; i++) if (line[i] || tip[i]) lt[i] = 1;
+            dilatePlanMask(lt, mask, W, H, Math.max(2, Math.round(R * 0.1)));
+            // 옆의 다른 빨간 그림(대피 사람·소화전 아이콘, 대피 경로 점)은 보호
+            const near = new Map();
+            for (let i = 0; i < mask.length; i++) if (mask[i] && lab[i] && lab[i] !== k) near.set(lab[i], 0);
+            for (let i = 0; i < mask.length; i++) if (near.has(lab[i]) && (line[i] || tip[i])) near.set(lab[i], near.get(lab[i]) + 1);
             const protect = new Uint8Array(W * H);
-            const px0 = Math.max(0, c.x0 - 40), px1 = Math.min(W - 1, c.x1 + 40), py0 = Math.max(0, c.y0 - 40), py1 = Math.min(H - 1, c.y1 + 40);
-            for (let y = py0; y <= py1; y++) for (let x = px0; x <= px1; x++) {
-                const i = y * W + x;
-                if (lab[i] && lab[i] !== id && !dotIds.has(lab[i])) protect[i] = 1;
-            }
+            near.forEach((hit, id) => {
+                const o = comps[id];
+                if (hit >= o.area * 0.5) return;    // 대부분 꼬리 위에 있으면 꼬리의 일부
+                for (let y = o.y0; y <= o.y1; y++) for (let x = o.x0; x <= o.x1; x++) if (lab[y * W + x] === id) protect[y * W + x] = 1;
+            });
             const guard = new Uint8Array(W * H);
-            dilatePlanMask(protect, guard, W, H, Math.max(1, Math.round(1.5 * scale)));
-            for (let i = 0; i < mask.length; i++) if (guard[i] && !body[i] && !tail[i]) mask[i] = 0;
-            return { mask, box: { x: c.x0, y: c.y0, w: bw, h: bh } };
+            dilatePlanMask(protect, guard, W, H, Math.max(1, Math.round(R * 0.05)));
+            for (let i = 0; i < mask.length; i++) if (guard[i] && !body[i] && !tip[i]) mask[i] = 0;
+            // 원 밖의 선 부분: 선의 양옆 색으로 메우기 위해 따로 넘김
+            const lineOnly = new Uint8Array(W * H);
+            for (let i = 0; i < mask.length; i++) if (mask[i] && !bodyMask[i]) lineOnly[i] = 1;
+            return { mask, line: lineOnly, ux: Math.cos(tail.angle), uy: Math.sin(tail.angle),
+                box: { x: c.x0, y: c.y0, w: bw, h: bh }, R: Math.round(R), dir: Math.round(tail.angle * 180 / Math.PI) };
+        }
+
+        // 안쪽 거리 (chamfer 3-4) → 픽셀 단위
+        function planDistance(F, w, h) {
+            const D = new Float32Array(w * h);
+            const INF = 1e9;
+            for (let i = 0; i < F.length; i++) D[i] = F[i] ? INF : 0;
+            const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : D[y * w + x];
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+                const i = y * w + x; if (!D[i]) continue;
+                D[i] = Math.min(D[i], at(x - 1, y) + 3, at(x, y - 1) + 3, at(x - 1, y - 1) + 4, at(x + 1, y - 1) + 4);
+            }
+            for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) {
+                const i = y * w + x; if (!D[i]) continue;
+                D[i] = Math.min(D[i], at(x + 1, y) + 3, at(x, y + 1) + 3, at(x + 1, y + 1) + 4, at(x - 1, y + 1) + 4);
+            }
+            for (let i = 0; i < D.length; i++) D[i] /= 3;
+            return D;
+        }
+
+        // 원 가장자리에서 가장 길게 이어지는 빨간 선(꼬리)을 따라감
+        function tracePlanTail(loose, W, H, cx, cy, R) {
+            const isRed = (x, y) => { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < H && loose[y * W + x]; };
+            let bestA = 0, bestN = 0;
+            for (let a = 0; a < 120; a++) {
+                const ang = a / 120 * Math.PI * 2, ux = Math.cos(ang), uy = Math.sin(ang);
+                let n = 0, gap = 0;
+                for (let t = R * 1.05; t < R * 6; t += 1) {
+                    if (isRed(cx + ux * t, cy + uy * t) || isRed(cx + ux * t - uy, cy + uy * t + ux) || isRed(cx + ux * t + uy, cy + uy * t - ux)) { n++; gap = 0; }
+                    else if (++gap > Math.max(3, R * 0.15)) break;
+                }
+                if (n > bestN) { bestN = n; bestA = ang; }
+            }
+            if (bestN < R * 0.35) return null;   // 꼬리 없음
+            // 선을 따라가며 가운데를 맞춤 (방향이 조금 틀려도 따라감)
+            let ux = Math.cos(bestA), uy = Math.sin(bestA);
+            const vx = -uy, vy = ux;
+            const hw = Math.max(3, R * 0.3);
+            const pixels = [];
+            let off = 0, gap = 0, t = R * 0.9, lastT = t, ex = cx, ey = cy;
+            const maxT = R * 16, maxGap = Math.max(4, R * 0.2);
+            const wideW = R * 0.75;
+            let wideStop = false;
+            const at = (t, s) => {
+                const x = Math.round(cx + ux * t + vx * s), y = Math.round(cy + uy * t + vy * s);
+                return (x >= 0 && y >= 0 && x < W && y < H && loose[y * W + x]) ? y * W + x : -1;
+            };
+            while (t < maxT) {
+                // 가운데에서 좌우로 이어진 빨강만 (옆에 따로 있는 아이콘은 안 잡힘)
+                let c0 = null;
+                for (let s = 0; s <= hw && c0 === null; s += 1) {
+                    if (at(t, off + s) >= 0) c0 = off + s; else if (at(t, off - s) >= 0) c0 = off - s;
+                }
+                if (c0 !== null) {
+                    let lo = c0, hi = c0;
+                    while (at(t, lo - 1) >= 0 && c0 - lo < R) lo--;
+                    while (at(t, hi + 1) >= 0 && hi - c0 < R) hi++;
+                    // 갑자기 넓은 빨강(점에 붙은 대피 사람 아이콘 등)을 만나면 꼬리 끝으로 봄
+                    if (t > R * 1.5 && hi - lo + 1 > wideW) { wideStop = true; break; }
+                    for (let q = lo; q <= hi; q++) pixels.push(at(t, q));
+                    gap = 0; lastT = t;
+                    off += Math.max(-0.6, Math.min(0.6, (lo + hi) / 2 - off));
+                    ex = cx + ux * t + vx * off; ey = cy + uy * t + vy * off;
+                } else if (++gap > maxGap) break;
+                t += 1;
+            }
+            if (lastT < R * 1.3) return null;
+            return { pixels, ex, ey, angle: bestA, length: lastT, wideStop, ux, uy };
         }
 
         // 컴포넌트 상자 안에서 바깥과 이어지지 않은 빈칸 = 구멍(글자)
@@ -3560,6 +3676,12 @@
             }
         }
 
+        function fillPlanHere(canvas, found) {
+            const mask = found.mask.slice();
+            fillPlanLine(canvas, mask, found.line, found.ux, found.uy, Math.max(6, Math.round(found.R * 0.9)));
+            fillPlanMask(canvas, mask);
+        }
+
         function erasePlanHere() {
             if (!Plan.src) return;
             if (Plan.eraser) togglePlanEraser();
@@ -3571,9 +3693,135 @@
                     return;
                 }
                 pushPlanHistory();
-                fillPlanMask(Plan.src, found.mask);
+                fillPlanHere(Plan.src, found);
                 afterPlanEdit('현위치 표시를 지웠습니다. 남은 자국은 [지우개]로 문지르고, 잘못 지워졌으면 [되돌리기]를 누르세요.', 'ok');
             }, 30);
+        }
+
+        // ---------- 확대·축소 ----------
+        const PLAN_ZOOM_MAX = 8;
+
+        function stepPlanZoom(dir) {
+            const levels = [1, 1.5, 2, 3, 4, 6, 8];
+            const z = Plan.zoom || 1;
+            const next = dir > 0 ? levels.find(l => l > z + 0.01) : [...levels].reverse().find(l => l < z - 0.01);
+            setPlanZoom(next ?? z);
+        }
+
+        // 화면 위치(clientX/Y)를 기준으로 확대 (없으면 보이는 가운데)
+        function setPlanZoom(z, clientX, clientY) {
+            if (!Plan.src) return;
+            const vp = document.getElementById('plan-viewport');
+            const canvas = document.getElementById('plan-canvas');
+            z = Math.max(1, Math.min(PLAN_ZOOM_MAX, z));
+            const old = Plan.zoom || 1;
+            if (Math.abs(z - old) < 0.001) return;
+            const vr = vp.getBoundingClientRect();
+            if (clientX === undefined) { clientX = vr.left + vr.width / 2; clientY = vr.top + vr.height / 2; }
+            const r0 = canvas.getBoundingClientRect();
+            const fx = (clientX - r0.left) / r0.width, fy = (clientY - r0.top) / r0.height;
+            if (old === 1) Plan.fitW = r0.width;   // 화면에 맞춘 폭 기억
+            Plan.zoom = z;
+            const needRedraw = Math.min(z, 3) !== Math.min(old, 3);
+            if (needRedraw) drawPlanView();
+            applyPlanZoomLayout();
+            if (z > 1) {
+                const r1 = canvas.getBoundingClientRect();
+                vp.scrollLeft += (r1.left + fx * r1.width) - clientX;
+                vp.scrollTop += (r1.top + fy * r1.height) - clientY;
+            }
+            updatePlanEditButtons();
+        }
+
+        function applyPlanZoomLayout() {
+            const vp = document.getElementById('plan-viewport');
+            const canvas = document.getElementById('plan-canvas');
+            const stage = document.getElementById('plan-stage');
+            const z = Plan.zoom || 1;
+            const zoomed = z > 1;
+            canvas.classList.toggle('max-w-full', !zoomed);
+            canvas.classList.toggle('max-h-[70vh]', !zoomed);
+            stage.classList.toggle('max-w-full', !zoomed);
+            vp.classList.toggle('flex', !zoomed);
+            vp.classList.toggle('block', zoomed);
+            vp.classList.toggle('overflow-auto', zoomed);
+            vp.style.maxHeight = zoomed ? '75vh' : '';
+            vp.style.overscrollBehavior = zoomed ? 'contain' : '';
+            canvas.style.width = zoomed ? `${Math.round((Plan.fitW || canvas.width) * z)}px` : '';
+            const label = document.getElementById('plan-zoom-label');
+            label.textContent = zoomed ? `${Math.round(z * 100)}%` : '맞춤';
+        }
+
+        // 두 손가락(핀치) 확대·이동, 확대 상태에서 상자 밖 끌기 = 화면 옮기기
+        function onPlanStageDown(event) {
+            if (!Plan.src) return;
+            Plan.pointers = Plan.pointers || new Map();
+            Plan.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+            if (Plan.pointers.size === 2) {
+                event.preventDefault();
+                // 한 손가락으로 시작한 지우기·자르기는 취소
+                if (Plan.stroke) { Plan.stroke = null; const pc = document.getElementById('plan-paint'); pc.getContext('2d').clearRect(0, 0, pc.width, pc.height); }
+                if (Plan.drag) { if (Plan.drag.orig) setPlanCrop(Plan.drag.orig); Plan.drag = null; Plan.busy = false; updatePlanButtons(); }
+                Plan.pan = null;
+                const [a, b] = [...Plan.pointers.values()];
+                Plan.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: Plan.zoom || 1, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+                document.getElementById('plan-stage').setPointerCapture(event.pointerId);
+                return;
+            }
+            if (Plan.pointers.size > 2 || Plan.pinch) return;
+            const dir = event.target.dataset?.dir;
+            // 확대한 상태: 모서리·변의 점이 아니면 끌어서 화면 옮기기
+            if (!Plan.eraser && (Plan.zoom || 1) > 1 && !dir) {
+                event.preventDefault();
+                const vp = document.getElementById('plan-viewport');
+                Plan.pan = { x: event.clientX, y: event.clientY, sl: vp.scrollLeft, st: vp.scrollTop };
+                document.getElementById('plan-stage').setPointerCapture(event.pointerId);
+                document.getElementById('plan-stage').style.cursor = 'grabbing';
+                return;
+            }
+            onPlanPointerDown(event);
+        }
+
+        function onPlanStageMove(event) {
+            if (Plan.pointers?.has(event.pointerId)) Plan.pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+            const vp = document.getElementById('plan-viewport');
+            if (Plan.pinch) {
+                if (Plan.pointers.size < 2) return;
+                const [a, b] = [...Plan.pointers.values()];
+                const d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+                const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+                setPlanZoom(Plan.pinch.z * d / Plan.pinch.d, mx, my);
+                vp.scrollLeft -= mx - Plan.pinch.mx;
+                vp.scrollTop -= my - Plan.pinch.my;
+                Plan.pinch.mx = mx; Plan.pinch.my = my;
+                return;
+            }
+            if (Plan.pan) {
+                vp.scrollLeft = Plan.pan.sl - (event.clientX - Plan.pan.x);
+                vp.scrollTop = Plan.pan.st - (event.clientY - Plan.pan.y);
+                return;
+            }
+            onPlanPointerMove(event);
+        }
+
+        function onPlanStageUp(event) {
+            Plan.pointers?.delete(event.pointerId);
+            if (Plan.pinch) {
+                if (!Plan.pointers || Plan.pointers.size === 0) Plan.pinch = null;   // 손가락을 다 뗄 때까지 다른 동작 안 함
+                return;
+            }
+            if (Plan.pan) {
+                Plan.pan = null;
+                document.getElementById('plan-stage').style.cursor = Plan.eraser ? 'crosshair' : '';
+                return;
+            }
+            onPlanPointerUp(event);
+        }
+
+        function onPlanWheel(event) {
+            if (!Plan.src || !(event.ctrlKey || event.metaKey)) return;   // 그냥 휠은 화면 스크롤
+            event.preventDefault();
+            setPlanZoom((Plan.zoom || 1) * Math.exp(-event.deltaY * 0.0025), event.clientX, event.clientY);
         }
 
         // ---------- 자르기 상자 ----------
@@ -3591,10 +3839,11 @@
                 box.appendChild(h);
             });
             const stage = document.getElementById('plan-stage');
-            stage.addEventListener('pointerdown', onPlanPointerDown);
-            stage.addEventListener('pointermove', onPlanPointerMove);
-            stage.addEventListener('pointerup', onPlanPointerUp);
-            stage.addEventListener('pointercancel', onPlanPointerUp);
+            stage.addEventListener('pointerdown', onPlanStageDown);
+            stage.addEventListener('pointermove', onPlanStageMove);
+            stage.addEventListener('pointerup', onPlanStageUp);
+            stage.addEventListener('pointercancel', onPlanStageUp);
+            document.getElementById('plan-viewport').addEventListener('wheel', onPlanWheel, { passive: false });
         }
 
         function planPointToSrc(event) {
