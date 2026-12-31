@@ -5257,6 +5257,12 @@
             };
         }
 
+        // 위치 ID 앞 세 자리 역번호 (없으면 맨 뒤로)
+        function placeCodeNum(id) {
+            const m = /^(\d{3})/.exec(id || '');
+            return m ? Number(m[1]) : 9999;
+        }
+
         function placeMatchesFilter(id, f) {
             const p = AppState.parsedData[id];
             if (f.line && lineOfId(id) !== f.line) return false;
@@ -5284,7 +5290,14 @@
             }
             const line = lineSel?.value || '';
             const current = select.value;
-            const stations = [...new Set(entries.filter(([id]) => !line || lineOfId(id) === line).map(([, p]) => p.station).filter(Boolean))];
+            // 역번호(위치 ID 앞 세 자리) 순서. 데이터에 들어간 순서와 상관없이 노선 순서대로 보이게
+            const minCode = new Map();
+            entries.forEach(([id, p]) => {
+                if (!p.station || (line && lineOfId(id) !== line)) return;
+                const code = placeCodeNum(id);
+                if (!minCode.has(p.station) || code < minCode.get(p.station)) minCode.set(p.station, code);
+            });
+            const stations = [...minCode.keys()].sort((a, b) => minCode.get(a) - minCode.get(b));
             select.innerHTML = `<option value="">${line ? `${line}호선 전체 역` : '전체 역'}</option>` + stations.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
             select.value = stations.includes(current) ? current : '';
         }
@@ -5305,7 +5318,9 @@
             const words = document.getElementById('place-search').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
             const filter = parsePlaceFilter();
             const unmappedOnly = document.getElementById('place-unmapped-only').checked;
-            return Object.keys(AppState.parsedData).filter(id => {
+            // 역번호 순으로 (같은 역 안에서는 데이터 순서 그대로)
+            return Object.keys(AppState.parsedData).map((id, i) => [id, i])
+                .sort((a, b) => placeCodeNum(a[0]) - placeCodeNum(b[0]) || a[1] - b[1]).map(([id]) => id).filter(id => {
                 const p = AppState.parsedData[id];
                 if (!placeMatchesFilter(id, filter)) return false;
                 if (unmappedOnly && AppState.coordinates[id]) return false;
