@@ -1173,10 +1173,15 @@
                             <input id="place-search" type="search" placeholder="검색 (예: 가정 ES 3, 1번 출구)" oninput="renderPlaceList()"
                                 class="w-full min-h-[40px] pl-8 pr-3 bg-slate-50 border border-slate-300 text-xs text-slate-800 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                         </div>
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <label for="place-line-filter" class="sr-only">호선 필터</label>
+                            <select id="place-line-filter" onchange="onPlaceLineFilterChange()"
+                                class="w-[64px] shrink-0 min-h-[36px] bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl px-1 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <option value="">전체</option>
+                            </select>
                             <label for="place-station-filter" class="sr-only">역 필터</label>
                             <select id="place-station-filter" onchange="onPlaceStationFilterChange()"
-                                class="flex-1 min-h-[36px] bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl px-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                class="flex-1 min-w-0 min-h-[36px] bg-slate-50 border border-slate-300 text-slate-800 text-xs font-semibold rounded-xl px-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
                                 <option value="">전체 역</option>
                             </select>
                             <label class="flex items-center gap-1 text-[11px] font-semibold text-slate-600 whitespace-nowrap cursor-pointer">
@@ -4945,6 +4950,8 @@
             document.getElementById('place-search').value = '';
             const f = document.getElementById('place-station-filter');
             if (f) f.value = '';
+            const lf = document.getElementById('place-line-filter');
+            if (lf) { lf.value = ''; renderPlaceStationFilter(); }
             renderPlaceList();
             selectActiveMapperItem(id);
             document.getElementById('pf-id')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -5242,12 +5249,49 @@
             }
         }
 
+        // 장소 목록 필터: 호선(위치 ID 첫 자리) → 역명. 환승역은 호선을 고르면 그 호선 코드만 보임
+        function parsePlaceFilter() {
+            return {
+                line: document.getElementById('place-line-filter')?.value || '',
+                station: document.getElementById('place-station-filter').value
+            };
+        }
+
+        function placeMatchesFilter(id, f) {
+            const p = AppState.parsedData[id];
+            if (f.line && lineOfId(id) !== f.line) return false;
+            return !f.station || p.station === f.station;
+        }
+
+        // 이 장소가 보이도록 필터를 맞춤 (다른 호선을 보고 있었으면 그 장소의 호선으로)
+        function setPlaceFilterFor(id) {
+            const p = AppState.parsedData[id];
+            const lineSel = document.getElementById('place-line-filter');
+            if (lineSel && lineSel.value && lineSel.value !== lineOfId(id)) lineSel.value = lineOfId(id);
+            renderPlaceStationFilter();
+            document.getElementById('place-station-filter').value = p?.station || '';
+        }
+
         function renderPlaceStationFilter() {
+            const lineSel = document.getElementById('place-line-filter');
             const select = document.getElementById('place-station-filter');
+            const entries = Object.entries(AppState.parsedData);
+            if (lineSel) {
+                const lines = [...new Set(entries.map(([id]) => lineOfId(id)))].filter(l => l !== '?').sort();
+                const curLine = lineSel.value;
+                lineSel.innerHTML = '<option value="">전체</option>' + lines.map(l => `<option value="${l}">${l}호선</option>`).join('');
+                lineSel.value = lines.includes(curLine) ? curLine : '';
+            }
+            const line = lineSel?.value || '';
             const current = select.value;
-            const stations = [...new Set(Object.values(AppState.parsedData).map(p => p.station).filter(Boolean))];
-            select.innerHTML = '<option value="">전체 역</option>' + stations.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
-            if (stations.includes(current)) select.value = current;
+            const stations = [...new Set(entries.filter(([id]) => !line || lineOfId(id) === line).map(([, p]) => p.station).filter(Boolean))];
+            select.innerHTML = `<option value="">${line ? `${line}호선 전체 역` : '전체 역'}</option>` + stations.map(st => `<option value="${escapeHtml(st)}">${escapeHtml(st)}</option>`).join('');
+            select.value = stations.includes(current) ? current : '';
+        }
+
+        function onPlaceLineFilterChange() {
+            renderPlaceStationFilter();
+            onPlaceStationFilterChange();
         }
 
         // 역명·도면 파일 자동완성 후보
@@ -5259,11 +5303,11 @@
 
         function getVisiblePlaceIds() {
             const words = document.getElementById('place-search').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-            const station = document.getElementById('place-station-filter').value;
+            const filter = parsePlaceFilter();
             const unmappedOnly = document.getElementById('place-unmapped-only').checked;
             return Object.keys(AppState.parsedData).filter(id => {
                 const p = AppState.parsedData[id];
-                if (station && p.station !== station) return false;
+                if (!placeMatchesFilter(id, filter)) return false;
                 if (unmappedOnly && AppState.coordinates[id]) return false;
                 const hay = `${id} ${p.title} ${p.station}`.toLowerCase();
                 return words.every(w => hay.includes(w));
@@ -5312,10 +5356,10 @@
 
         // 역 필터를 바꾸면 그 역의 첫 장소를 선택해 편집 폼·도면·[새 장소 추가]가 모두 같은 역을 가리키게 한다
         function onPlaceStationFilterChange() {
-            const station = document.getElementById('place-station-filter').value;
-            const activeStation = AppState.parsedData[AppState.converterActiveId]?.station;
-            if (station && activeStation !== station) {
-                const first = Object.keys(AppState.parsedData).find(id => AppState.parsedData[id].station === station);
+            const filter = parsePlaceFilter();
+            const activeId = AppState.converterActiveId;
+            if ((filter.station || filter.line) && !(activeId && AppState.parsedData[activeId] && placeMatchesFilter(activeId, filter))) {
+                const first = Object.keys(AppState.parsedData).find(id => placeMatchesFilter(id, filter));
                 if (first) { selectActiveMapperItem(first); return; }
             }
             renderPlaceList();
@@ -5518,10 +5562,10 @@
         // (역 필터를 바꿨는데 다른 역 장소가 선택돼 있으면 필터를 따른다)
         function getNewPlaceReferenceId() {
             const activeId = AppState.converterActiveId;
-            const filterStation = document.getElementById('place-station-filter').value;
+            const filter = parsePlaceFilter();
             const activeStation = AppState.parsedData[activeId]?.station;
-            if (activeId && activeStation && (!filterStation || activeStation === filterStation)) return activeId;
-            return Object.keys(AppState.parsedData).find(id => AppState.parsedData[id].station && (!filterStation || AppState.parsedData[id].station === filterStation)) || '';
+            if (activeId && activeStation && placeMatchesFilter(activeId, filter)) return activeId;
+            return Object.keys(AppState.parsedData).find(id => AppState.parsedData[id].station && placeMatchesFilter(id, filter)) || '';
         }
 
         function setPlaceNewMenu(open) {
@@ -5587,7 +5631,7 @@
             document.getElementById('place-search').value = '';
             document.getElementById('place-unmapped-only').checked = false;
             commitPlaceEdit();
-            document.getElementById('place-station-filter').value = item.station || '';
+            setPlaceFilterFor(newId);
             selectActiveMapperItem(newId);
 
             const newIdNote = singleIdWarning(newId);
@@ -5684,7 +5728,7 @@
             document.getElementById('place-search').value = '';
             document.getElementById('place-unmapped-only').checked = false;
             commitPlaceEdit();
-            document.getElementById('place-station-filter').value = item.station;
+            setPlaceFilterFor(newId);
             selectActiveMapperItem(newId);
             setPlaceFormMessage(`${newId} (${title})를 만들었습니다. 도면에서 ${info.label} 위치를 클릭하세요. 필요하면 위치명에 '2번 출구 쪽'처럼 설명을 덧붙이세요.`, 'warn');
         }
