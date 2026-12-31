@@ -794,55 +794,91 @@ const placeData = {
         "station": "검바위역",
         "title": "검바위역 지상 2층 대합실",
         "phone": "032-451-4308",
-        "image_name": "208.jpg"
+        "image_name": "208.jpg",
+        "x_percent": 70.86,
+        "y_percent": 48.21,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "208ES001": {
         "station": "검바위역",
         "title": "검바위역 (4번 출구) 지상 1층",
         "phone": "032-451-4308",
-        "image_name": "208.jpg"
+        "image_name": "208.jpg",
+        "x_percent": 82.86,
+        "y_percent": 58.21,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "208ES002": {
         "station": "검바위역",
         "title": "검바위역 (4번 출구 )지상 2층",
         "phone": "032-451-4308",
-        "image_name": "208.jpg"
+        "image_name": "208.jpg",
+        "x_percent": 68.51,
+        "y_percent": 37.35,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "208ES003": {
         "station": "검바위역",
         "title": "검바위역 (상선승강장 방향) 지상 2층 대합실",
         "phone": "032-451-4308",
-        "image_name": "208.jpg"
+        "image_name": "208.jpg",
+        "x_percent": 56.62,
+        "y_percent": 54.24,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "208ES004": {
         "station": "검바위역",
         "title": "검바위역 (대합실 방향) 지상 3층 상선 승강장",
         "phone": "032-451-4308",
-        "image_name": "208.jpg"
+        "image_name": "208.jpg",
+        "x_percent": 73.46,
+        "y_percent": 20.97,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "208ES005": {
         "station": "검바위역",
         "title": "검바위역 (하선승강장 방향) 지상 2층 대합실",
         "phone": "032-451-4308",
-        "image_name": "208.jpg"
+        "image_name": "208.jpg",
+        "x_percent": 49.69,
+        "y_percent": 46.49,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "208ES006": {
         "station": "검바위역",
         "title": "검바위역 (대합실 방향) 지상 3층 하선 승강장",
         "phone": "032-451-4308",
-        "image_name": "208.jpg"
+        "image_name": "208.jpg",
+        "x_percent": 67.51,
+        "y_percent": 14.42,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "208STAIR001": {
         "station": "검바위역",
         "title": "검바위역 외부 출구 1번 및 2번 합류 지점",
         "phone": "032-451-4308",
-        "image_name": "208.jpg"
+        "image_name": "208.jpg",
+        "x_percent": 73.08,
+        "y_percent": 53.55,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "208STAIR002": {
         "station": "검바위역",
         "title": "검바위역 외부 출구 3번",
         "phone": "032-451-4308",
-        "image_name": "208.jpg"
+        "image_name": "208.jpg",
+        "x_percent": 58.73,
+        "y_percent": 40.28,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "209TOILET": {
         "station": "아시아드경기장역",
@@ -1448,271 +1484,451 @@ const placeData = {
         "station": "석남역",
         "title": "석남역 지하 1층 대합실 게이트 밖",
         "phone": "032-451-4313",
-        "image_name": "213.jpg"
+        "image_name": "213.jpg",
+        "x_percent": 76.92,
+        "y_percent": 41.09,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "213ES001": {
         "station": "석남역",
         "title": "석남역 (지하2층) 상선승강장",
         "phone": "032-451-4313",
-        "image_name": "213.jpg"
+        "image_name": "213.jpg",
+        "x_percent": 34.72,
+        "y_percent": 87.88,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "213ES002": {
         "station": "석남역",
         "title": "석남역 (지하1층) 대합실",
         "phone": "032-451-4313",
-        "image_name": "213.jpg"
+        "image_name": "213.jpg",
+        "x_percent": 49.94,
+        "y_percent": 46.35,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "213ES003": {
         "station": "석남역",
         "title": "석남역 (지하2층) 하선승강장",
         "phone": "032-451-4313",
-        "image_name": "213.jpg"
+        "image_name": "213.jpg",
+        "x_percent": 31.25,
+        "y_percent": 76.04,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "213ES004": {
         "station": "석남역",
         "title": "석남역 (지하1층) 대합실",
         "phone": "032-451-4313",
-        "image_name": "213.jpg"
+        "image_name": "213.jpg",
+        "x_percent": 43.87,
+        "y_percent": 40.33,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "213STAIR001": {
         "station": "석남역",
         "title": "석남역 1번 출구 <-> 지하1층 대합실",
         "phone": "032-451-4313",
-        "image_name": "213.jpg"
+        "image_name": "213.jpg",
+        "x_percent": 79.64,
+        "y_percent": 45.78,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "213STAIR002": {
         "station": "석남역",
         "title": "석남역 2번 출구 <-> 지하1층 대합실",
         "phone": "032-451-4313",
-        "image_name": "213.jpg"
+        "image_name": "213.jpg",
+        "x_percent": 60.21,
+        "y_percent": 35.82,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "213STAIR003": {
         "station": "석남역",
         "title": "석남역 지하 1층 대합실 <-> 지하2층 상선승강장",
         "phone": "032-451-4313",
-        "image_name": "213.jpg"
+        "image_name": "213.jpg",
+        "x_percent": 69,
+        "y_percent": 77.73,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "213STAIR004": {
         "station": "석남역",
         "title": "석남역 지하 1층 대합실 <-> 지하2층 하선승강장",
         "phone": "032-451-4313",
-        "image_name": "213.jpg"
+        "image_name": "213.jpg",
+        "x_percent": 62.07,
+        "y_percent": 68.15,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "214TOILET": {
         "station": "서부여성회관역",
         "title": "서부여성회관역 지하 1층 대합실 게이트 밖",
         "phone": "032-451-4314",
-        "image_name": "214.jpg"
+        "image_name": "214.jpg",
+        "x_percent": 24.24,
+        "y_percent": 33.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "214ES001": {
         "station": "서부여성회관역",
         "title": "서부여성회관역 (지하2층) 상선승강장",
         "phone": "032-451-4314",
-        "image_name": "214.jpg"
+        "image_name": "214.jpg",
+        "x_percent": 70.66,
+        "y_percent": 72.77,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "214ES002": {
         "station": "서부여성회관역",
         "title": "서부여성회관역 (지하1층) 대합실",
         "phone": "032-451-4314",
-        "image_name": "214.jpg"
+        "image_name": "214.jpg",
+        "x_percent": 56.06,
+        "y_percent": 39.61,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "214ES003": {
         "station": "서부여성회관역",
         "title": "서부여성회관역 (지하2층) 하선승강장",
         "phone": "032-451-4314",
-        "image_name": "214.jpg"
+        "image_name": "214.jpg",
+        "x_percent": 63.5,
+        "y_percent": 82.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "214ES004": {
         "station": "서부여성회관역",
         "title": "서부여성회관역 (지하1층) 대합실",
         "phone": "032-451-4314",
-        "image_name": "214.jpg"
+        "image_name": "214.jpg",
+        "x_percent": 46.72,
+        "y_percent": 45.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "214STAIR001": {
         "station": "서부여성회관역",
         "title": "서부여성회관역 1번 출구 <-> 지하1층 대합실",
         "phone": "032-451-4314",
-        "image_name": "214.jpg"
+        "image_name": "214.jpg",
+        "x_percent": 35.77,
+        "y_percent": 33.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "214STAIR002": {
         "station": "서부여성회관역",
         "title": "서부여성회관역 2번 출구 <-> 지하1층 대합실",
         "phone": "032-451-4314",
-        "image_name": "214.jpg"
+        "image_name": "214.jpg",
+        "x_percent": 16.65,
+        "y_percent": 44.27,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "214STAIR003": {
         "station": "서부여성회관역",
         "title": "서부여성회관역 지하 1층 대합실 <-> 지하2층 상선승강장",
         "phone": "032-451-4314",
-        "image_name": "214.jpg"
+        "image_name": "214.jpg",
+        "x_percent": 34.17,
+        "y_percent": 62.11,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "214STAIR004": {
         "station": "서부여성회관역",
         "title": "서부여성회관역 지하 1층 대합실 <-> 지하2층 하선승강장",
         "phone": "032-451-4314",
-        "image_name": "214.jpg"
+        "image_name": "214.jpg",
+        "x_percent": 23.95,
+        "y_percent": 70.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215TOILET": {
         "station": "인천가좌역",
         "title": "인천가좌역 지하 1층 대합실 게이트 밖",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 62.32,
+        "y_percent": 39,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215ES001": {
         "station": "인천가좌역",
         "title": "인천가좌역 (지하3층) 상선승강장",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 46.23,
+        "y_percent": 84.57,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215ES002": {
         "station": "인천가좌역",
         "title": "인천가좌역 (지하2층) 대합실",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 55.76,
+        "y_percent": 60.7,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215ES003": {
         "station": "인천가좌역",
         "title": "인천가좌역 (지하3층) 하선승강장",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 41.28,
+        "y_percent": 79.56,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215ES004": {
         "station": "인천가좌역",
         "title": "인천가좌역 (지하2층) 대합실",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 51.05,
+        "y_percent": 56.36,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215ES005": {
         "station": "인천가좌역",
         "title": "인천가좌역 (지하2층) 대합실",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 55.76,
+        "y_percent": 58.2,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215ES006": {
         "station": "인천가좌역",
-        "title": "인천가좌역 시안 03. 12p가 잘못됨 : (지하층)대합실 되어 있음  1이 빠짐",
+        "title": "인천가좌역 (지하 1층) 대합실",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 65.78,
+        "y_percent": 34.49,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215STAIR001": {
         "station": "인천가좌역",
         "title": "인천가좌역 1번 출구 계단",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 80.76,
+        "y_percent": 37.33,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215STAIR002": {
         "station": "인천가좌역",
         "title": "인천가좌역 2번 출구 계단",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 66.65,
+        "y_percent": 29.32,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215STAIR003": {
         "station": "인천가좌역",
         "title": "인천가좌역 지하1층 대합실 <-> 지하2층 대합실",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 63.43,
+        "y_percent": 33.49,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215STAIR004": {
         "station": "인천가좌역",
         "title": "인천가좌역 지하2층 대합실 <-> 지하3층 상선승강장",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 69.99,
+        "y_percent": 77.39,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "215STAIR005": {
         "station": "인천가좌역",
         "title": "인천가좌역 지하2층 대합실 <-> 지하3층 하선승강장",
         "phone": "032-451-4315",
-        "image_name": "215.jpg"
+        "image_name": "215.jpg",
+        "x_percent": 64.92,
+        "y_percent": 72.05,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216TOILET": {
         "station": "가재울역",
         "title": "가재울역 지하 1층 대합실 게이트 밖",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 64.37,
+        "y_percent": 31.77,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216ES001": {
         "station": "가재울역",
         "title": "가재울역 (지하3층) 상선승강장",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 57.41,
+        "y_percent": 75.27,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216ES002": {
         "station": "가재울역",
         "title": "가재울역 (지하2층) 대합실",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 42.72,
+        "y_percent": 58.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216ES003": {
         "station": "가재울역",
         "title": "가재울역 (지하3층) 하선승강장",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 61.22,
+        "y_percent": 83.11,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216ES004": {
         "station": "가재울역",
         "title": "가재울역 (지하2층) 대합실",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 47.44,
+        "y_percent": 65.11,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216ES005": {
         "station": "가재울역",
         "title": "가재울역 (지하2층) 대합실",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 41.67,
+        "y_percent": 62.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216ES006": {
         "station": "가재울역",
         "title": "가재울역 (지하1층) 대합실",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 56.1,
+        "y_percent": 36.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216ES007": {
         "station": "가재울역",
         "title": "가재울역 (지하1층) 대합실",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 66.86,
+        "y_percent": 32.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216ES008": {
         "station": "가재울역",
         "title": "가재울역 (지상층) 외부출입구 2번 진입",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 85.1,
+        "y_percent": 11.77,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216STAIR001": {
         "station": "가재울역",
         "title": "가재울역 1번 출구 계단",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 56.5,
+        "y_percent": 33.27,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216STAIR002": {
         "station": "가재울역",
         "title": "가재울역 3번 출구 계단",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 80.37,
+        "y_percent": 38.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216STAIR003": {
         "station": "가재울역",
         "title": "가재울역 4번 출구 계단",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 68.83,
+        "y_percent": 40.11,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216STAIR004": {
         "station": "가재울역",
         "title": "가재울역 지하1층 대합실 <-> 지하 2층 대합실",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 55.05,
+        "y_percent": 39.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216STAIR005": {
         "station": "가재울역",
         "title": "가재울역 지하2층 대합실 <-> 지하 3층 상선승강장",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 30.78,
+        "y_percent": 81.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "216STAIR006": {
         "station": "가재울역",
         "title": "가재울역 지하2층 대합실 <-> 지하 3층 하선승강장",
         "phone": "032-451-4316",
-        "image_name": "216.jpg"
+        "image_name": "216.jpg",
+        "x_percent": 32.88,
+        "y_percent": 90.61,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "217TOILET": {
         "station": "주안국가산단역",
