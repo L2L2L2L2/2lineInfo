@@ -2624,127 +2624,211 @@ const placeData = {
         "station": "인천시청역",
         "title": "인천시청역 1호선 상선승강장 -> 환승홀",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 56.99,
+        "y_percent": 83.69,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221STAIR004": {
         "station": "인천시청역",
         "title": "인천시청역 1호선 하선승강장 -> 환승홀",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 49.55,
+        "y_percent": 83.69,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221STAIR005": {
         "station": "인천시청역",
         "title": "인천시청역 환승홀 -> 상선승강장",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 53.02,
+        "y_percent": 73.54,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221STAIR006": {
         "station": "인천시청역",
         "title": "인천시청역 환승홀 -> 하선승강장",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 47.82,
+        "y_percent": 69.65,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221STAIR007": {
         "station": "인천시청역",
         "title": "인천시청역 상선승강장 -> (지하1층)대합실",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221_1.jpg",
+        "x_percent": 71.24,
+        "y_percent": 52.81,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221STAIR008": {
         "station": "인천시청역",
         "title": "인천시청역 하선승강장 ->  (지하1층)대합실",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 25.39,
+        "y_percent": 44.37,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221STAIR009": {
         "station": "인천시청역",
         "title": "인천시청역 오디세이 광장 -> 대합실 방향",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 46.33,
+        "y_percent": 40.91,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222TOILET": {
         "station": "석천사거리역",
         "title": "석천사거리역 (지하1층) 1번 출구 방향",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 61.62,
+        "y_percent": 41.56,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222STAIR001": {
         "station": "석천사거리역",
         "title": "석천사거리역 4번 출구 계단",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 75.36,
+        "y_percent": 49.06,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222STAIR002": {
         "station": "석천사거리역",
         "title": "석천사거리역 3번 출구 계단",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 78.49,
+        "y_percent": 47.4,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222STAIR003": {
         "station": "석천사거리역",
         "title": "석천사거리역 상선승강장 → 대합실",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 67.61,
+        "y_percent": 69.06,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222STAIR004": {
         "station": "석천사거리역",
         "title": "석천사거리역 하선승강장 → 대합실",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 72.37,
+        "y_percent": 75.06,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222ES001": {
         "station": "석천사거리역",
         "title": "석천사거리역 (지하1층) 1번 출구 방향",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 65.02,
+        "y_percent": 38.73,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222ES002": {
         "station": "석천사거리역",
         "title": "석천사거리역 (지상1층) 1번 출구 방향",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 50.19,
+        "y_percent": 10.73,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222ES003": {
         "station": "석천사거리역",
         "title": "석천사거리역 (지하1층) 2번 출구 방향",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 68.02,
+        "y_percent": 39.56,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222ES004": {
         "station": "석천사거리역",
         "title": "석천사거리역 (지상1층) 3번 출구 방향",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 93.46,
+        "y_percent": 12.4,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222ES005": {
         "station": "석천사거리역",
         "title": "석천사거리역 (지하1층) 3번 출구 방향",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 78.49,
+        "y_percent": 47.73,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222ES006": {
         "station": "석천사거리역",
         "title": "석천사거리역 (지하1층) 상선승강장 방향",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 56.04,
+        "y_percent": 44.56,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222ES007": {
         "station": "석천사거리역",
         "title": "석천사거리역 (지하2층) 상선승강장",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 43.79,
+        "y_percent": 75.9,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222ES008": {
         "station": "석천사거리역",
         "title": "석천사거리역 (지하1층) 하선승강장 방향",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 59.85,
+        "y_percent": 49.9,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "222ES009": {
         "station": "석천사거리역",
         "title": "석천사거리역 (지하2층) 하선승강장",
         "phone": "032-451-4322",
-        "image_name": "222.jpg"
+        "image_name": "222.jpg",
+        "x_percent": 47.33,
+        "y_percent": 82.07,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "223TOILET001": {
         "station": "모래내시장역",
