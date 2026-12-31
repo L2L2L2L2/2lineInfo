@@ -14,271 +14,451 @@ const placeData = {
         "station": "검단오류역",
         "title": "검단오류역 지상 2층 대합실 게이트 밖",
         "phone": "032-451-4301",
-        "image_name": "201.jpg"
+        "image_name": "201.jpg",
+        "x_percent": 33.21,
+        "y_percent": 58.61,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "201ES001": {
         "station": "검단오류역",
         "title": "검단오류역 지상 1층 2번 출구",
         "phone": "032-451-4301",
-        "image_name": "201.jpg"
+        "image_name": "201.jpg",
+        "x_percent": 24.62,
+        "y_percent": 93.27,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "201ES002": {
         "station": "검단오류역",
         "title": "검단오류역 지상 2층 2번 출구 방향",
         "phone": "032-451-4301",
-        "image_name": "201.jpg"
+        "image_name": "201.jpg",
+        "x_percent": 46.18,
+        "y_percent": 58.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "201ES003": {
         "station": "검단오류역",
         "title": "검단오류역 지상 2층 상선",
         "phone": "032-451-4301",
-        "image_name": "201.jpg"
+        "image_name": "201.jpg",
+        "x_percent": 62.58,
+        "y_percent": 49.77,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "201ES004": {
         "station": "검단오류역",
         "title": "검단오류역 지상 3층 상선",
         "phone": "032-451-4301",
-        "image_name": "201.jpg"
+        "image_name": "201.jpg",
+        "x_percent": 45.24,
+        "y_percent": 25.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "201ES005": {
         "station": "검단오류역",
         "title": "검단오류역 지상 2층 하선",
         "phone": "032-451-4301",
-        "image_name": "201.jpg"
+        "image_name": "201.jpg",
+        "x_percent": 53.05,
+        "y_percent": 41.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "201ES006": {
         "station": "검단오류역",
         "title": "검단오류역 지상 3층 하선",
         "phone": "032-451-4301",
-        "image_name": "201.jpg"
+        "image_name": "201.jpg",
+        "x_percent": 38.05,
+        "y_percent": 18.1,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "201STAIR001": {
         "station": "검단오류역",
         "title": "검단오류역 지상 2층 대합실 -> 1번 출구",
         "phone": "032-451-4301",
-        "image_name": "201.jpg"
+        "image_name": "201.jpg",
+        "x_percent": 56.48,
+        "y_percent": 55.77,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "201STAIR002": {
         "station": "검단오류역",
         "title": "검단오류역 지상 2층 대합실 -> 상선 승강장",
         "phone": "032-451-4301",
-        "image_name": "201.jpg"
+        "image_name": "201.jpg",
+        "x_percent": 82.41,
+        "y_percent": 18.1,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "201STAIR003": {
         "station": "검단오류역",
         "title": "검단오류역 지상 2층 대합실 -> 하선 승강장",
         "phone": "032-451-4301",
-        "image_name": "201.jpg"
+        "image_name": "201.jpg",
+        "x_percent": 73.35,
+        "y_percent": 11.6,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "202TOILET": {
         "station": "왕길역",
         "title": "왕길역 (지상 2층) 대합실",
         "phone": "032-451-4302",
-        "image_name": "202.jpg"
+        "image_name": "202.jpg",
+        "x_percent": 81.95,
+        "y_percent": 58.77,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "202ES001": {
         "station": "왕길역",
         "title": "왕길역 (지상 2층) 1번 출구 방향",
         "phone": "032-451-4302",
-        "image_name": "202.jpg"
+        "image_name": "202.jpg",
+        "x_percent": 72.7,
+        "y_percent": 62.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "202ES002": {
         "station": "왕길역",
         "title": "왕길역 (지상 1층) 1번 출구",
         "phone": "032-451-4302",
-        "image_name": "202.jpg"
+        "image_name": "202.jpg",
+        "x_percent": 91.72,
+        "y_percent": 93.77,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "202ES003": {
         "station": "왕길역",
         "title": "왕길역 (지상 3층) 검단오류 방면 승강장 방향",
         "phone": "032-451-4302",
-        "image_name": "202.jpg"
+        "image_name": "202.jpg",
+        "x_percent": 74.76,
+        "y_percent": 32.61,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "202ES004": {
         "station": "왕길역",
         "title": "왕길역 (지상 2층) 대합실",
         "phone": "032-451-4302",
-        "image_name": "202.jpg"
+        "image_name": "202.jpg",
+        "x_percent": 59.34,
+        "y_percent": 52.77,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "202ES005": {
         "station": "왕길역",
         "title": "왕길역 (지상 3층) 운연 방면 승강장 방향",
         "phone": "032-451-4302",
-        "image_name": "202.jpg"
+        "image_name": "202.jpg",
+        "x_percent": 82.98,
+        "y_percent": 25.1,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "202ES006": {
         "station": "왕길역",
         "title": "왕길역 (지상 2층) 대합실",
         "phone": "032-451-4302",
-        "image_name": "202.jpg"
+        "image_name": "202.jpg",
+        "x_percent": 67.91,
+        "y_percent": 45.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "202STAIR001": {
         "station": "왕길역",
         "title": "왕길역 (지상 2층) 2번 출구",
         "phone": "032-451-4302",
-        "image_name": "202.jpg"
+        "image_name": "202.jpg",
+        "x_percent": 63.45,
+        "y_percent": 59.11,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "202STAIR002": {
         "station": "왕길역",
         "title": "왕길역 검단오류 방면 승강장 <-> 대합실 방향",
         "phone": "032-451-4302",
-        "image_name": "202.jpg"
+        "image_name": "202.jpg",
+        "x_percent": 38.44,
+        "y_percent": 21.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "202STAIR003": {
         "station": "왕길역",
         "title": "왕길역 운연 방면 승강장 <-> 대합실 방향",
         "phone": "032-451-4302",
-        "image_name": "202.jpg"
+        "image_name": "202.jpg",
+        "x_percent": 49.75,
+        "y_percent": 14.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "203TOILET": {
         "station": "검단사거리역",
         "title": "검단사거리역 지하 1층 1번출구 측",
         "phone": "032-451-4303",
-        "image_name": "203.jpg"
+        "image_name": "203.jpg",
+        "x_percent": 23.08,
+        "y_percent": 43.46,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "203ES001": {
         "station": "검단사거리역",
         "title": "검단사거리역 지하 1층 상선승강장측 대합실",
         "phone": "032-451-4303",
-        "image_name": "203.jpg"
+        "image_name": "203.jpg",
+        "x_percent": 61.7,
+        "y_percent": 47.13,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "203ES002": {
         "station": "검단사거리역",
         "title": "검단사거리역 지하 2층 상선승강장",
         "phone": "032-451-4303",
-        "image_name": "203.jpg"
+        "image_name": "203.jpg",
+        "x_percent": 74.82,
+        "y_percent": 78.65,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "203ES003": {
         "station": "검단사거리역",
         "title": "검단사거리역 지하 1층 하선승강장측 대합실",
         "phone": "032-451-4303",
-        "image_name": "203.jpg"
+        "image_name": "203.jpg",
+        "x_percent": 65.9,
+        "y_percent": 40.63,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "203ES004": {
         "station": "검단사거리역",
         "title": "검단사거리역 지하 2층 하선승강장",
         "phone": "032-451-4303",
-        "image_name": "203.jpg"
+        "image_name": "203.jpg",
+        "x_percent": 78.4,
+        "y_percent": 68.81,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "203ES005": {
         "station": "검단사거리역",
         "title": "검단사거리역 지하 1층 1번출구 방향",
         "phone": "032-451-4303",
-        "image_name": "203.jpg"
+        "image_name": "203.jpg",
+        "x_percent": 24.07,
+        "y_percent": 40.96,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "203STAIR001": {
         "station": "검단사거리역",
         "title": "검단사거리역 지하 2층 상선승강장",
         "phone": "032-451-4303",
-        "image_name": "203.jpg"
+        "image_name": "203.jpg",
+        "x_percent": 60.09,
+        "y_percent": 74.82,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "203STAIR002": {
         "station": "검단사거리역",
         "title": "검단사거리역 지하 2층 하선승강장",
         "phone": "032-451-4303",
-        "image_name": "203.jpg"
+        "image_name": "203.jpg",
+        "x_percent": 64.91,
+        "y_percent": 65.64,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "203STAIR003": {
         "station": "검단사거리역",
         "title": "검단사거리역 지하 1층 1번출구 방향",
         "phone": "032-451-4303",
-        "image_name": "203.jpg"
+        "image_name": "203.jpg",
+        "x_percent": 21.1,
+        "y_percent": 41.46,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "203STAIR004": {
         "station": "검단사거리역",
         "title": "검단사거리역 지하 1층 2번출구 방향",
         "phone": "032-451-4303",
-        "image_name": "203.jpg"
+        "image_name": "203.jpg",
+        "x_percent": 34.59,
+        "y_percent": 30.96,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "203STAIR005": {
         "station": "검단사거리역",
         "title": "검단사거리역 지하 1층 3번출구 방향",
         "phone": "032-451-4303",
-        "image_name": "203.jpg"
+        "image_name": "203.jpg",
+        "x_percent": 47.46,
+        "y_percent": 34.46,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204TOILET": {
         "station": "마전역",
         "title": "마전역 지하1층 3번 출구 측",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 77.56,
+        "y_percent": 31.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204ES001": {
         "station": "마전역",
         "title": "마전역 (지하1층) 상선승강장 방향",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 54.4,
+        "y_percent": 37.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204ES002": {
         "station": "마전역",
         "title": "마전역 (지하3층) 상선승강장",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 26.49,
+        "y_percent": 90.77,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204ES003": {
         "station": "마전역",
         "title": "마전역 (지하1층) 하선승강장 방향",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 49.23,
+        "y_percent": 32.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204ES004": {
         "station": "마전역",
         "title": "마전역 (지하3층) 하선승강장",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 23.42,
+        "y_percent": 82.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204ES005": {
         "station": "마전역",
         "title": "마전역 (지상1층) 1번 출구 방향",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 43.37,
+        "y_percent": 17.77,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204ES006": {
         "station": "마전역",
         "title": "마전역 (지하1층) 1번 출구 방향",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 64.16,
+        "y_percent": 38.27,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204STAIR001": {
         "station": "마전역",
         "title": "마전역 지하1층 1번 출구 방향",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 64.16,
+        "y_percent": 37.61,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204STAIR002": {
         "station": "마전역",
         "title": "마전역 지하1층 2번 출구 방향",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 60.26,
+        "y_percent": 32.11,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204STAIR003": {
         "station": "마전역",
         "title": "마전역 지하1층 3번 출구 방향",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 82.58,
+        "y_percent": 31.6,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204STAIR004": {
         "station": "마전역",
         "title": "마전역 지하2층 중층",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 49.79,
+        "y_percent": 56.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204STAIR005": {
         "station": "마전역",
         "title": "마전역 지하3층 상선승강장",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 40.72,
+        "y_percent": 88.94,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "204STAIR006": {
         "station": "마전역",
         "title": "마전역 지하3층 하선승강장",
         "phone": "032-451-4304",
-        "image_name": "204.jpg"
+        "image_name": "204.jpg",
+        "x_percent": 37.09,
+        "y_percent": 81.27,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "205STAIR001": {
         "station": "완정역",
         "title": "완정역 3번 출구 ➡ 대합실 방향",
         "phone": "032-451-4305",
-        "image_name": "205.jpg"
+        "image_name": "205.jpg",
+        "x_percent": 71.18,
+        "y_percent": 63.67,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "205STAIR002": {
         "station": "완정역",
@@ -464,91 +644,151 @@ const placeData = {
         "station": "검암역",
         "title": "검암역 (지상 2층) 대합실 게이트 밖, 3번 출구 방향",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 19.49,
+        "y_percent": 54.92,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207ES001": {
         "station": "검암역",
         "title": "검암역 (지상 1층) 2번 출구 방향",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 18.01,
+        "y_percent": 72.28,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207ES002": {
         "station": "검암역",
         "title": "검암역 (지상 2층) 2번 출구 방향",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 28.78,
+        "y_percent": 56.91,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207ES003": {
         "station": "검암역",
         "title": "검암역 (지상 1층) 환승통로",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 55.51,
+        "y_percent": 71.01,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207ES004": {
         "station": "검암역",
         "title": "검암역 (지상 2층) 환승통로",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 44.62,
+        "y_percent": 57.63,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207ES005": {
         "station": "검암역",
         "title": "검암역 (지상 2층) 지상 3층 대합실 방향",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 40.66,
+        "y_percent": 59.8,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207ES006": {
         "station": "검암역",
         "title": "검암역 (지상 3층) 지상 2층 대합실 방향",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 29.15,
+        "y_percent": 38.1,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207ES007": {
         "station": "검암역",
         "title": "검암역 (지상 4층) 지상 3층 대합실 방향",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 27.54,
+        "y_percent": 38.64,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207ES008": {
         "station": "검암역",
         "title": "검암역 (지상 3층) 지상 4층 상선승강장 방향",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 15.66,
+        "y_percent": 20.73,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207ES009": {
         "station": "검암역",
         "title": "검암역 (지상 4층) 지상 3층 대합실 방향",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 29.77,
+        "y_percent": 36.47,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207ES010": {
         "station": "검암역",
         "title": "검암역 (지상 3층) 지상 4층 하선승강장 방향",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 19.99,
+        "y_percent": 18.74,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207STAIR001": {
         "station": "검암역",
         "title": "검암역 (지상 2층) 대합실 ↔ 2번 출구 방향",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 28.4,
+        "y_percent": 57.27,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207STAIR002": {
         "station": "검암역",
         "title": "검암역 지상 2층 대합실 ↔ 지상 3층 대합실",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 41.28,
+        "y_percent": 58.9,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207STAIR003": {
         "station": "검암역",
         "title": "검암역 지상 3층 대합실 ↔ 지상 4층 상선승강장",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 29.39,
+        "y_percent": 39,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "207STAIR004": {
         "station": "검암역",
-        "title": "검암역 지상 3층 대합실 ↔ 지상 4층 상선승강장",
+        "title": "검암역 지상 3층 대합실 ↔ 지상 4층 하선승강장",
         "phone": "032-451-4307",
-        "image_name": "207.jpg"
+        "image_name": "207.jpg",
+        "x_percent": 33.73,
+        "y_percent": 36.83,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "208TOILET": {
         "station": "검바위역",
