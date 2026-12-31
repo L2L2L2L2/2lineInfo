@@ -2354,91 +2354,151 @@ const placeData = {
         "station": "석바위시장역",
         "title": "석바위시장역 지하 1층 대합실",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 70,
+        "y_percent": 31.59,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220TOILET002": {
         "station": "석바위시장역",
         "title": "석바위시장역 지하 0.5층 지하도상가",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 69.25,
+        "y_percent": 19.82,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220ES001": {
         "station": "석바위시장역",
         "title": "석바위시장역 지하 3층 상선승강장 방향",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 45.22,
+        "y_percent": 75.63,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220ES002": {
         "station": "석바위시장역",
         "title": "석바위시장역 지하 1층 상선승강장 방향",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 61.45,
+        "y_percent": 34.8,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220ES003": {
         "station": "석바위시장역",
         "title": "석바위시장역 지하 3층 하선승강장 방향",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 40.38,
+        "y_percent": 70.81,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220ES004": {
         "station": "석바위시장역",
         "title": "석바위시장역 지하 1층 하선승강장 방향",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 55.62,
+        "y_percent": 31.41,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220ES005": {
         "station": "석바위시장역",
         "title": "석바위시장역 지하 1층 지하도상가 방향",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 65.04,
+        "y_percent": 27.49,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220STAIR001": {
         "station": "석바위시장역",
         "title": "석바위시장역 상선승강장 계단",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 33.32,
+        "y_percent": 80.44,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220STAIR002": {
         "station": "석바위시장역",
         "title": "석바위시장역 하선승강장 계단",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 28.61,
+        "y_percent": 75.27,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220STAIR003": {
         "station": "석바위시장역",
         "title": "석바위시장역 1번 출구",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 68.26,
+        "y_percent": 35.69,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220STAIR004": {
         "station": "석바위시장역",
         "title": "석바위시장역 2번 출구",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 57.98,
+        "y_percent": 27.67,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "220STAIR005": {
         "station": "석바위시장역",
         "title": "석바위시장역 지하도상가 방향",
         "phone": "032-451-4320",
-        "image_name": "220.jpg"
+        "image_name": "220.jpg",
+        "x_percent": 71.24,
+        "y_percent": 13.4,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221TOILET": {
         "station": "인천시청역",
         "title": "인천시청역 지하 1층 대합실",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221.jpg",
+        "x_percent": 35.18,
+        "y_percent": 36.77,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES001": {
         "station": "인천시청역",
         "title": "인천시청역 (지하2층) 상선승강장",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221_1.jpg",
+        "x_percent": 61.7,
+        "y_percent": 45.24,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES002": {
         "station": "인천시청역",
         "title": "인천시청역 (지하1층) 상선 승강장 방향",
         "phone": "032-451-4321",
-        "image_name": "221.jpg"
+        "image_name": "221_1.jpg",
+        "x_percent": 65.78,
+        "y_percent": 33.52,
+        "marker_type": "beacon",
+        "marker_color": "red"
     },
     "221ES003": {
         "station": "인천시청역",
