@@ -199,6 +199,7 @@
             #view-notice,
             #qr-preview-layer,
             #gh-modal-overlay,
+            #view-plan,
             #view-qr {
                 display: none !important;
             }
@@ -333,6 +334,11 @@
                     class="px-3.5 sm:px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 flex items-center gap-1.5 transition cursor-pointer">
                     <span class="material-symbols-outlined text-[17px]">qr_code_2</span>
                     <span>5. QR 다운로드·인쇄</span>
+                </button>
+                <button type="button" id="tab-btn-plan" tabindex="-1" onclick="switchView('plan')"
+                    class="px-3.5 sm:px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100/60 flex items-center gap-1.5 transition cursor-pointer">
+                    <span class="material-symbols-outlined text-[17px]">crop</span>
+                    <span>6. 도면 준비</span>
                 </button>
             </div>
         </div>
@@ -824,6 +830,131 @@
                 </div>
             </div>
         </section>
+    </main>
+
+    <!-- [뷰 ⑥] 도면 준비 (자르기·줄이기·올리기) -->
+    <main id="view-plan"
+        class="hidden flex-grow w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-4 sm:py-8 flex flex-col gap-6 relative z-10">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-orange-500 p-5 flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-orange-50 border border-orange-200 flex items-center justify-center text-orange-800 shrink-0">
+                <span class="material-symbols-outlined !text-[24px]" aria-hidden="true">crop</span>
+            </div>
+            <div class="min-w-0">
+                <h2 class="text-base font-extrabold text-slate-900 tracking-tight">도면 준비</h2>
+                <p class="text-xs text-slate-500 font-medium">역 도면(이미지·PDF)에서 필요한 부분만 잘라 휴대폰에 알맞은 크기로 줄인 뒤 받거나 사이트에 바로 올립니다. 사이트에 있는 도면을 다시 자르면 위치 표시도 함께 맞춰 줍니다.</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 왼쪽: 불러오기 + 자르기 -->
+            <section class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col gap-4 min-w-0">
+                <div class="flex flex-col gap-2">
+                    <h3 class="text-sm font-extrabold text-slate-900">① 도면 불러오기</h3>
+                    <label id="plan-drop" for="plan-file"
+                        ondragover="event.preventDefault(); this.classList.add('ring-2','ring-orange-400')"
+                        ondragleave="this.classList.remove('ring-2','ring-orange-400')"
+                        ondrop="onPlanDrop(event)"
+                        class="flex flex-col sm:flex-row items-center justify-center gap-2 min-h-[72px] px-4 py-3 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-orange-50/50 text-center cursor-pointer">
+                        <span class="material-symbols-outlined text-[26px] text-slate-400" aria-hidden="true">upload_file</span>
+                        <span class="text-xs font-bold text-slate-700">이미지(JPG·PNG) 또는 PDF 파일을 여기로 끌어다 놓거나 눌러서 고르세요</span>
+                    </label>
+                    <input id="plan-file" type="file" accept="image/*,application/pdf,.pdf" class="sr-only" onchange="onPlanFile(event)">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="text-[11px] font-bold text-slate-600">또는 사이트에 있는 도면 다시 자르기</span>
+                        <select id="plan-site-image" aria-label="사이트에 있는 도면"
+                            class="min-h-[36px] bg-slate-50 text-slate-900 font-bold text-xs px-2 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"></select>
+                        <button type="button" onclick="loadPlanFromSite()"
+                            class="min-h-[36px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-lg border border-slate-200">불러오기</button>
+                    </div>
+                    <div id="plan-pdf-row" class="hidden flex items-center gap-2">
+                        <label for="plan-pdf-page" class="text-[11px] font-bold text-slate-600">PDF 페이지</label>
+                        <select id="plan-pdf-page" onchange="renderPlanPdfPage(Number(this.value))"
+                            class="min-h-[36px] bg-slate-50 text-slate-900 font-bold text-xs px-2 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"></select>
+                    </div>
+                    <p id="plan-src-info" class="text-[11px] text-slate-500 min-h-[1em]" aria-live="polite"></p>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm font-extrabold text-slate-900">② 남길 부분 고르기</h3>
+                        <div class="flex flex-wrap gap-1.5">
+                            <button type="button" id="plan-btn-auto" onclick="autoPlanCrop()" disabled
+                                class="min-h-[34px] px-3 py-1.5 bg-orange-600 hover:bg-orange-700 disabled:opacity-40 text-white text-[11px] font-black rounded-lg flex items-center gap-1"><span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_fix_high</span>자동 맞춤</button>
+                            <button type="button" id="plan-btn-full" onclick="resetPlanCrop()" disabled
+                                class="min-h-[34px] px-3 py-1.5 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-[11px] font-bold rounded-lg border border-slate-200">전체</button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">상자 안을 끌면 옮기고, 모서리·변의 점을 끌면 크기가 바뀝니다. 상자 밖을 끌면 새로 그립니다. <b>자동 맞춤</b>은 위아래 제목줄·범례 띠와 빈 여백을 찾아 잘라 줍니다.</p>
+                    <div class="flex justify-center rounded-xl bg-slate-100 border border-slate-200 p-2 min-h-[200px] items-center">
+                        <div id="plan-stage" class="relative inline-block max-w-full select-none hidden" style="touch-action: none;">
+                            <canvas id="plan-canvas" class="block max-w-full max-h-[70vh] w-auto h-auto"></canvas>
+                            <!-- 잘라낼 부분을 어둡게 (도면 밖으로 번지지 않게 감쌈) -->
+                            <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+                                <div id="plan-dim" class="absolute" style="box-shadow: 0 0 0 9999px rgba(15,23,42,0.55);"></div>
+                            </div>
+                            <div id="plan-crop" class="absolute border-2 border-orange-500 cursor-move">
+                                <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-orange-600 text-white text-[10px] font-bold tabular-nums whitespace-nowrap" id="plan-crop-size"></span>
+                            </div>
+                        </div>
+                        <p id="plan-empty" class="text-xs text-slate-400 text-center py-10">도면을 불러오면 여기에 나타납니다.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 오른쪽: 크기·저장 -->
+            <section class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col gap-4">
+                <h3 class="text-sm font-extrabold text-slate-900">③ 크기와 저장</h3>
+                <div class="flex flex-col gap-1.5">
+                    <span class="text-[11px] font-bold text-slate-600">가로 크기</span>
+                    <div class="grid grid-cols-2 gap-1.5" role="radiogroup" aria-label="가로 크기">
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]"><input type="radio" name="plan-width" value="1200" onchange="schedulePlanOutput()" class="w-4 h-4 accent-orange-600"> 1200px <span class="font-medium text-slate-500">가벼움</span></label>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]"><input type="radio" name="plan-width" value="1400" checked onchange="schedulePlanOutput()" class="w-4 h-4 accent-orange-600"> 1400px <span class="font-medium text-emerald-700">권장</span></label>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]"><input type="radio" name="plan-width" value="1600" onchange="schedulePlanOutput()" class="w-4 h-4 accent-orange-600"> 1600px <span class="font-medium text-slate-500">글자 작은 도면</span></label>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer min-h-[32px]"><input type="radio" name="plan-width" value="0" onchange="schedulePlanOutput()" class="w-4 h-4 accent-orange-600"> 줄이지 않음</label>
+                    </div>
+                </div>
+                <label class="flex flex-col gap-1 text-[11px] font-bold text-slate-600">화질
+                    <select id="plan-quality" onchange="schedulePlanOutput()"
+                        class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer">
+                        <option value="0.75">보통 (더 가벼움)</option>
+                        <option value="0.82" selected>좋음 (권장)</option>
+                        <option value="0.9">아주 좋음</option>
+                    </select>
+                </label>
+
+                <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-bold text-slate-600">결과 미리보기</span>
+                        <label class="flex items-center gap-1 text-[11px] font-bold text-slate-600 cursor-pointer"><input id="plan-show-markers" type="checkbox" checked onchange="renderPlanMarkers()" class="w-3.5 h-3.5 accent-orange-600"> 위치 표시 겹쳐 보기</label>
+                    </div>
+                    <div class="rounded-xl border border-slate-200 bg-slate-50 p-2 flex items-center justify-center min-h-[120px]">
+                        <div id="plan-out-wrap" class="relative inline-block max-w-full hidden">
+                            <img id="plan-out-preview" alt="자른 도면 미리보기" class="block max-w-full max-h-[320px] w-auto h-auto">
+                            <div id="plan-out-markers" class="absolute inset-0 pointer-events-none"></div>
+                        </div>
+                        <p id="plan-out-empty" class="text-[11px] text-slate-400">아직 없음</p>
+                    </div>
+                    <p id="plan-out-info" class="text-xs font-bold text-slate-800 tabular-nums min-h-[1em]" aria-live="polite"></p>
+                </div>
+
+                <div class="flex flex-col gap-1.5">
+                    <label for="plan-target" class="text-[11px] font-bold text-slate-600">파일 이름 (images/)</label>
+                    <select id="plan-target" onchange="onPlanTargetChange()"
+                        class="min-h-[38px] bg-slate-50 text-slate-900 font-bold text-xs px-2 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500 cursor-pointer"></select>
+                    <input id="plan-new-name" type="text" spellcheck="false" placeholder="예) 213 (역번호) → 213.jpg" oninput="onPlanTargetChange()"
+                        class="min-h-[38px] bg-slate-50 text-slate-900 font-mono font-bold text-xs px-2.5 py-1.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <p id="plan-marker-note" class="text-[11px] leading-relaxed text-slate-600 empty:hidden" aria-live="polite"></p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 mt-auto">
+                    <button type="button" id="plan-btn-download" onclick="downloadPlanImage()" disabled
+                        class="min-h-[44px] px-3 py-2 bg-slate-900 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-xs rounded-xl flex items-center justify-center gap-1.5"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>JPG 받기</button>
+                    <button type="button" id="plan-btn-upload" onclick="uploadPlanImage()" disabled
+                        class="min-h-[44px] px-3 py-2 bg-orange-600 hover:bg-orange-700 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-xs rounded-xl flex items-center justify-center gap-1.5"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">cloud_upload</span>사이트에 올리기</button>
+                </div>
+                <p id="plan-status" class="text-[11px] font-semibold text-slate-600 min-h-[1em]" aria-live="polite"></p>
+            </section>
+        </div>
     </main>
 
 
@@ -1753,7 +1884,8 @@
                 print: document.getElementById('view-print'),
                 data: document.getElementById('view-data'),
                 notice: document.getElementById('view-notice'),
-                qr: document.getElementById('view-qr')
+                qr: document.getElementById('view-qr'),
+                plan: document.getElementById('view-plan')
             };
 
             const btns = {
@@ -1761,7 +1893,8 @@
                 print: document.getElementById('tab-btn-print'),
                 data: document.getElementById('tab-btn-data'),
                 notice: document.getElementById('tab-btn-notice'),
-                qr: document.getElementById('tab-btn-qr')
+                qr: document.getElementById('tab-btn-qr'),
+                plan: document.getElementById('tab-btn-plan')
             };
 
             Object.keys(views).forEach(k => {
@@ -1791,6 +1924,8 @@
                 const first = getVisiblePlaceIds()[0];
                 if (first) selectActiveMapperItem(first);
             }
+
+            if (tabName === 'plan') renderPlanTargets();
 
             if (tabName === 'qr') {
                 renderQrPickers();
@@ -2714,6 +2849,593 @@
             window.addEventListener('afterprint', cleanup);
             document.body.classList.add('batch-printing');
             window.print();
+        }
+
+        // ==========================================
+        // 도면 준비 (자르기·줄이기·올리기)
+        // ==========================================
+        // src: 원본 해상도 캔버스, crop: 원본 픽셀 기준 {x,y,w,h}, fromSite: 사이트 도면을 불러왔으면 그 파일 이름
+        const Plan = { src: null, name: '', fromSite: null, crop: null, pdf: null, blob: null, outW: 0, outH: 0, timer: null, drag: null };
+        const PLAN_MAX_SIDE = 4000;      // 불러올 때 원본 긴 변 최대 (메모리 보호)
+
+        function planImageUsage() {
+            // 도면 파일 이름 → { stations, total, mapped }
+            const data = Object.keys(AppState.parsedData || {}).length ? buildPlaceDataObject() : (typeof placeData !== 'undefined' ? placeData : {});
+            const map = {};
+            Object.values(data).forEach(p => {
+                const n = p.image_name;
+                if (!n) return;
+                const u = map[n] = map[n] || { stations: new Set(), total: 0, mapped: 0 };
+                if (p.station) u.stations.add(p.station);
+                u.total++;
+                if (typeof p.x_percent === 'number') u.mapped++;
+            });
+            return map;
+        }
+
+        function renderPlanTargets() {
+            const usage = planImageUsage();
+            const names = Object.keys(usage).sort();
+            const label = n => `${n} (${[...usage[n].stations].join('·') || '역 없음'}${usage[n].mapped ? `, 위치 ${usage[n].mapped}곳` : ''})`;
+            const siteSel = document.getElementById('plan-site-image');
+            const prevSite = siteSel.value;
+            siteSel.innerHTML = names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(label(n))}</option>`).join('');
+            if (names.includes(prevSite)) siteSel.value = prevSite;
+
+            const tSel = document.getElementById('plan-target');
+            const prev = tSel.value;
+            tSel.innerHTML = '<option value="">새 파일 이름으로 저장</option>' +
+                names.map(n => `<option value="${escapeHtml(n)}">${escapeHtml(label(n))} 교체</option>`).join('');
+            if (Plan.fromSite && names.includes(Plan.fromSite) && !prev) tSel.value = Plan.fromSite;
+            else if ([...tSel.options].some(o => o.value === prev)) tSel.value = prev;
+            onPlanTargetChange();
+        }
+
+        // 저장할 파일 이름 (없거나 잘못되면 '')
+        function planTargetName() {
+            const sel = document.getElementById('plan-target').value;
+            if (sel) return sel;
+            let n = document.getElementById('plan-new-name').value.trim();
+            if (!n) return '';
+            if (!/\.jpe?g$/i.test(n)) n = n.replace(/\.[a-z0-9]+$/i, '') + '.jpg';
+            return /^[A-Za-z0-9_-]+\.jpe?g$/.test(n) ? n : '';
+        }
+
+        // 저장할 도면을 쓰는 장소들과, 사이트 도면을 다시 자른 경우 새 위치(%)
+        function planAffectedPlaces() {
+            const target = planTargetName();
+            if (!target) return { target, places: [], remap: false };
+            const data = Object.keys(AppState.parsedData || {}).length ? buildPlaceDataObject() : {};
+            const remap = !!(Plan.fromSite && Plan.fromSite === target && Plan.src && Plan.crop);
+            const places = Object.entries(data)
+                .filter(([, p]) => p.image_name === target && typeof p.x_percent === 'number')
+                .map(([id, p]) => {
+                    const r = { id, title: p.title, x: p.x_percent, y: p.y_percent, nx: p.x_percent, ny: p.y_percent, outside: false };
+                    if (remap) {
+                        const c = Plan.crop;
+                        const nx = ((p.x_percent / 100) * Plan.src.width - c.x) / c.w * 100;
+                        const ny = ((p.y_percent / 100) * Plan.src.height - c.y) / c.h * 100;
+                        r.outside = nx < 0 || nx > 100 || ny < 0 || ny > 100;
+                        r.nx = parseFloat(Math.max(0, Math.min(100, nx)).toFixed(2));
+                        r.ny = parseFloat(Math.max(0, Math.min(100, ny)).toFixed(2));
+                    }
+                    return r;
+                });
+            return { target, places, remap };
+        }
+
+        function onPlanTargetChange() {
+            const sel = document.getElementById('plan-target').value;
+            const nameInput = document.getElementById('plan-new-name');
+            nameInput.classList.toggle('hidden', !!sel);
+            const note = document.getElementById('plan-marker-note');
+            const target = planTargetName();
+            const a = planAffectedPlaces();
+            let msg = '';
+            if (!sel && nameInput.value.trim() && !target) msg = '<span class="text-rose-700 font-bold">파일 이름은 영문·숫자·_·- 만 쓸 수 있습니다.</span>';
+            else if (!sel && target && planImageUsage()[target]) msg = `<span class="text-amber-800 font-bold">${escapeHtml(target)}는 이미 있는 도면입니다. 위 목록에서 '교체'를 골라 주세요.</span>`;
+            else if (a.places.length && a.remap) {
+                const out = a.places.filter(p => p.outside);
+                msg = `<span class="text-emerald-800 font-bold">사이트 도면을 다시 자른 것이라, 위치 ${a.places.length}곳을 새 도면에 맞게 자동으로 옮깁니다.</span>` +
+                    (out.length ? `<br><span class="text-rose-700 font-bold">⚠ ${out.length}곳이 잘라낸 부분에 있어 가장자리로 붙습니다: ${out.slice(0, 4).map(p => escapeHtml(p.id)).join(', ')}${out.length > 4 ? ' 외' : ''}</span>` : '');
+            } else if (a.places.length) {
+                msg = `<span class="text-amber-800 font-bold">⚠ 이 도면에 위치 ${a.places.length}곳이 찍혀 있습니다. 다른 파일로 바꾸면 표시가 어긋날 수 있으니, 미리보기에 겹친 점이 제자리에 있는지 확인하고 올린 뒤 장소 데이터 탭에서 점검하세요.</span>`;
+            }
+            note.innerHTML = msg;
+            renderPlanMarkers();
+            updatePlanButtons();
+        }
+
+        function updatePlanButtons() {
+            const has = !!Plan.blob && !Plan.busy;
+            document.getElementById('plan-btn-download').disabled = !has;
+            const target = planTargetName();
+            const sel = document.getElementById('plan-target').value;
+            const dup = !sel && target && planImageUsage()[target];
+            document.getElementById('plan-btn-upload').disabled = !has || !target || !!dup;
+            document.getElementById('plan-btn-auto').disabled = !Plan.src;
+            document.getElementById('plan-btn-full').disabled = !Plan.src;
+        }
+
+        function onPlanDrop(event) {
+            event.preventDefault();
+            event.currentTarget.classList.remove('ring-2', 'ring-orange-400');
+            const file = event.dataTransfer?.files?.[0];
+            if (file) loadPlanFile(file);
+        }
+
+        function onPlanFile(event) {
+            const file = event.target.files?.[0];
+            event.target.value = '';
+            if (file) loadPlanFile(file);
+        }
+
+        function setPlanInfo(text) { document.getElementById('plan-src-info').textContent = text; }
+
+        async function loadPlanFile(file) {
+            Plan.pdf = null;
+            document.getElementById('plan-pdf-row').classList.add('hidden');
+            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            if (isPdf) {
+                setPlanInfo('PDF를 여는 중...');
+                try {
+                    const pdfjs = await loadPdfJs();
+                    Plan.pdf = await pdfjs.getDocument({ data: await file.arrayBuffer() }).promise;
+                } catch (e) {
+                    setPlanInfo('');
+                    alert(`PDF를 열지 못했습니다: ${e.message}`);
+                    return;
+                }
+                Plan.name = file.name;
+                const sel = document.getElementById('plan-pdf-page');
+                sel.innerHTML = Array.from({ length: Plan.pdf.numPages }, (_, i) => `<option value="${i + 1}">${i + 1} / ${Plan.pdf.numPages}쪽</option>`).join('');
+                document.getElementById('plan-pdf-row').classList.toggle('hidden', Plan.pdf.numPages < 2);
+                await renderPlanPdfPage(1);
+                return;
+            }
+            if (!/^image\//.test(file.type)) { alert('이미지(JPG·PNG) 또는 PDF 파일을 골라 주세요.'); return; }
+            const url = URL.createObjectURL(file);
+            try {
+                const img = await loadImageEl(url);
+                setPlanSource(imageToCanvas(img), file.name, null, `${file.name} · 원본 ${img.naturalWidth}×${img.naturalHeight}px · ${Math.round(file.size / 1024)}KB`);
+            } catch (e) {
+                alert('이미지를 읽지 못했습니다.');
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        }
+
+        function loadImageEl(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = () => reject(new Error('이미지를 불러오지 못했습니다.'));
+                img.src = src;
+            });
+        }
+
+        function imageToCanvas(img) {
+            const w = img.naturalWidth, h = img.naturalHeight;
+            const k = Math.min(1, PLAN_MAX_SIDE / Math.max(w, h));
+            const c = document.createElement('canvas');
+            c.width = Math.round(w * k);
+            c.height = Math.round(h * k);
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, c.width, c.height);     // 투명 PNG는 흰 바탕으로
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            return c;
+        }
+
+        let pdfJsPromise = null;
+        function loadPdfJs() {
+            if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+            if (!pdfJsPromise) {
+                pdfJsPromise = new Promise((resolve, reject) => {
+                    const base = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+                    const sc = document.createElement('script');
+                    sc.src = base + 'pdf.min.js';
+                    sc.onload = () => {
+                        if (!window.pdfjsLib) return reject(new Error('PDF 도구 없음'));
+                        window.pdfjsLib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.js';
+                        resolve(window.pdfjsLib);
+                    };
+                    sc.onerror = () => { pdfJsPromise = null; reject(new Error('PDF 도구를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.')); };
+                    document.head.appendChild(sc);
+                });
+            }
+            return pdfJsPromise;
+        }
+
+        async function renderPlanPdfPage(n) {
+            if (!Plan.pdf) return;
+            setPlanInfo(`PDF ${n}쪽을 그리는 중...`);
+            const page = await Plan.pdf.getPage(n);
+            const v1 = page.getViewport({ scale: 1 });
+            // 긴 변이 약 3200px가 되게 (도면 글자가 선명하도록)
+            const scale = Math.min(3200, PLAN_MAX_SIDE) / Math.max(v1.width, v1.height);
+            const vp = page.getViewport({ scale });
+            const c = document.createElement('canvas');
+            c.width = Math.round(vp.width);
+            c.height = Math.round(vp.height);
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#fff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            await page.render({ canvasContext: ctx, viewport: vp }).promise;
+            setPlanSource(c, Plan.name, null, `${Plan.name} · ${n}/${Plan.pdf.numPages}쪽 · ${c.width}×${c.height}px로 변환`);
+        }
+
+        async function loadPlanFromSite() {
+            const name = document.getElementById('plan-site-image').value;
+            if (!name) return;
+            setPlanInfo(`${name} 불러오는 중...`);
+            Plan.pdf = null;
+            document.getElementById('plan-pdf-row').classList.add('hidden');
+            try {
+                const img = await loadImageEl(`${CONFIG.IMAGE_PATH}${name}?v=${Date.now()}`);
+                if (Math.max(img.naturalWidth, img.naturalHeight) > PLAN_MAX_SIDE) {
+                    alert('사이트 도면이 너무 커서 위치 맞춤을 할 수 없습니다. 원본 파일로 불러와 주세요.');
+                    return;
+                }
+                setPlanSource(imageToCanvas(img), name, name, `사이트 도면 ${name} · ${img.naturalWidth}×${img.naturalHeight}px`);
+                document.getElementById('plan-target').value = name;
+                onPlanTargetChange();
+            } catch (e) {
+                setPlanInfo('');
+                alert(`${name}을(를) 불러오지 못했습니다.`);
+            }
+        }
+
+        function setPlanSource(canvas, name, fromSite, info) {
+            Plan.src = canvas;
+            Plan.name = name;
+            Plan.fromSite = fromSite;
+            setPlanInfo(info);
+            // 화면용 캔버스 (원본이 크면 줄여서 그림)
+            const view = document.getElementById('plan-canvas');
+            const k = Math.min(1, 1600 / Math.max(canvas.width, canvas.height));
+            view.width = Math.round(canvas.width * k);
+            view.height = Math.round(canvas.height * k);
+            const ctx = view.getContext('2d');
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(canvas, 0, 0, view.width, view.height);
+            document.getElementById('plan-stage').classList.remove('hidden');
+            document.getElementById('plan-empty').classList.add('hidden');
+            initPlanCropUi();
+            // 사이트 도면은 이미 잘린 것이라 전체로, 새 파일은 자동 맞춤으로 시작
+            if (fromSite) resetPlanCrop(); else autoPlanCrop();
+            onPlanTargetChange();
+        }
+
+        // ---------- 자르기 상자 ----------
+        function initPlanCropUi() {
+            const box = document.getElementById('plan-crop');
+            if (box.dataset.ready) return;
+            box.dataset.ready = '1';
+            const dirs = { nw: 'top-0 left-0 cursor-nwse-resize', n: 'top-0 left-1/2 cursor-ns-resize', ne: 'top-0 left-full cursor-nesw-resize',
+                e: 'top-1/2 left-full cursor-ew-resize', se: 'top-full left-full cursor-nwse-resize', s: 'top-full left-1/2 cursor-ns-resize',
+                sw: 'top-full left-0 cursor-nesw-resize', w: 'top-1/2 left-0 cursor-ew-resize' };
+            Object.entries(dirs).forEach(([d, cls]) => {
+                const h = document.createElement('span');
+                h.dataset.dir = d;
+                h.className = `absolute ${cls} w-4 h-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white border-2 border-orange-600 shadow`;
+                box.appendChild(h);
+            });
+            const stage = document.getElementById('plan-stage');
+            stage.addEventListener('pointerdown', onPlanPointerDown);
+            stage.addEventListener('pointermove', onPlanPointerMove);
+            stage.addEventListener('pointerup', onPlanPointerUp);
+            stage.addEventListener('pointercancel', onPlanPointerUp);
+        }
+
+        function planPointToSrc(event) {
+            const r = document.getElementById('plan-canvas').getBoundingClientRect();
+            const x = (event.clientX - r.left) / r.width * Plan.src.width;
+            const y = (event.clientY - r.top) / r.height * Plan.src.height;
+            return { x: Math.max(0, Math.min(Plan.src.width, x)), y: Math.max(0, Math.min(Plan.src.height, y)) };
+        }
+
+        function onPlanPointerDown(event) {
+            if (!Plan.src) return;
+            event.preventDefault();
+            const pt = planPointToSrc(event);
+            const dir = event.target.dataset?.dir;
+            const c = { ...Plan.crop };
+            const inside = pt.x >= c.x && pt.x <= c.x + c.w && pt.y >= c.y && pt.y <= c.y + c.h;
+            Plan.drag = { mode: dir ? 'resize' : (inside && event.target.id === 'plan-crop' ? 'move' : 'new'), dir, start: pt, orig: c };
+            Plan.busy = true;
+            updatePlanButtons();
+            document.getElementById('plan-stage').setPointerCapture(event.pointerId);
+        }
+
+        function onPlanPointerMove(event) {
+            const d = Plan.drag;
+            if (!d) return;
+            const pt = planPointToSrc(event);
+            const W = Plan.src.width, H = Plan.src.height;
+            const MIN = Math.max(20, Math.round(Math.min(W, H) * 0.03));
+            let { x, y, w, h } = d.orig;
+            if (d.mode === 'move') {
+                x = Math.max(0, Math.min(W - w, d.orig.x + pt.x - d.start.x));
+                y = Math.max(0, Math.min(H - h, d.orig.y + pt.y - d.start.y));
+            } else if (d.mode === 'new') {
+                x = Math.min(d.start.x, pt.x); y = Math.min(d.start.y, pt.y);
+                w = Math.abs(pt.x - d.start.x); h = Math.abs(pt.y - d.start.y);
+                if (w < MIN || h < MIN) return;
+            } else {
+                let x1 = x, y1 = y, x2 = x + w, y2 = y + h;
+                if (d.dir.includes('w')) x1 = Math.min(pt.x, x2 - MIN);
+                if (d.dir.includes('e')) x2 = Math.max(pt.x, x1 + MIN);
+                if (d.dir.includes('n')) y1 = Math.min(pt.y, y2 - MIN);
+                if (d.dir.includes('s')) y2 = Math.max(pt.y, y1 + MIN);
+                x = x1; y = y1; w = x2 - x1; h = y2 - y1;
+            }
+            setPlanCrop({ x, y, w, h });
+        }
+
+        function onPlanPointerUp() {
+            if (!Plan.drag) return;
+            Plan.drag = null;
+            schedulePlanOutput();
+        }
+
+        function setPlanCrop(c, render = false) {
+            const W = Plan.src.width, H = Plan.src.height;
+            const x = Math.round(Math.max(0, Math.min(W - 1, c.x)));
+            const y = Math.round(Math.max(0, Math.min(H - 1, c.y)));
+            Plan.crop = { x, y, w: Math.round(Math.max(1, Math.min(W - x, c.w))), h: Math.round(Math.max(1, Math.min(H - y, c.h))) };
+            const pos = {
+                left: `${Plan.crop.x / W * 100}%`, top: `${Plan.crop.y / H * 100}%`,
+                width: `${Plan.crop.w / W * 100}%`, height: `${Plan.crop.h / H * 100}%`
+            };
+            Object.assign(document.getElementById('plan-crop').style, pos);
+            Object.assign(document.getElementById('plan-dim').style, pos);
+            document.getElementById('plan-crop-size').textContent = `${Plan.crop.w}×${Plan.crop.h}px`;
+            if (render) schedulePlanOutput();
+            else onPlanTargetChange();
+        }
+
+        function resetPlanCrop() {
+            if (!Plan.src) return;
+            setPlanCrop({ x: 0, y: 0, w: Plan.src.width, h: Plan.src.height }, true);
+        }
+
+        // 위아래 띠(제목줄·범례)와 빈 여백을 찾아 자르기
+        function findPlanAutoCrop(src) {
+            const k = Math.min(1, 600 / Math.max(src.width, src.height));
+            const w = Math.max(1, Math.round(src.width * k)), h = Math.max(1, Math.round(src.height * k));
+            const c = document.createElement('canvas');
+            c.width = w; c.height = h;
+            const ctx = c.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(src, 0, 0, w, h);
+            const d = ctx.getImageData(0, 0, w, h).data;
+            const q = i => ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
+            // 줄마다 가장 많은 색(바탕색)
+            const rowMode = new Array(h);
+            const rowShare = new Array(h);
+            for (let y = 0; y < h; y++) {
+                const cnt = new Map();
+                for (let x = 0; x < w; x++) { const v = q((y * w + x) * 4); cnt.set(v, (cnt.get(v) || 0) + 1); }
+                let best = -1, bc = 0;
+                cnt.forEach((n, v) => { if (n > bc) { bc = n; best = v; } });
+                rowMode[y] = best; rowShare[y] = bc / w;
+            }
+            // 바탕색이 가장 많은 줄의 색 = 도면 바탕
+            const total = new Map();
+            rowMode.forEach(v => total.set(v, (total.get(v) || 0) + 1));
+            let bg = -1, bn = 0;
+            total.forEach((n, v) => { if (n > bn) { bn = n; bg = v; } });
+            // 바탕색 줄이 이어지는 가장 긴 구간 (중간에 다른 색 줄이 조금 끼는 것은 허용)
+            const GAP = Math.max(2, Math.round(h * 0.12));
+            let best = { a: 0, b: h - 1, n: 0 }, a = -1, last = -1, n = 0;
+            for (let y = 0; y < h; y++) {
+                if (rowMode[y] !== bg) continue;
+                if (a < 0 || y - last > GAP) { a = y; n = 0; }
+                last = y; n++;
+                if (n > best.n) best = { a, b: y, n };
+            }
+            // 구간 안에서 바탕색과 다른 점이 있는 범위 (내용이 있는 곳)
+            const br = ((bg >> 8) & 15) * 16 + 8, bgG = ((bg >> 4) & 15) * 16 + 8, bb = (bg & 15) * 16 + 8;
+            const diff = i => Math.abs(d[i] - br) + Math.abs(d[i + 1] - bgG) + Math.abs(d[i + 2] - bb) > 60;
+            let x1 = w, x2 = -1, y1 = h, y2 = -1;
+            const colCnt = new Array(w).fill(0), rowCnt = new Array(h).fill(0);
+            for (let y = best.a; y <= best.b; y++) {
+                for (let x = 0; x < w; x++) if (diff((y * w + x) * 4)) { colCnt[x]++; rowCnt[y]++; }
+            }
+            const colMin = Math.max(1, (best.b - best.a + 1) * 0.005), rowMin = Math.max(1, w * 0.005);
+            for (let x = 0; x < w; x++) if (colCnt[x] >= colMin) { x1 = Math.min(x1, x); x2 = Math.max(x2, x); }
+            for (let y = best.a; y <= best.b; y++) if (rowCnt[y] >= rowMin) { y1 = Math.min(y1, y); y2 = Math.max(y2, y); }
+            if (x2 < 0 || y2 < 0 || best.n < h * 0.2) return null;
+            // 둘레에 조금 여유 (구간 밖으로는 나가지 않음)
+            const pad = Math.round(Math.max(x2 - x1, y2 - y1) * 0.03);
+            x1 = Math.max(0, x1 - pad); x2 = Math.min(w - 1, x2 + pad);
+            y1 = Math.max(best.a, y1 - pad); y2 = Math.min(best.b, y2 + pad);
+            return { x: x1 / k, y: y1 / k, w: (x2 - x1 + 1) / k, h: (y2 - y1 + 1) / k };
+        }
+
+        function autoPlanCrop() {
+            if (!Plan.src) return;
+            const c = findPlanAutoCrop(Plan.src);
+            if (!c) {
+                resetPlanCrop();
+                setPlanInfo(`${document.getElementById('plan-src-info').textContent.split(' · 자동')[0]} · 자동 맞춤으로 자를 곳을 찾지 못해 전체로 두었습니다`);
+                return;
+            }
+            setPlanCrop(c, true);
+        }
+
+        // ---------- 결과 만들기 ----------
+        function schedulePlanOutput() {
+            clearTimeout(Plan.timer);
+            // 새 결과가 나올 때까지 받기·올리기를 막아 옛 결과가 저장되지 않게
+            Plan.busy = true;
+            if (Plan.src) document.getElementById('plan-out-info').textContent = '결과 만드는 중...';
+            updatePlanButtons();
+            Plan.timer = setTimeout(renderPlanOutput, 200);
+        }
+
+        function planOutputWidth() {
+            const v = Number(document.querySelector('input[name="plan-width"]:checked')?.value || 1400);
+            return v ? Math.min(v, Plan.crop.w) : Plan.crop.w;     // 키우지는 않음
+        }
+
+        function makePlanOutputCanvas() {
+            const c = Plan.crop;
+            const outW = planOutputWidth();
+            const outH = Math.max(1, Math.round(c.h * outW / c.w));
+            // 크게 줄일 때는 반씩 나눠 줄여야 선·글자가 덜 뭉개짐
+            let cur = document.createElement('canvas');
+            cur.width = c.w; cur.height = c.h;
+            cur.getContext('2d').drawImage(Plan.src, c.x, c.y, c.w, c.h, 0, 0, c.w, c.h);
+            while (cur.width / 2 >= outW) {
+                const nx = document.createElement('canvas');
+                nx.width = Math.round(cur.width / 2); nx.height = Math.round(cur.height / 2);
+                const nctx = nx.getContext('2d');
+                nctx.imageSmoothingQuality = 'high';
+                nctx.drawImage(cur, 0, 0, nx.width, nx.height);
+                cur = nx;
+            }
+            const out = document.createElement('canvas');
+            out.width = outW; out.height = outH;
+            const octx = out.getContext('2d');
+            octx.fillStyle = '#fff';
+            octx.fillRect(0, 0, outW, outH);
+            octx.imageSmoothingQuality = 'high';
+            octx.drawImage(cur, 0, 0, outW, outH);
+            return out;
+        }
+
+        async function renderPlanOutput() {
+            if (!Plan.src || !Plan.crop) return;
+            const seq = Plan.seq = (Plan.seq || 0) + 1;
+            const out = makePlanOutputCanvas();
+            const quality = Number(document.getElementById('plan-quality').value) || 0.82;
+            const blob = await new Promise(res => out.toBlob(res, 'image/jpeg', quality));
+            if (seq !== Plan.seq || Plan.drag) return;      // 그 사이 다시 바뀌었으면 버림
+            Plan.busy = false;
+            if (!blob) { updatePlanButtons(); return; }
+            Plan.blob = blob;
+            Plan.outW = out.width; Plan.outH = out.height;
+            const img = document.getElementById('plan-out-preview');
+            if (img.dataset.url) URL.revokeObjectURL(img.dataset.url);
+            img.dataset.url = URL.createObjectURL(blob);
+            img.src = img.dataset.url;
+            document.getElementById('plan-out-wrap').classList.remove('hidden');
+            document.getElementById('plan-out-empty').classList.add('hidden');
+            const kb = Math.round(blob.size / 1024);
+            const warn = kb > 600 ? ' · 휴대폰에서 열기 느릴 수 있어요 (가로 크기·화질을 낮춰 보세요)' : '';
+            document.getElementById('plan-out-info').innerHTML =
+                `${out.width}×${out.height}px · <span class="${kb > 600 ? 'text-rose-700' : 'text-emerald-800'}">${kb}KB</span>${escapeHtml(warn)}`;
+            onPlanTargetChange();
+        }
+
+        function renderPlanMarkers() {
+            const layer = document.getElementById('plan-out-markers');
+            if (!layer) return;
+            const show = document.getElementById('plan-show-markers').checked;
+            const a = planAffectedPlaces();
+            layer.innerHTML = !show || !Plan.blob ? '' : a.places.map(p =>
+                `<span title="${escapeHtml(p.id)} ${escapeHtml(p.title || '')}" class="absolute w-2.5 h-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ${p.outside ? 'bg-rose-600' : 'bg-blue-600'}" style="left:${p.nx}%;top:${p.ny}%"></span>`).join('');
+        }
+
+        function downloadPlanImage() {
+            if (!Plan.blob) return;
+            const name = planTargetName() || `${(Plan.name || 'plan').replace(/\.[a-z0-9]+$/i, '')}_도면.jpg`;
+            saveBlob(Plan.blob, name);
+        }
+
+        function blobToBase64(blob) {
+            return new Promise((resolve, reject) => {
+                const r = new FileReader();
+                r.onload = () => resolve(String(r.result).split(',')[1]);
+                r.onerror = () => reject(new Error('파일을 읽지 못했습니다.'));
+                r.readAsDataURL(blob);
+            });
+        }
+
+        // 이미지 같은 바이너리 파일 올리기 (sha만 조회)
+        async function commitGitHubBinary(filePath, base64, message) {
+            if (!AppState.githubToken) {
+                toggleGithubModal();
+                throw new Error('GitHub 토큰이 필요합니다. 먼저 토큰을 설정해 주세요.');
+            }
+            const url = `https://api.github.com/repos/${AppState.repoOwner}/${AppState.repoName}/contents/${filePath}`;
+            const headers = { 'Authorization': `Bearer ${AppState.githubToken}`, 'Accept': 'application/vnd.github.v3+json' };
+            let sha = null;
+            const head = await fetch(`${url}?ref=${AppState.branch}`, { headers });
+            if (head.ok) sha = (await head.json()).sha;
+            else if (head.status !== 404) throw new Error(`파일 조회 실패 (HTTP ${head.status})`);
+            const body = { message, content: base64, branch: AppState.branch };
+            if (sha) body.sha = sha;
+            const res = await fetch(url, { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            if (!res.ok) {
+                const j = await res.json().catch(() => ({}));
+                throw new Error(`GitHub 커밋 실패 (${res.status}): ${j.message || res.statusText}`);
+            }
+            return res.json();
+        }
+
+        async function uploadPlanImage() {
+            if (!Plan.blob) return;
+            const target = planTargetName();
+            if (!target) { alert('파일 이름을 정해 주세요.'); return; }
+            const usage = planImageUsage()[target];
+            const a = planAffectedPlaces();
+            const kb = Math.round(Plan.blob.size / 1024);
+            const pending = computeDataChanges();
+            const lines = [`images/${target} (${Plan.outW}×${Plan.outH}px, ${kb}KB)를 ${usage ? '새 도면으로 교체' : '새로 올림'}합니다.`];
+            if (a.remap && a.places.length) {
+                lines.push(`\n위치 ${a.places.length}곳을 새 도면에 맞게 옮겨 장소 데이터(data.js)도 함께 반영합니다.`);
+                const out = a.places.filter(p => p.outside);
+                if (out.length) lines.push(`⚠ ${out.length}곳은 잘라낸 부분에 있어 가장자리로 붙습니다: ${out.map(p => p.id).join(', ')}`);
+                if (pending && pending.count) lines.push(`⚠ 장소 데이터 탭에서 아직 반영하지 않은 변경 ${pending.count}건도 함께 반영됩니다.`);
+            } else if (a.places.length) {
+                lines.push(`\n⚠ 이 도면에 위치 ${a.places.length}곳이 찍혀 있습니다. 새 도면과 맞지 않으면 표시가 어긋나니 올린 뒤 장소 데이터 탭에서 확인하세요.`);
+            }
+            lines.push('\n반영 후 1~2분 뒤 실제 안내 페이지에 나타납니다. 계속할까요?');
+            if (!confirm(lines.join('\n'))) return;
+
+            const status = document.getElementById('plan-status');
+            const btn = document.getElementById('plan-btn-upload');
+            btn.disabled = true;
+            try {
+                status.innerHTML = '<span class="text-amber-800">도면을 올리는 중...</span>';
+                const res = await commitGitHubBinary(`${CONFIG.IMAGE_PATH}${target}`, await blobToBase64(Plan.blob), `${usage ? 'Update' : 'Add'} ${CONFIG.IMAGE_PATH}${target} (도면 준비)`);
+                AppState.planImageUrls = AppState.planImageUrls || {};
+                if (AppState.planImageUrls[target]) URL.revokeObjectURL(AppState.planImageUrls[target]);
+                AppState.planImageUrls[target] = URL.createObjectURL(Plan.blob);
+                let dataNote = '';
+                if (a.remap && a.places.length) {
+                    status.innerHTML = '<span class="text-amber-800">위치 표시를 맞추는 중...</span>';
+                    a.places.forEach(p => {
+                        const c = AppState.coordinates[p.id];
+                        if (c) { c.x_percent = p.nx; c.y_percent = p.ny; }
+                    });
+                    try {
+                        await commitWithConflictCheck('data.js', 'placeData', generateDataOutput(), `Update data.js (${target} 도면 다시 자르기, 위치 ${a.places.length}곳 맞춤)`);
+                        dataNote = ` 위치 ${a.places.length}곳도 맞췄습니다.`;
+                    } catch (e) {
+                        dataNote = ` 다만 위치 맞춤은 반영하지 못했습니다(${e.message}). 장소 데이터 탭에서 [사이트에 반영하기]를 눌러 주세요.`;
+                    }
+                    generateDataOutput();
+                    updateDataSummary();
+                    renderPlaceList();
+                    updateDirtyIndicators();
+                    // 이제 이 도면이 사이트 도면이므로 다시 자르기 기준을 새 결과로
+                    const img = await loadImageEl(URL.createObjectURL(Plan.blob));
+                    setPlanSource(imageToCanvas(img), target, target, `사이트 도면 ${target} · ${img.naturalWidth}×${img.naturalHeight}px (방금 올림)`);
+                }
+                status.innerHTML = `<span class="text-emerald-800">올렸습니다.${escapeHtml(dataNote)}</span> <a href="${escapeHtml(res.commit?.html_url || '#')}" target="_blank" rel="noopener" class="underline">GitHub 기록</a>`;
+                renderPlanTargets();
+                alert(`올렸습니다.${dataNote}\n1~2분 뒤 실제 안내 페이지에 반영됩니다.`);
+            } catch (e) {
+                console.error(e);
+                status.innerHTML = `<span class="text-rose-700 font-semibold">오류: ${escapeHtml(e.message)}</span>`;
+                if (!e.cancelled) alert(`올리지 못했습니다:\n${e.message}`);
+            } finally {
+                updatePlanButtons();
+            }
         }
 
         // ==========================================
@@ -4290,7 +5012,8 @@
         function loadMapImageAuto(imageName) {
             if (AppState.manualDataUrl) return;
 
-            const imgPath = CONFIG.IMAGE_PATH + imageName;
+            // '도면 준비'에서 방금 올린 도면은 사이트 반영 전이라도 새 그림으로 보여 줌 (옛 그림 캐시 방지)
+            const imgPath = AppState.planImageUrls?.[imageName] || CONFIG.IMAGE_PATH + imageName;
             const imgEl = document.getElementById("map-img-element");
             const placeholder = document.getElementById("map-placeholder");
             const placeholderText = document.getElementById("map-placeholder-text");
