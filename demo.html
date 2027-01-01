@@ -963,6 +963,7 @@
                         </div>
                         <p id="plan-out-empty" class="text-[11px] text-slate-400">아직 없음</p>
                     </div>
+                    <div id="plan-mark-info" class="hidden" aria-live="polite"></div>
                     <p id="plan-out-info" class="text-xs font-bold text-slate-800 tabular-nums min-h-[1em]" aria-live="polite"></p>
                 </div>
 
@@ -4097,8 +4098,56 @@
             if (!layer) return;
             const show = document.getElementById('plan-show-markers').checked;
             const a = planAffectedPlaces();
-            layer.innerHTML = !show || !Plan.blob ? '' : a.places.map(p =>
-                `<span title="${escapeHtml(p.id)} ${escapeHtml(p.title || '')}" class="absolute w-2.5 h-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow ${p.outside ? 'bg-rose-600' : 'bg-blue-600'}" style="left:${p.nx}%;top:${p.ny}%"></span>`).join('');
+            const places = !show || !Plan.blob ? [] : a.places;
+            if (!places.some(p => p.id === Plan.markSel)) Plan.markSel = null;
+            // 점마다 누르기 쉬운 28px 버튼(가운데에 작은 점). 누르면 어떤 위치인지 표시
+            layer.innerHTML = places.map(p => {
+                const on = p.id === Plan.markSel;
+                const dot = `${on ? 'w-4 h-4 ring-2 ring-orange-500' : 'w-2.5 h-2.5'} rounded-full border-2 border-white shadow ${p.outside ? 'bg-rose-600' : 'bg-blue-600'}`;
+                const tag = on ? `<span class="absolute bottom-full left-1/2 -translate-x-1/2 mb-0.5 px-1.5 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-mono font-bold whitespace-nowrap shadow">${escapeHtml(p.id)}</span>` : '';
+                return `<button type="button" data-plan-mark="${escapeHtml(p.id)}" onclick="selectPlanMark(this.dataset.planMark)"
+                    aria-label="${escapeHtml(p.id)} ${escapeHtml(p.title || '')}${p.outside ? ' (자른 범위 밖)' : ''}" aria-pressed="${on}"
+                    class="pointer-events-auto absolute w-7 h-7 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-orange-500 ${on ? 'z-10' : ''}"
+                    style="left:${p.nx}%;top:${p.ny}%"><span class="${dot}" aria-hidden="true"></span>${tag}</button>`;
+            }).join('');
+            renderPlanMarkInfo(places);
+        }
+
+        function selectPlanMark(id) {
+            Plan.markSel = Plan.markSel === id ? null : id;
+            renderPlanMarkers();
+            if (Plan.markSel) document.querySelector(`[data-plan-mark="${CSS.escape(id)}"]`)?.focus();
+        }
+
+        function renderPlanMarkInfo(places) {
+            const box = document.getElementById('plan-mark-info');
+            if (!box) return;
+            const p = places.find(q => q.id === Plan.markSel);
+            if (!p) {
+                box.className = places.length ? 'text-[11px] text-slate-500' : 'hidden';
+                box.textContent = places.length ? `점을 누르면 어떤 위치로 등록했는지 보여 줍니다. (${places.length}곳)` : '';
+                return;
+            }
+            const d = AppState.parsedData[p.id] || {};
+            box.className = 'flex items-start gap-2 p-2.5 rounded-xl border border-orange-200 bg-orange-50';
+            box.innerHTML = `
+                <span class="mt-1 w-2.5 h-2.5 rounded-full shrink-0 ${p.outside ? 'bg-rose-600' : 'bg-blue-600'}" aria-hidden="true"></span>
+                <div class="min-w-0 flex-1">
+                    <p class="text-[11px] font-mono font-bold text-slate-600">${escapeHtml(p.id)}${d.station ? ` · <span class="font-sans">${escapeHtml(d.station)}</span>` : ''}</p>
+                    <p class="text-xs font-bold text-slate-900 break-keep">${escapeHtml(p.title || '(위치명 없음)')}</p>
+                    <p class="text-[10.5px] text-slate-500 tabular-nums">x ${p.nx}% · y ${p.ny}%${p.outside ? ' · <b class="text-rose-700">자른 범위 밖이라 가장자리로 옮겨집니다</b>' : ''}</p>
+                </div>
+                <div class="flex flex-col gap-1 shrink-0">
+                    <button type="button" onclick="openPlanMarkPlace()" class="min-h-[32px] px-2.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-slate-700 whitespace-nowrap">장소 데이터에서 보기</button>
+                    <button type="button" onclick="selectPlanMark(Plan.markSel)" class="min-h-[28px] px-2.5 rounded-lg text-[11px] font-semibold text-slate-500 hover:bg-white whitespace-nowrap">닫기</button>
+                </div>`;
+        }
+
+        function openPlanMarkPlace() {
+            const id = Plan.markSel;
+            if (!id || !AppState.parsedData[id]) return;
+            switchView('data');
+            jumpToPlace(id);
         }
 
         function downloadPlanImage() {
